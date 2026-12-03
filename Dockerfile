@@ -24,6 +24,12 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
+# Take Alpine's security fixes now rather than when node:24-alpine is next
+# rebuilt: the image scan (Trivy, CRITICAL/HIGH) fails on a base whose
+# busybox or openssl already has a fixed package (2026-12-03: CVE-2026-140044,
+# CVE-2026-107494).
+RUN apk upgrade --no-cache
+
 # Run as a NON-ROOT user. A container that runs as root turns any RCE in a
 # dependency into root on the container — and with a shared kernel, that is
 # one namespace escape away from the host.
