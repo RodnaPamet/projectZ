@@ -1,0 +1,122 @@
+{
+  "sport": "TENNIS",
+  "drills": [
+    {
+      "id": "tn-wall-forehand",
+      "partner": false,
+      "level": "easy",
+      "minutes": 10,
+      "equipment": ["racket", "balls", "wall"],
+      "bg": {
+        "title": "Форхенд на стена",
+        "goal": "Направи форхенда си стабилен: удряй в стената след един отскок и не спирай.",
+        "steps": [
+          "Отбележи линия на стената на около 1 м, колкото е мрежата. Ползвай тебешир или тиксо. Застани на 5–6 м от стената в изходна позиция.",
+          "Пусни топката и удари спокоен форхенд над линията. Докато тя се връща, обърни се странично. Остави я да отскочи веднъж и замахни отдолу нагоре.",
+          "След всеки удар се връщай на мястото си в изходна позиция. Брой поредните удари: първо до 10, после до 20."
+        ],
+        "tips": [
+          "Завърти раменете рано, за да е ракетата назад, преди топката да отскочи.",
+          "Посрещай топката пред себе си и встрани от тялото. Завърши с ракетата над другото рамо."
+        ],
+        "safety": "Удряй с половин сила: силният удар се връща бързо. Стой на 5–6 м от стената. Ако тепърва започваш, вземи по-мека топка."
+      },
+      "en": {
+        "title": "Forehand wall rally",
+        "goal": "Make your forehand steady: hit to the wall, let the ball bounce once, recover, and hit again to keep the rally going.",
+        "steps": [
+          "Mark a net-height line on the wall, about 1 m up, with chalk or tape. Stand 5–6 m back in the ready position.",
+          "Drop the ball and hit an easy forehand above the line. As it comes back, turn side-on, let it bounce once, then swing low to high.",
+          "After each hit, step back to your mark and get ready again. Count hits in a row: aim for 10, then 20."
+        ],
+        "tips": [
+          "Turn your shoulders early so the racket is back before the ball bounces.",
+          "Meet the ball in front and to the side of you, and finish over your opposite shoulder."
+        ],
+        "safety": "Play at half pace: a hard hit comes back fast. Stay 5–6 m from the wall, and use a softer ball if you are starting out."
+      },
+      "sources": [
+        "https://www.lta.org.uk/play/tennis-tips-and-techniques/how-to-train-and-practice-tennis-skills-by-yourself/",
+        "https://www.lta.org.uk/play/tennis-at-home/at-home-tennis-drills",
+        "https://www.usta.com/content/dam/usta/content-fragments/tennis-service-center/assets/pdfs/Net-Generation-Practice-Plan-Yellow.pdf",
+        "https://www.tennis.com.au/wp-content/uploads/2014/11/Technical-and-Tactical-fundamentals-guidelines_low-res.pdf"
+      ],
+      "animation": {
+        "format": "playerz-figure/1",
+        "duration": 3.5,
+        "view": [-0.9, 6.5],
+        "surface": "hard",
+        "props": [
+          { "kind": "wall", "x": 6.1, "side": "right", "height": 3 }
+        ],
+        "figures": [
+          {
+            "role": "player",
+            "racket": true,
+            "keys": [
+              { "t": 0, "x": 0.06, "y": 0.765, "facing": 1, "torso": 16, "head": 4, "nearUpperArm": -16.484, "nearForearm": 89.3431, "farUpperArm": 27.6005, "farForearm": 115.1727, "nearThigh": 31.4598, "nearShin": -41.8795, "nearFoot": 80, "farThigh": 42.6771, "farShin": -30.1045, "farFoot": 80, "racket": 128, "ease": "in" },
+              { "t": 0.085, "x": 0.0575, "y": 0.7688, "facing": 1, "torso": 15, "head": 4.25, "nearUpperArm": -8.0095, "nearForearm": 92.9849, "farUpperArm": 33.7447, "farForearm": 125.9213, "nearThigh": 30.4419, "nearShin": -40.4502, "nearFoot": 82.5, "farThigh": 42.5938, "farShin": -29.6075, "farFoot": 79.5, "racket": 142.5 },
+              { "t": 0.17, "x": 0.05, "y": 0.78, "facing": 1, "torso": 12, "head": 5, "nearUpperArm": 17.4142, "nearForearm": 103.9104, "farUpperArm": 52.1775, "farForearm": 158.167, "nearThigh": 27.2469, "nearShin": -35.7854, "nearFoot": 90, "farThigh": 42.32, "farShin": -28.0983, "farFoot": 78, "racket": 186 },
+              { "t": 0.2825, "x": 0.0413, "y": 0.7844, "facing": 1, "torso": 10.6875, "head": 4.5625, "nearUpperArm": -35.2958, "nearForearm": 57.2196, "farUpperArm": 44.7988, "farForearm": 148.965, "nearThigh": 27.4622, "nearShin": -34.5982, "nearFoot": 90, "farThigh": 43.7382, "farShin": -27.6075, "farFoot": 74.5, "racket": 209.625 },
+              { "t": 0.395, "x": 0.035, "y": 0.7875, "facing": 1, "torso": 9.75, "head": 4.25, "nearUpperArm": -72.9458, "nearForearm": 23.869, "farUpperArm": 39.5284, "farForearm": 142.3922, "nearThigh": 27.599, "nearShin": -33.7416, "nearFoot": 90, "farThigh": 44.7522, "farShin": -27.1859, "farFoot": 72, "racket": 226.5 },
+              { "t": 0.5075, "x": 0.0313, "y": 0.7894, "facing": 1, "torso": 9.1875, "head": 4.0625, "nearUpperArm": -95.5358, "nearForearm": 3.8586, "farUpperArm": 36.3661, "farForearm": 138.4485, "nearThigh": 27.6741, "nearShin": -33.2242, "nearFoot": 90, "farThigh": 45.3597, "farShin": -26.9038, "farFoot": 70.5, "racket": 236.625, "ease": "out" },
+              { "t": 0.62, "x": 0.03, "y": 0.79, "facing": 1, "torso": 9, "head": 4, "nearUpperArm": -103.0659, "nearForearm": -2.8115, "farUpperArm": 35.312, "farForearm": 137.1339, "nearThigh": 27.6979, "nearShin": -33.0511, "nearFoot": 90, "farThigh": 45.5618, "farShin": -26.8049, "farFoot": 70, "racket": 240, "ease": "in" },
+              { "t": 0.756, "x": 0.0352, "y": 0.7884, "facing": 1, "torso": 9, "head": 4.312, "nearUpperArm": -101.7713, "nearForearm": -3.9027, "farUpperArm": 35.8319, "farForearm": 136.5448, "nearThigh": 27.4663, "nearShin": -33.629, "nearFoot": 90, "farThigh": 48.0942, "farShin": -27.906, "farFoot": 72.08, "racket": 246.24 },
+              { "t": 0.892, "x": 0.0476, "y": 0.7847, "facing": 1, "torso": 9, "head": 5.056, "nearUpperArm": -98.6842, "nearForearm": -6.5048, "farUpperArm": 37.0718, "farForearm": 135.1402, "nearThigh": 26.8858, "nearShin": -34.9897, "nearFoot": 90, "farThigh": 56.2368, "farShin": -21.5509, "farFoot": 77.04, "racket": 261.12 },
+              { "t": 1.028, "x": 0.0624, "y": 0.7803, "facing": 1, "torso": 9, "head": 5.944, "nearUpperArm": -94.9995, "nearForearm": -9.6106, "farUpperArm": 38.5517, "farForearm": 133.4636, "nearThigh": 26.1427, "nearShin": -36.5819, "nearFoot": 90, "farThigh": 58.8029, "farShin": -3.1941, "farFoot": 82.96, "racket": 278.88 },
+              { "t": 1.164, "x": 0.0748, "y": 0.7766, "facing": 1, "torso": 9, "head": 6.688, "nearUpperArm": -91.9124, "nearForearm": -12.2127, "farUpperArm": 39.7916, "farForearm": 132.059, "nearThigh": 25.4793, "nearShin": -37.8896, "nearFoot": 90, "farThigh": 48.6373, "farShin": 13.9684, "farFoot": 87.92, "racket": 293.76, "ease": "out" },
+              { "t": 1.3, "x": 0.08, "y": 0.775, "facing": 1, "torso": 9, "head": 7, "nearUpperArm": -90.6178, "nearForearm": -13.3039, "farUpperArm": 40.3115, "farForearm": 131.4699, "nearThigh": 25.1902, "nearShin": -38.4309, "nearFoot": 90, "farThigh": 40.8458, "farShin": 20.7334, "farFoot": 90, "racket": 300, "ease": "in" },
+              { "t": 1.4426, "x": 0.0925, "y": 0.7763, "facing": 1, "torso": 8.75, "head": 7.5, "nearUpperArm": -86.0761, "nearForearm": -8.1554, "farUpperArm": 32.1992, "farForearm": 130.1935, "nearThigh": 24.7523, "nearShin": -40.029, "nearFoot": 87.5, "farThigh": 41.8841, "farShin": 18.1215, "farFoot": 90, "racket": 309 },
+              { "t": 1.5853, "x": 0.13, "y": 0.78, "facing": 1, "torso": 8, "head": 9, "nearUpperArm": -72.4508, "nearForearm": 7.29, "farUpperArm": 7.8623, "farForearm": 126.3641, "nearThigh": 23.327, "nearShin": -44.5479, "nearFoot": 80, "farThigh": 43.5594, "farShin": 11.6448, "farFoot": 90, "racket": 336 },
+              { "t": 1.6653, "x": 0.1697, "y": 0.7893, "facing": 1, "torso": 7.5333, "head": 9.7, "nearUpperArm": -62.4211, "nearForearm": 18.9516, "farUpperArm": 3.905, "farForearm": 126.1952, "nearThigh": 20.028, "nearShin": -47.0656, "nearFoot": 75.3333, "farThigh": 42.8939, "farShin": 6.7915, "farFoot": 90, "racket": 364.6667 },
+              { "t": 1.7453, "x": 0.2093, "y": 0.7987, "facing": 1, "torso": 7.0667, "head": 10.4, "nearUpperArm": -52.3914, "nearForearm": 30.6131, "farUpperArm": -0.0523, "farForearm": 126.0263, "nearThigh": 16.6293, "nearShin": -49.2321, "nearFoot": 70.6667, "farThigh": 41.5927, "farShin": 2.4766, "farFoot": 90, "racket": 393.3333 },
+              { "t": 1.8253, "x": 0.249, "y": 0.808, "facing": 1, "torso": 6.6, "head": 11.1, "nearUpperArm": -42.3617, "nearForearm": 42.2747, "farUpperArm": -4.0097, "farForearm": 125.8574, "nearThigh": 13.1437, "nearShin": -51.0388, "nearFoot": 66, "farThigh": 39.7828, "farShin": -1.4054, "farFoot": 90, "racket": 422 },
+              { "t": 1.8753, "x": 0.2745, "y": 0.814, "facing": 1, "torso": 6.3, "head": 11.55, "nearUpperArm": -13.6815, "nearForearm": 57.1661, "farUpperArm": -6.5537, "farForearm": 125.7488, "nearThigh": 11.2531, "nearShin": -52.3518, "nearFoot": 62, "farThigh": 38.3855, "farShin": -3.6958, "farFoot": 90, "racket": 438 },
+              { "t": 1.9253, "x": 0.3, "y": 0.82, "facing": 1, "torso": 6, "head": 12, "nearUpperArm": 14.9986, "nearForearm": 72.0575, "farUpperArm": -9.0977, "farForearm": 125.6403, "nearThigh": 9.3519, "nearShin": -53.502, "nearFoot": 58, "farThigh": 36.8208, "farShin": -5.8327, "farFoot": 90, "racket": 454 },
+              { "t": 2.042, "x": 0.3092, "y": 0.8322, "facing": 1, "torso": 5.3889, "head": 10.1667, "nearUpperArm": 46.8559, "nearForearm": 130.8722, "farUpperArm": -19.0557, "farForearm": 119.5012, "nearThigh": 9.4698, "nearShin": -53.673, "nearFoot": 52.5, "farThigh": 34.2294, "farShin": -4.8921, "farFoot": 90, "racket": 493.1111 },
+              { "t": 2.1586, "x": 0.3167, "y": 0.8422, "facing": 1, "torso": 4.8889, "head": 8.6667, "nearUpperArm": 72.9209, "nearForearm": 178.9933, "farUpperArm": -27.2032, "farForearm": 114.4782, "nearThigh": 9.6142, "nearShin": -53.6861, "nearFoot": 48, "farThigh": 31.9741, "farShin": -3.9556, "farFoot": 90, "racket": 525.1111 },
+              { "t": 2.2753, "x": 0.3225, "y": 0.85, "facing": 1, "torso": 4.5, "head": 7.5, "nearUpperArm": 93.1937, "nearForearm": 216.4209, "farUpperArm": -33.5402, "farForearm": 110.5715, "nearThigh": 9.7483, "nearShin": -53.6115, "nearFoot": 44.5, "farThigh": 30.11, "farShin": -3.097, "farFoot": 90, "racket": 550 },
+              { "t": 2.3919, "x": 0.3267, "y": 0.8556, "facing": 1, "torso": 4.2222, "head": 6.6667, "nearUpperArm": 107.6743, "nearForearm": 243.1548, "farUpperArm": -38.0666, "farForearm": 107.781, "nearThigh": 9.8521, "nearShin": -53.5106, "nearFoot": 42, "farThigh": 28.7034, "farShin": -2.3975, "farFoot": 90, "racket": 567.7778 },
+              { "t": 2.5086, "x": 0.3292, "y": 0.8589, "facing": 1, "torso": 4.0556, "head": 6.1667, "nearUpperArm": 116.3627, "nearForearm": 259.1952, "farUpperArm": -40.7824, "farForearm": 106.1066, "nearThigh": 9.9166, "nearShin": -53.4304, "nearFoot": 40.5, "farThigh": 27.8227, "farShin": -1.9365, "farFoot": 90, "racket": 578.4444, "ease": "out" },
+              { "t": 2.6253, "x": 0.33, "y": 0.86, "facing": 1, "torso": 4, "head": 6, "nearUpperArm": 119.2588, "nearForearm": 264.542, "farUpperArm": -41.6877, "farForearm": 105.5485, "nearThigh": 9.9383, "nearShin": -53.4003, "nearFoot": 40, "farThigh": 27.5221, "farShin": -1.7751, "farFoot": 90, "racket": 582, "ease": "in" },
+              { "t": 2.6986, "x": 0.3165, "y": 0.8565, "facing": 1, "torso": 4.4444, "head": 5.9, "nearUpperArm": 100.974, "nearForearm": 247.3875, "farUpperArm": -29.4971, "farForearm": 115.6188, "nearThigh": 10.573, "nearShin": -52.894, "nearFoot": 42.8889, "farThigh": 28.5348, "farShin": -0.8907, "farFoot": 90, "racket": 574.6667 },
+              { "t": 2.7719, "x": 0.276, "y": 0.846, "facing": 1, "torso": 5.7778, "head": 5.6, "nearUpperArm": 46.1194, "nearForearm": 195.9241, "farUpperArm": 7.0745, "farForearm": 145.8297, "nearThigh": 12.4653, "nearShin": -50.9887, "nearFoot": 51.5556, "farThigh": 31.216, "farShin": 2.1275, "farFoot": 90, "racket": 552.6667 },
+              { "t": 2.8453, "x": 0.2085, "y": 0.8285, "facing": 1, "torso": 8, "head": 5.1, "nearUpperArm": -45.3048, "nearForearm": 110.1518, "farUpperArm": 68.0273, "farForearm": 196.1812, "nearThigh": 15.6203, "nearShin": -46.5711, "nearFoot": 66, "farThigh": 34.3772, "farShin": 8.4328, "farFoot": 90, "racket": 516 },
+              { "t": 2.8786, "x": 0.1631, "y": 0.8167, "facing": 1, "torso": 10.4444, "head": 4.7639, "nearUpperArm": -36.4984, "nearForearm": 103.7936, "farUpperArm": 55.6747, "farForearm": 171.4286, "nearThigh": 19.3795, "nearShin": -44.3045, "nearFoot": 71.5, "farThigh": 47.8068, "farShin": -7.1687, "farFoot": 88.1667, "racket": 507.4444 },
+              { "t": 2.912, "x": 0.126, "y": 0.8071, "facing": 1, "torso": 12.4444, "head": 4.4889, "nearUpperArm": -29.2933, "nearForearm": 98.5914, "farUpperArm": 45.568, "farForearm": 151.1765, "nearThigh": 22.3529, "nearShin": -42.1006, "nearFoot": 76, "farThigh": 47.7066, "farShin": -20.7671, "farFoot": 86.6667, "racket": 500.4444 },
+              { "t": 2.9453, "x": 0.0971, "y": 0.7996, "facing": 1, "torso": 14, "head": 4.275, "nearUpperArm": -23.6892, "nearForearm": 94.5453, "farUpperArm": 37.7072, "farForearm": 135.4248, "nearThigh": 24.5933, "nearShin": -40.1737, "nearFoot": 79.5, "farThigh": 43.0148, "farShin": -27.2861, "farFoot": 85.5, "racket": 495 },
+              { "t": 2.9786, "x": 0.0765, "y": 0.7943, "facing": 1, "torso": 15.1111, "head": 4.1222, "nearUpperArm": -19.6863, "nearForearm": 91.6552, "farUpperArm": 32.0924, "farForearm": 124.1737, "nearThigh": 26.1502, "nearShin": -38.6849, "nearFoot": 82, "farThigh": 39.6138, "farShin": -28.188, "farFoot": 84.6667, "racket": 491.1111 },
+              { "t": 3.0119, "x": 0.0641, "y": 0.7911, "facing": 1, "torso": 15.7778, "head": 4.0306, "nearUpperArm": -17.2846, "nearForearm": 89.9211, "farUpperArm": 28.7235, "farForearm": 117.423, "nearThigh": 27.0654, "nearShin": -37.747, "nearFoot": 83.5, "farThigh": 38.2952, "farShin": -26.9687, "farFoot": 84.1667, "racket": 488.7778, "ease": "out" },
+              { "t": 3.0453, "x": 0.06, "y": 0.79, "facing": 1, "torso": 16, "head": 4, "nearUpperArm": -16.484, "nearForearm": 89.3431, "farUpperArm": 27.6005, "farForearm": 115.1727, "nearThigh": 27.3671, "nearShin": -37.427, "nearFoot": 84, "farThigh": 38.0338, "farShin": -26.247, "farFoot": 84, "racket": 488 },
+              { "t": 3.1164, "x": 0.06, "y": 0.8844, "facing": 1, "torso": 12.6667, "head": 4, "nearUpperArm": -11.7804, "nearForearm": 80.177, "farUpperArm": 27.4521, "farForearm": 105.5018, "nearThigh": 25.2106, "nearShin": -28.1283, "nearFoot": 80.6667, "farThigh": 25.2112, "farShin": -28.6482, "farFoot": 80.6667, "racket": 489.1111 },
+              { "t": 3.1875, "x": 0.06, "y": 0.9411, "facing": 1, "torso": 10.6667, "head": 4, "nearUpperArm": -8.9582, "nearForearm": 74.6773, "farUpperArm": 27.3631, "farForearm": 99.6993, "nearThigh": 15.457, "nearShin": -13.975, "nearFoot": 78.6667, "farThigh": 8.5169, "farShin": -20.3205, "farFoot": 78.6667, "racket": 489.7778, "ease": "out" },
+              { "t": 3.2586, "x": 0.06, "y": 0.96, "facing": 1, "torso": 10, "head": 4, "nearUpperArm": -8.0175, "nearForearm": 72.8441, "farUpperArm": 27.3334, "farForearm": 97.7651, "nearThigh": 6, "nearShin": -4, "nearFoot": 78, "farThigh": -2, "farShin": -10, "farFoot": 78, "racket": 490, "ease": "in" },
+              { "t": 3.3069, "x": 0.06, "y": 0.9522, "facing": 1, "torso": 10.24, "head": 4, "nearUpperArm": -8.3562, "nearForearm": 73.5041, "farUpperArm": 27.3441, "farForearm": 98.4614, "nearThigh": 10.7212, "nearShin": -8.856, "nearFoot": 78.08, "farThigh": 3.2015, "farShin": -15.3449, "farFoot": 78.08, "racket": 489.92 },
+              { "t": 3.3552, "x": 0.06, "y": 0.9288, "facing": 1, "torso": 10.96, "head": 4, "nearUpperArm": -9.3721, "nearForearm": 75.4839, "farUpperArm": 27.3761, "farForearm": 100.5503, "nearThigh": 18.0774, "nearShin": -16.9794, "nearFoot": 78.32, "farThigh": 11.7427, "farShin": -22.9588, "farFoot": 78.32, "racket": 489.68 },
+              { "t": 3.4034, "x": 0.06, "y": 0.8898, "facing": 1, "torso": 12.16, "head": 4, "nearUpperArm": -11.0654, "nearForearm": 78.7837, "farUpperArm": 27.4296, "farForearm": 104.0318, "nearThigh": 24.5252, "nearShin": -25.9759, "nearFoot": 78.72, "farThigh": 22.2738, "farShin": -28.5937, "farFoot": 78.72, "racket": 489.28 },
+              { "t": 3.4517, "x": 0.06, "y": 0.8352, "facing": 1, "torso": 13.84, "head": 4, "nearUpperArm": -13.4361, "nearForearm": 83.4035, "farUpperArm": 27.5043, "farForearm": 108.906, "nearThigh": 28.5743, "nearShin": -34.9248, "nearFoot": 79.28, "farThigh": 33.9639, "farShin": -29.8825, "farFoot": 79.28, "racket": 488.72 },
+              { "t": 3.5, "x": 0.06, "y": 0.765, "facing": 1, "torso": 16, "head": 4, "nearUpperArm": -16.484, "nearForearm": 89.3431, "farUpperArm": 27.6005, "farForearm": 115.1727, "nearThigh": 31.4598, "nearShin": -41.8795, "nearFoot": 80, "farThigh": 42.6771, "farShin": -30.1045, "farFoot": 80, "racket": 488 }
+            ]
+          }
+        ],
+        "balls": [
+          {
+            "kind": "tennis",
+            "keys": [
+              { "t": 0, "x": 5.474, "y": 1.228, "arc": 0.0871 },
+              { "t": 0.5901, "x": 3.9387, "y": 0.05, "arc": 0.4459 },
+              { "t": 1.9253, "x": 1.16, "y": 0.96, "arc": 0.4581 },
+              { "t": 3.2786, "x": 6.05, "y": 1.4901, "arc": 0.0123 },
+              { "t": 3.5, "x": 5.474, "y": 1.228 }
+            ]
+          }
+        ],
+        "cues": [
+          { "t": 0, "step": 0 },
+          { "t": 0.18, "step": 1 },
+          { "t": 2.5453, "step": 2 }
+        ]
+      }
+    }
+  ]
+}

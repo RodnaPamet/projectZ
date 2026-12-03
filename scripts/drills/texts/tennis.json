@@ -1,0 +1,810 @@
+[
+  {
+    "id": "tn-racket-bounce",
+    "partner": false,
+    "level": "easy",
+    "minutes": 5,
+    "equipment": [
+      "racket",
+      "balls"
+    ],
+    "skill": "racket control",
+    "bg": {
+      "title": "Подбиване на топката с ракета",
+      "goal": "Развий усет за ракетата и координация, като подбиваш топката ниско и в равен ритъм.",
+      "steps": [
+        "Дръж ракетата на нивото на кръста, с кордажа нагоре. Подбий топката до височината на главата. Остави я да отскочи от земята и я подбий пак.",
+        "Когато успееш 20 пъти подред, не пускай топката на земята. Подбивай я пак и пак, без отскок.",
+        "После обръщай ракетата при всяко подбиване, за да ползваш и двете страни на кордажа. Брой и опитай да подобриш рекорда си."
+      ],
+      "tips": [
+        "Подбивай меко и дръж ракетата хоризонтално. Не вдигай топката над главата.",
+        "Следи топката чак до кордажа и дръж коленете леко свити."
+      ]
+    },
+    "en": {
+      "title": "Bounce-ups on the strings",
+      "goal": "Build racket feel and hand-eye control by tapping the ball up off the strings in a steady, low rhythm.",
+      "steps": [
+        "Hold the racket at waist height, strings facing up. Tap the ball to head height, let it bounce on the ground, then tap it up again.",
+        "Once you can do 20 in a row, keep the ball in the air: tap, tap, tap, with no bounce in between.",
+        "Then turn the racket over on every tap so you use both sides of the strings. Count your best run and try to beat it."
+      ],
+      "tips": [
+        "Push the ball up gently with a flat racket face, never higher than your head.",
+        "Watch the ball all the way onto the strings and keep your knees soft."
+      ]
+    },
+    "sources": [
+      "https://www.lta.org.uk/play/tennis-tips-and-techniques/how-to-train-and-practice-tennis-skills-by-yourself/",
+      "https://www.lta.org.uk/siteassets/education/file/primary-pe/lesson-5---racket--ball---up--in.pdf"
+    ],
+    "animation": {
+      "loopSeconds": 3,
+      "camera": "Side view of one player facing right in the middle of the frame, racket held out in front at waist height; no wall or net. Frame about 4.5 m wide, so the whole figure and the top of the ball's flight fit (the top of the frame is then about 2 m up).",
+      "props": [],
+      "moments": [
+        "0.0 s: athletic stance, knees soft; racket held forward at waist height, face level; a small lift from the elbow (about 10 cm) sends the ball up",
+        "0.1 s: racket back at waist height, face level, waiting",
+        "0.37 s: ball peaks at head height, about 0.7 m above the strings; the head tilts up to follow it",
+        "0.75 s: ball lands on the strings and the next small lift sends it straight up again",
+        "1.5 s and 2.25 s: the same tap (four taps per 3 s loop); the ball never touches the ground"
+      ],
+      "mustShow": [
+        "racket face level at waist height",
+        "small push from the elbow, not a swing",
+        "ball rises no higher than the head",
+        "eyes follow the ball up and down"
+      ]
+    }
+  },
+  {
+    "id": "tn-wall-split",
+    "partner": false,
+    "level": "easy",
+    "minutes": 6,
+    "equipment": [
+      "balls",
+      "wall"
+    ],
+    "skill": "split step",
+    "bg": {
+      "title": "Сплит степ на стена",
+      "goal": "Прави сплит степ точно когато топката удари стената, за да си готов за старт.",
+      "steps": [
+        "Застани на 5 м от стена в изходна позиция. Краката са по-широко от раменете, коленете – свити, тежестта – на предната част на стъпалата.",
+        "Хвърли топката отдолу към стената. Щом тя удари стената, подскочи няколко сантиметра. Приземи се на двата крака едновременно: това е сплит степ.",
+        "Хвърляй ту по-слабо, ту по-силно. Веднага след приземяването тръгни към топката. Хвани я след първия отскок и се върни на мястото си. Направи 3 серии по 10."
+      ],
+      "tips": [
+        "Подскачай ниско и бързо: по-скоро пружиниране, отколкото скок.",
+        "По-късно прави същото при всяка игра на стена: всеки път, когато топката удари стената."
+      ],
+      "safety": "Избери равна, здрава стена без прозорци наблизо. Играй на сухо място, което не се хлъзга."
+    },
+    "en": {
+      "title": "Split step at the wall",
+      "goal": "Learn to time a small split-step hop so you land balanced and ready to move just as the ball comes off the wall.",
+      "steps": [
+        "Stand 5 m from a wall in the ready position: feet wider than your shoulders, knees bent, weight on the balls of your feet.",
+        "Throw the ball underarm at the wall. As it hits the wall, hop a few centimetres and land on both feet at once: your split step.",
+        "Vary the throw, softer or firmer. From the landing, move to the ball, catch it after one bounce and walk back to your mark. Do 3 sets of 10."
+      ],
+      "tips": [
+        "Keep the hop low and quick, a bounce rather than a jump.",
+        "Later, split the same way in every wall rally, each time the ball hits the wall."
+      ],
+      "safety": "Use a flat, solid wall with no windows nearby, on dry ground that is not slippery."
+    },
+    "sources": [
+      "https://www.lta.org.uk/siteassets/education/file/secondary-pe-inc-tl-red-and-cardio/body--ball---quick--go.pdf",
+      "https://www.lta.org.uk/siteassets/education/file/secondary-pe-inc-tl-red-and-cardio/racket--ball---rally-cruncher.pdf",
+      "https://www.clairecartertennis.com/tennis-backboard-drills/"
+    ],
+    "animation": {
+      "loopSeconds": 5,
+      "camera": "Side view: the player faces right with no racket; a wall stands about 5 m to the right of the start mark.",
+      "props": [
+        "wall about 5 m to the right of the start mark"
+      ],
+      "moments": [
+        "0.0 s: ready position on the mark, ball in the hand, feet wide, knees bent",
+        "0.4 s: underarm throw; the arm swings forward and lets the ball go at waist height",
+        "0.85 s: small hop, feet a few centimetres off the ground: the player is in the air as the ball hits the wall, about 1.1 m up, at 0.9 s",
+        "1.0 s: lands on both feet at once, wide and low",
+        "1.05–1.45 s: two quick steps forward (about 1.2 m); the ball bounces once, about 1.8 m from the wall, at 1.2 s",
+        "1.55 s: catches the ball with both hands at thigh height, near the top of its bounce, in front of the body",
+        "1.9–4.6 s: walks back to the mark facing the wall",
+        "5.0 s: ready position again (loop)"
+      ],
+      "mustShow": [
+        "the hop happens as the ball hits the wall",
+        "both feet land together, wider than the shoulders, knees bent",
+        "the first step toward the ball starts straight from the landing"
+      ]
+    }
+  },
+  {
+    "id": "tn-serve-toss",
+    "partner": false,
+    "level": "easy",
+    "minutes": 6,
+    "equipment": [
+      "balls",
+      "target"
+    ],
+    "skill": "serve toss",
+    "bg": {
+      "title": "Подхвърляне за сервис с мишена",
+      "goal": "Подхвърляй всеки път еднакво: с изпъната ръка, от височината на очите и точно пред себе си.",
+      "steps": [
+        "Застани странично, както при сервис. Сложи мишена на земята точно пред предния крак, леко към ударната ръка. За мишена става и ракетата ти, легнала плоско.",
+        "Опри ръката с топката на предното бедро. Вдигни я изпъната право нагоре и пусни топката на височината на очите.",
+        "Дръж ръката горе и остави топката да падне. При добро подхвърляне тя пада в мишената. Направи 3 серии по 10 и брой попаденията.",
+        "После сложи ударната ръка зад главата. Протегни я нагоре и хвани топката възможно най-високо, малко пред себе си."
+      ],
+      "tips": [
+        "Дръж топката с върховете на пръстите, не в дланта. Само отвори пръстите, без да мърдаш китката.",
+        "Подхвърляй само малко по-високо, отколкото стигаш с ракетата. Колкото по-високо, толкова по-трудно удряш навреме."
+      ]
+    },
+    "en": {
+      "title": "Serve toss on target",
+      "goal": "Make your serve toss the same every time: a straight-arm lift, a release at eye level and a ball that drops just in front of you.",
+      "steps": [
+        "Stand side-on as for a serve. Put a target on the ground just in front of your front foot, slightly to your hitting side; your racket laid flat works too.",
+        "Start with your ball hand resting on your front thigh. Lift your arm straight up and let the ball go at about eye level.",
+        "Keep your arm up and let the ball drop. A good toss lands on the target. Do 3 sets of 10 and count the hits.",
+        "Then put your hitting hand behind your head, reach up and catch the ball at full stretch, above and slightly in front of you."
+      ],
+      "tips": [
+        "Hold the ball in your fingertips, not your palm, and just open your fingers to let it go; don't flick your wrist.",
+        "Toss only a little higher than you can reach with the racket; a higher toss makes timing harder."
+      ]
+    },
+    "sources": [
+      "https://www.lta.org.uk/siteassets/education/file/secondary-pe-inc-tl-red-and-cardio/racket--ball---serve-it.pdf",
+      "https://www.usta.com/en/home/improve/tips-and-instruction/national/improve-your-tennis-game--.html",
+      "https://www.tennis.com/news/articles/coaching-for-the-couch-improve-your-service-toss-from-anywhere"
+    ],
+    "animation": {
+      "loopSeconds": 4,
+      "camera": "Side view: the player stands side-on in a serving stance facing right (towards the net, off screen), no racket in hand; a target ring lies on the ground about 0.4 m in front of the front foot. Frame about 7.5 m wide, so the top of the toss (about 3 m) stays in view.",
+      "props": [
+        "target ring on the ground about 0.4 m in front of the front foot"
+      ],
+      "moments": [
+        "0.0 s: serving stance, front foot forward; the ball hand rests on the front thigh, the other arm relaxed",
+        "0.5 s: tossing arm rises straight; the hitting hand moves up behind the head",
+        "0.8 s: ball leaves the fingertips at eye level; the arm keeps rising until it points at the sky",
+        "1.3 s: ball peaks about 3 m high, above where the racket would reach; tossing arm still up",
+        "2.1 s: ball drops in front of the front shoulder, lands on the target and bounces",
+        "2.6–4.0 s: arms come down and the player resets with a new ball (ball hidden while resetting)"
+      ],
+      "mustShow": [
+        "tossing arm straight from the front thigh until it points up",
+        "release at about eye level, arm stays up afterwards",
+        "ball lands on the target in front of the front foot"
+      ]
+    }
+  },
+  {
+    "id": "tn-wall-forehand",
+    "partner": false,
+    "level": "easy",
+    "minutes": 10,
+    "equipment": [
+      "racket",
+      "balls",
+      "wall"
+    ],
+    "skill": "forehand",
+    "bg": {
+      "title": "Форхенд на стена",
+      "goal": "Направи форхенда си стабилен: удряй в стената след един отскок и не спирай.",
+      "steps": [
+        "Отбележи линия на стената на около 1 м, колкото е мрежата. Ползвай тебешир или тиксо. Застани на 5–6 м от стената в изходна позиция.",
+        "Пусни топката и удари спокоен форхенд над линията. Докато тя се връща, обърни се странично. Остави я да отскочи веднъж и замахни отдолу нагоре.",
+        "След всеки удар се връщай на мястото си в изходна позиция. Брой поредните удари: първо до 10, после до 20."
+      ],
+      "tips": [
+        "Завърти раменете рано, за да е ракетата назад, преди топката да отскочи.",
+        "Посрещай топката пред себе си и встрани от тялото. Завърши с ракетата над другото рамо."
+      ],
+      "safety": "Удряй с половин сила: силният удар се връща бързо. Стой на 5–6 м от стената. Ако тепърва започваш, вземи по-мека топка."
+    },
+    "en": {
+      "title": "Forehand wall rally",
+      "goal": "Make your forehand steady: hit to the wall, let the ball bounce once, recover, and hit again to keep the rally going.",
+      "steps": [
+        "Mark a net-height line on the wall, about 1 m up, with chalk or tape. Stand 5–6 m back in the ready position.",
+        "Drop the ball and hit an easy forehand above the line. As it comes back, turn side-on, let it bounce once, then swing low to high.",
+        "After each hit, step back to your mark and get ready again. Count hits in a row: aim for 10, then 20."
+      ],
+      "tips": [
+        "Turn your shoulders early so the racket is back before the ball bounces.",
+        "Meet the ball in front and to the side of you, and finish over your opposite shoulder."
+      ],
+      "safety": "Play at half pace: a hard hit comes back fast. Stay 5–6 m from the wall, and use a softer ball if you are starting out."
+    },
+    "sources": [
+      "https://www.lta.org.uk/play/tennis-tips-and-techniques/how-to-train-and-practice-tennis-skills-by-yourself/",
+      "https://www.lta.org.uk/play/tennis-at-home/at-home-tennis-drills",
+      "https://www.usta.com/content/dam/usta/content-fragments/tennis-service-center/assets/pdfs/Net-Generation-Practice-Plan-Yellow.pdf",
+      "https://www.tennis.com.au/wp-content/uploads/2014/11/Technical-and-Tactical-fundamentals-guidelines_low-res.pdf"
+    ],
+    "animation": {
+      "loopSeconds": 4,
+      "camera": "Side view: the player faces right; a wall stands about 5.5 m to the right. The net-height mark cannot be drawn (no prop for it): the ball simply hits the wall well above 1 m. Frame about 8 m wide.",
+      "props": [
+        "wall about 5.5 m to the right of the player's mark"
+      ],
+      "moments": [
+        "0.0 s: ready position on the mark, racket in front, knees bent; the ball is on its way back from the wall",
+        "0.2 s: shoulder turn; racket taken back and low, before the bounce",
+        "0.25 s: ball bounces about 3.3 m in front of the player (about 2.2 m from the wall), rises to about 1.2 m and drops",
+        "1.0 s: low-to-high swing; contact at waist height in front of the front foot",
+        "1.3 s: follow-through finishes over the opposite shoulder",
+        "1.6 s: back on the mark and ready",
+        "1.75 s: ball hits the wall about 2.2 m up; the same forehand repeats from 2.0 s (two forehands per loop)"
+      ],
+      "mustShow": [
+        "racket back before the ball bounces",
+        "low-to-high swing with contact in front of the body",
+        "finish over the opposite shoulder",
+        "back on the mark and ready before the next ball"
+      ]
+    }
+  },
+  {
+    "id": "tn-mini-tennis",
+    "partner": true,
+    "level": "medium",
+    "minutes": 10,
+    "equipment": [
+      "racket",
+      "balls",
+      "net"
+    ],
+    "skill": "rally control",
+    "bg": {
+      "title": "Минитенис от сервисните линии",
+      "goal": "Развий контрол и усет с меко разиграване и сплит степ при всеки удар на партньора.",
+      "steps": [
+        "Застани на сервисната линия, а партньорът – на отсрещната. Започни, като пуснеш топка и я удариш меко в сервисното му каре.",
+        "Връщай всяка топка с къс, спокоен удар, след един отскок. Прави сплит степ (малък подскок) всеки път, когато партньорът удря.",
+        "Брой ударите. При 10 поредни двамата отстъпвате наполовина към основната линия. При още 10 – до самата основна линия.",
+        "Играй по 2 минути само форхенд, после само бекхенд, накрая и двата."
+      ],
+      "tips": [
+        "Замахвай отдолу нагоре, с кордажа към целта. Така топката минава над мрежата и пада в карето.",
+        "След всеки удар се връщай в изходна позиция, преди партньорът да удари."
+      ]
+    },
+    "en": {
+      "title": "Mini-tennis rally",
+      "goal": "Build control and touch by rallying softly from the service lines, with a split step every time your partner hits.",
+      "steps": [
+        "Stand on opposite service lines. Start by dropping a ball and hitting it softly so it bounces in your partner's service box.",
+        "Rally with short, easy groundstrokes, one bounce each. Split step every time your partner hits the ball.",
+        "Count the rally. At 10 in a row, both move back halfway to the baseline; at the next 10, move back to the baseline.",
+        "Play rounds of 2 minutes: forehands only, then backhands only, then both."
+      ],
+      "tips": [
+        "Swing low to high with the strings facing your target, so the ball clears the net and drops in.",
+        "Recover to the ready position after every shot, before your partner hits."
+      ]
+    },
+    "sources": [
+      "https://www.usta.com/content/dam/usta/content-fragments/tennis-service-center/assets/pdfs/Net-Generation-Practice-Plan-Yellow.pdf",
+      "https://www.lta.org.uk/siteassets/education/file/secondary-pe-inc-tl-red-and-cardio/racket--ball---rally-cruncher.pdf"
+    ],
+    "animation": {
+      "loopSeconds": 4,
+      "camera": "Side view across the net: the player on the left service line faces right, the partner on the right service line faces left; the net is in the middle, 6.4 m from each. Frame about 15.5 m wide.",
+      "props": [
+        "net in the middle",
+        "service line 6.4 m left of the net",
+        "service line 6.4 m right of the net"
+      ],
+      "moments": [
+        "0.0 s: player hits a soft forehand from the service line, low to high; the partner is in the air in a small split step",
+        "0.2 s: partner lands, knees bent, and turns; the player recovers to the ready position",
+        "0.9 s: ball clears the net by about 0.9 m",
+        "1.25 s: ball bounces in the partner's service box, about 2.2 m past the net",
+        "2.0 s: partner hits it back at waist height; now the player is in the air in a split step",
+        "2.9 s: ball clears the net; 3.25 s: it bounces in the player's box",
+        "4.0 s: the player hits again (loop)"
+      ],
+      "mustShow": [
+        "the waiting player split steps just as the other one hits",
+        "short low-to-high swings",
+        "ball arcs over the net and bounces inside the service box"
+      ]
+    }
+  },
+  {
+    "id": "tn-up-and-back",
+    "partner": false,
+    "level": "medium",
+    "minutes": 8,
+    "equipment": [
+      "racket",
+      "cones"
+    ],
+    "skill": "movement",
+    "bg": {
+      "title": "Напред-назад с конуси",
+      "goal": "Движи се по-бързо напред и назад и се връщай в центъра след всеки удар.",
+      "steps": [
+        "Сложи 3 конуса в линия: в центъра, на 3 м пред него и на 3 м зад него. Започни от центъра в изходна позиция.",
+        "Направи сплит степ (малък подскок на място), изтичай до предния конус и изиграй воле без топка. Веднага се върни в центъра.",
+        "Пак направи сплит степ. Отстъпи до задния конус с малки бързи стъпки, като завърташ раменете. Изиграй форхенд без топка и се върни в центъра.",
+        "Направи 3 серии по 6 пъти напред и назад, с 30 секунди почивка. По-късно сложи 4 конуса в квадрат около центъра и тичай по диагоналите (упражнение «Х»)."
+      ],
+      "tips": [
+        "Тичай с големи стъпки и спирай с малки, за да си стабилен при всеки удар.",
+        "Гледай напред, все едно следиш топката, дори когато отстъпваш."
+      ],
+      "safety": "Първо загрей и махни разпилените топки. Отстъпвай с малки бързи стъпки на предната част на стъпалата. Никога не тичай назад с все сила."
+    },
+    "en": {
+      "title": "Up-and-back cone runs",
+      "goal": "Get quicker moving forward and back, and learn to recover to your centre mark after every shot.",
+      "steps": [
+        "Put one cone on a centre mark, one 3 m in front of it and one 3 m behind. Start at the centre in the ready position.",
+        "Split step, run to the front cone and play a shadow volley, the stroke without a ball. Come straight back to the centre.",
+        "Split step again, move back to the rear cone with small quick steps, turning your shoulders, then play a shadow forehand and recover to the centre.",
+        "Do 6 runs each way, rest 30 seconds, and repeat 3 times. Later, set four cones in a square around the centre and run the diagonals (the X drill)."
+      ],
+      "tips": [
+        "Take big steps to get there and small steps to stop, so you are balanced for each shot.",
+        "Keep your eyes forward, as if watching the ball, even when you move back."
+      ],
+      "safety": "Warm up and clear loose balls from the area first. Move back with short, quick steps on the balls of your feet; never sprint backwards."
+    },
+    "sources": [
+      "https://www.lta.org.uk/play/tennis-at-home/at-home-tennis-drills",
+      "https://www.lta.org.uk/play/tennis-tips-and-techniques/improve-your-tennis-footwork-on-court-with-these-simple-tips/",
+      "https://www.lta.org.uk/siteassets/roles/teachers/file/secondary-resources/accredited-pe-assessment-drills.pdf"
+    ],
+    "animation": {
+      "loopSeconds": 7,
+      "camera": "Side view: the player faces right the whole time, racket in hand; three cones in a line on the ground: the centre, a front cone 3 m to the right and a rear cone 3 m to the left.",
+      "props": [
+        "cone at the centre mark",
+        "front cone 3 m to the right",
+        "rear cone 3 m to the left"
+      ],
+      "moments": [
+        "0.0 s: ready position at the centre cone",
+        "0.2 s: split step (small hop), lands wide and low",
+        "1.1 s: arrives at the front cone, big steps then small ones; shadow forehand volley, a short punch with the racket head up",
+        "2.6 s: back at the centre, moving backwards with small quick steps while facing forward; split step",
+        "3.6 s: racket taken back early while still moving back",
+        "4.2 s: at the rear cone, still facing forward; shadow forehand from low to high, finishing over the opposite shoulder",
+        "5.7 s: runs forward to the centre",
+        "6.0–7.0 s: ready position at the centre until the loop restarts"
+      ],
+      "mustShow": [
+        "split step at the centre before each run",
+        "shadow volley at the front cone, shadow forehand at the rear cone",
+        "always back to the centre cone, still facing forward"
+      ]
+    }
+  },
+  {
+    "id": "tn-wall-backhand",
+    "partner": false,
+    "level": "medium",
+    "minutes": 10,
+    "equipment": [
+      "racket",
+      "balls",
+      "wall"
+    ],
+    "skill": "two-handed backhand",
+    "bg": {
+      "title": "Двуръчен бекхенд на стена",
+      "goal": "Изгради стабилен двуръчен бекхенд: горната ръка води удара, първо сама, после с помощта на долната.",
+      "steps": [
+        "Застани на 5–6 м от стената. Хвани дръжката най-долу с ударната ръка. Другата ръка сложи точно над нея, да се допират.",
+        "Дръж ракетата само с горната ръка. Пусни топката и удари 10 форхенда с тази ръка. Всяка върната топка хващай с другата ръка.",
+        "Сега добави долната ръка и удари 10 двуръчни бекхенда. Редувай така по 10 и 10, общо 3 кръга.",
+        "Накрая играй на стената само с бекхенд. Оставяй топката да отскочи веднъж и след всеки удар се връщай на мястото си. Брой и запомни рекорда си."
+      ],
+      "tips": [
+        "Горната ръка води удара, а долната само я следва.",
+        "Завърти се рано, замахни отдолу нагоре и завърши с лакътя на горната ръка към стената."
+      ],
+      "safety": "Удряй с половин сила от 5–6 м, особено само с горната ръка. Така топката се връща бавно."
+    },
+    "en": {
+      "title": "Two-handed backhand wall",
+      "goal": "Build a solid two-handed backhand by letting your top hand drive the swing, first on its own and then with both hands.",
+      "steps": [
+        "Stand 5–6 m from the wall. Grip with your hitting hand at the bottom of the handle and your other hand right above it, touching.",
+        "Hold the racket with your top hand only. Drop the ball and hit 10 forehands with that hand, catching each return with your other hand.",
+        "Now add the bottom hand and hit 10 two-handed backhands. Alternate 10 and 10 for three rounds.",
+        "Finish with a backhand-only rally: one bounce, back to your mark after each hit. Count your best run."
+      ],
+      "tips": [
+        "The top hand drives the swing; the bottom hand comes along for the ride.",
+        "Turn early, swing low to high, and finish with the top elbow pointing at the wall."
+      ],
+      "safety": "Hit at half pace from 5–6 m so the ball comes back slowly, especially when you swing with the top hand alone."
+    },
+    "sources": [
+      "https://www.usta.com/en/home/improve/tips-and-instruction/national/improve-your-tennis-game--the-driving-force-in-your-two-handed-b.html",
+      "https://www.lta.org.uk/play/tennis-tips-and-techniques/how-to-train-and-practice-tennis-skills-by-yourself/",
+      "https://www.lta.org.uk/play/tennis-at-home/at-home-tennis-drills",
+      "https://www.tennis.com.au/wp-content/uploads/2014/11/Technical-and-Tactical-fundamentals-guidelines_low-res.pdf"
+    ],
+    "animation": {
+      "loopSeconds": 4,
+      "camera": "Side view: the player faces right; the wall is about 5.5 m to the right. Both hands stay on the grip, and the racket goes back by the far hip (the backhand side).",
+      "props": [
+        "wall about 5.5 m to the right of the player's mark"
+      ],
+      "moments": [
+        "0.0 s: ready position on the mark, both hands on the grip, racket in front; the ball is on its way back from the wall",
+        "0.2 s: shoulder turn; both hands take the racket back by the far hip, head dropping below waist height, before the bounce",
+        "0.25 s: ball bounces about 3.3 m in front of the player, rises to about 1.2 m and drops",
+        "1.0 s: swing low to high with both arms together; contact at waist height in front of the front foot",
+        "1.3 s: finish high over the near shoulder, both hands still on the grip",
+        "1.6 s: back on the mark and ready",
+        "1.75 s: ball hits the wall about 2.2 m up; the same backhand repeats from 2.0 s (two per loop)"
+      ],
+      "mustShow": [
+        "both hands on the grip from the backswing to the finish",
+        "take-back by the far hip, then a low-to-high swing with contact in front",
+        "high finish over the near shoulder"
+      ]
+    }
+  },
+  {
+    "id": "tn-wall-volley",
+    "partner": false,
+    "level": "medium",
+    "minutes": 8,
+    "equipment": [
+      "racket",
+      "balls",
+      "wall"
+    ],
+    "skill": "volley",
+    "bg": {
+      "title": "Воле на стена",
+      "goal": "Подобри волето си с къси, твърди удари, без топката да пада на земята.",
+      "steps": [
+        "Застани на около 3 м от стената в изходна позиция. Главата на ракетата е нагоре пред теб, хватът е континентален.",
+        "Удари леко топката в стената. Върни я с воле, преди да падне на земята. Удряй с късо движение напред, без замах назад.",
+        "Започни само с форхенд воле. Когато стигнеш 10 поредни, редувай форхенд и бекхенд воле.",
+        "Направи 6 кръга по 30 секунди с 30 секунди почивка. Ако топката идва твърде бързо, отстъпи 0,5 м назад."
+      ],
+      "tips": [
+        "Дръж главата на ракетата над китката и посрещай топката пред тялото.",
+        "Стегни китката и само подложи ракетата. Лицето на ракетата върши работата."
+      ],
+      "safety": "От 3 м топката се връща бързо. Удряй леко и ползвай по-мека топка, докато ръцете ти станат по-бързи."
+    },
+    "en": {
+      "title": "Volleys on the wall",
+      "goal": "Sharpen your volley with short, firm punches, keeping the ball going against the wall without letting it bounce.",
+      "steps": [
+        "Stand about 3 m from the wall in the ready position, racket head up in front of you, with a continental grip.",
+        "Push the ball gently at the wall and volley the return before it bounces. Use a short punch with no backswing.",
+        "Start with forehand volleys only. When you reach 10 in a row, alternate forehand and backhand volleys.",
+        "Do 6 rounds of 30 seconds with 30 seconds of rest. If the ball comes too fast, step back half a metre."
+      ],
+      "tips": [
+        "Keep the racket head above your wrist and meet the ball in front of your body.",
+        "Hold your wrist firm and tap the ball; let the racket face do the work."
+      ],
+      "safety": "At 3 m the ball comes back quickly: keep the pace gentle, and use a softer ball until your hands are fast enough."
+    },
+    "sources": [
+      "https://www.usta.com/content/dam/usta/content-fragments/tennis-service-center/assets/pdfs/Net-Generation-Practice-Plan-Yellow.pdf",
+      "https://www.lta.org.uk/play/tennis-tips-and-techniques/how-to-train-and-practice-tennis-skills-by-yourself/",
+      "https://www.lta.org.uk/siteassets/education/file/secondary-pe-inc-tl-red-and-cardio/body--ball---volley-catch.pdf"
+    ],
+    "animation": {
+      "loopSeconds": 4,
+      "camera": "Side view: the player faces right; the wall is about 3 m to the right. Frame about 5.5 m wide. Use the kit's slow motion (slow: 1.4) so each volley takes 1 s and the ball still flies true arcs.",
+      "props": [
+        "wall about 3 m to the right of the player"
+      ],
+      "moments": [
+        "0.0 s: ready position, racket head up in front of the chest; the ball is coming back from the wall",
+        "0.2 s: small shoulder turn, racket face set behind the line of the ball, no backswing",
+        "0.35 s: contact in front of the body at chest height with a short forward punch",
+        "0.55 s: racket back in front, ready",
+        "0.75 s: ball hits the wall about 1.9 m up and comes back without bouncing",
+        "1.35 s: the next volley; four volleys per loop"
+      ],
+      "mustShow": [
+        "racket head above the wrist",
+        "short punch with almost no backswing",
+        "contact in front of the body",
+        "the ball never touches the ground"
+      ]
+    }
+  },
+  {
+    "id": "tn-volley-volley",
+    "partner": true,
+    "level": "medium",
+    "minutes": 8,
+    "equipment": [
+      "racket",
+      "balls",
+      "net"
+    ],
+    "skill": "net reflexes",
+    "bg": {
+      "title": "Воле срещу воле",
+      "goal": "Ускори реакциите си на мрежата: разигравай с партньора само с воле, без топката да пада.",
+      "steps": [
+        "Застани в средата на сервисното каре, на около 3–4 м от мрежата. Партньорът е срещу теб. Двамата сте в изходна позиция, с главата на ракетата нагоре.",
+        "Единият започва с лек удар. Връщай всяка топка с воле, без да я оставяш да падне. Насочвай я към ракетата на партньора.",
+        "Брой ударите. При 20 поредни удряй малко по-силно или редувай форхенд и бекхенд воле.",
+        "Играй кръгове по 1 минута с кратка почивка. След всеки кръг започва другият."
+      ],
+      "tips": [
+        "Прави сплит степ (малък подскок), точно когато партньорът удря. После удари топката с късо, твърдо движение.",
+        "Дръж главата на ракетата над китката и посрещай топката пред себе си."
+      ],
+      "safety": "Играй с партньора, не срещу него. Започни бавно и се цели в ракетата му, никога в тялото или лицето."
+    },
+    "en": {
+      "title": "Volley-to-volley rally",
+      "goal": "Speed up your hands at the net by keeping a cooperative volley rally going with your partner without a bounce.",
+      "steps": [
+        "Both stand in the middle of your service boxes, about 3–4 m from the net, in the ready position with racket heads up.",
+        "One of you starts with a soft hit. Volley back and forth without letting the ball bounce, aiming at your partner's racket.",
+        "Count the volleys. At 20 in a row, add a little pace or alternate forehand and backhand volleys.",
+        "Play 1-minute rounds with a short rest, then switch who starts."
+      ],
+      "tips": [
+        "Split step as your partner volleys, then punch the ball with a short, firm stroke.",
+        "Keep the racket head above your wrist and meet the ball in front of you."
+      ],
+      "safety": "Keep it cooperative: start slowly and aim at your partner's racket, never at the body or face."
+    },
+    "sources": [
+      "https://www.usta.com/content/dam/usta/content-fragments/tennis-service-center/assets/pdfs/Net-Generation-Practice-Plan-Yellow.pdf",
+      "https://www.lta.org.uk/play/tennis-at-home/at-home-tennis-drills",
+      "https://www.lta.org.uk/siteassets/education/file/secondary-pe-inc-tl-red-and-cardio/body--ball---volley-catch.pdf"
+    ],
+    "animation": {
+      "loopSeconds": 4,
+      "camera": "Side view across the net: the player stands about 3.5 m left of the net facing right; the partner about 3.5 m right of it facing left. Frame about 10 m wide. Use the kit's slow motion (slow: 1.4) so each volley takes 1 s.",
+      "props": [
+        "net in the middle"
+      ],
+      "moments": [
+        "0.0 s: player punches a forehand volley at chest height; the partner is in the air in a small split step",
+        "0.2 s: partner lands, racket head up; the player recovers to the ready position",
+        "0.5 s: ball passes about 1 m above the net",
+        "1.0 s: partner volleys it back with a short punch; the player is in the air in a split step",
+        "2.0 s: player volleys again; 3.0 s: partner volleys again; at 4.0 s the player volleys (loop)"
+      ],
+      "mustShow": [
+        "short punch with no backswing",
+        "racket head above the wrist",
+        "the waiting player split steps as the other one volleys",
+        "the ball never bounces"
+      ]
+    }
+  },
+  {
+    "id": "tn-wall-approach",
+    "partner": false,
+    "level": "hard",
+    "minutes": 10,
+    "equipment": [
+      "racket",
+      "balls",
+      "wall"
+    ],
+    "skill": "transition",
+    "bg": {
+      "title": "От форхенд към воле на стена",
+      "goal": "Научи се да излизаш към мрежата: удар, стъпки напред, сплит степ и воле.",
+      "steps": [
+        "Отбележи линия на стената на около 1 м, колкото е мрежата. Застани на 5 м от стената. Пусни топка и удари спокоен форхенд високо, доста над линията.",
+        "Тръгни след топката с една-две бързи стъпки. Щом тя отскочи от стената, направи сплит степ (малък подскок). Удари воле, преди да падне.",
+        "Продължавай с воле колкото можеш по-дълго. После хвани топката, върни се на 5 м и започни отначало.",
+        "Направи 5 кръга по 1 минута с 1 минута почивка. Брой колко пъти правиш чисто сплит степ и воле."
+      ],
+      "tips": [
+        "Направи сплит степ преди волето. Не удряй воле, докато още тичаш.",
+        "Скъсявай замаха, когато излизаш напред: пълен замах от 5 м, късо движение при волето."
+      ],
+      "safety": "Удряй умерено: близо до стената топката се връща бързо. Ако не ти стига време, започни по-назад."
+    },
+    "en": {
+      "title": "Wall approach and volley",
+      "goal": "Learn to follow a groundstroke in, split step and volley, the way you come to the net in a point.",
+      "steps": [
+        "Mark a net-height line about 1 m up the wall. Start 5 m back, drop a ball and hit a steady forehand high on the wall, well above the line.",
+        "Follow it in with one or two quick steps. Split step as the ball comes off the wall, then volley it before it bounces.",
+        "Keep the volleys going as long as you can. Then catch the ball, walk back to 5 m and start again.",
+        "Do 5 rounds of 1 minute with 1 minute of rest. Count the times you split and volley cleanly."
+      ],
+      "tips": [
+        "Split step before the volley; don't volley while you are still running.",
+        "Shorten your swing as you move in: a full swing from 5 m, a short punch for the volley."
+      ],
+      "safety": "Keep the pace moderate: close to the wall the ball comes back fast. If you feel rushed, start further back."
+    },
+    "sources": [
+      "https://www.usta.com/content/dam/usta/content-fragments/tennis-service-center/assets/pdfs/Net-Generation-Practice-Plan-Yellow.pdf",
+      "https://www.lta.org.uk/play/tennis-tips-and-techniques/how-to-train-and-practice-tennis-skills-by-yourself/",
+      "https://www.lta.org.uk/siteassets/education/file/secondary-pe-inc-tl-red-and-cardio/racket--ball---volley-charge.pdf",
+      "https://www.clairecartertennis.com/tennis-backboard-drills/"
+    ],
+    "animation": {
+      "loopSeconds": 6,
+      "camera": "Side view: the player faces right; the wall is 5 m to the right of the start mark. The player moves in about half a metre and comes back. Frame about 7.5 m wide.",
+      "props": [
+        "wall 5 m to the right of the start mark"
+      ],
+      "moments": [
+        "0.0 s: ready on the mark, ball in the free hand",
+        "0.2 s: drops the ball beside the front foot; it bounces up to about knee height",
+        "0.95 s: full forehand, low to high, contact in front of the front foot",
+        "1.4 s: ball hits the wall about 2 m up; the player, one quick step in, is in the air in a split step",
+        "2.0 s: volley about 4 m from the wall: short punch, racket head up",
+        "3.0 s: second volley, the same short punch",
+        "3.4–4.0 s: the ball comes back from the wall; the player catches it with the free hand",
+        "4.1–5.8 s: walks back to the mark facing the wall (loop at 6.0 s)"
+      ],
+      "mustShow": [
+        "a full low-to-high swing from the mark, a short punch for each volley",
+        "split step as the ball comes off the wall, before the first volley",
+        "the volleys are hit before the ball bounces"
+      ]
+    }
+  },
+  {
+    "id": "tn-serve-target",
+    "partner": false,
+    "level": "hard",
+    "minutes": 15,
+    "equipment": [
+      "racket",
+      "balls",
+      "net",
+      "cones"
+    ],
+    "skill": "serve",
+    "bg": {
+      "title": "Сервис по цели",
+      "goal": "Направи сервиса си по-сигурен: обявявай целта преди всеки сервис и брой попаденията.",
+      "steps": [
+        "Раздели на две отсрещното сервисно каре по диагонал, с конус на сервисната линия. Застани зад основната линия с няколко топки.",
+        "Преди всеки сервис кажи на глас целта: лявата или дясната половина. После сервирай с пълен замах.",
+        "Сервирай по 10 пъти отдясно и отляво и брой топките в обявената половина. Първо се стреми към 5 от 10, после към 7.",
+        "Трудно ли ти е? Започни от сервисната линия. Мини зад основната линия, когато вкараш 7 от 10."
+      ],
+      "tips": [
+        "Подхвърляй еднакво всеки път: пред себе си и леко към ударната ръка.",
+        "Дръж ракетата с континентален хват. Посягай нагоре и удряй топката с изпъната ръка."
+      ],
+      "safety": "Първо загрей рамото с въртене на ръцете и леки хвърляния. Спри, ако те заболи рамото."
+    },
+    "en": {
+      "title": "Serve to targets",
+      "goal": "Make your serve more reliable by calling a target half of the service box before each serve and counting how many land there.",
+      "steps": [
+        "Split the diagonal service box in two with a cone on the service line. Stand behind the baseline with a few balls.",
+        "Before each serve, call your target, left half or right half, then serve with your full motion.",
+        "Serve 10 from each side and count the balls that land in the half you called. Aim for 5 of 10, then 7.",
+        "Too hard? Start from the service line, and move back to the baseline once you make 7 of 10."
+      ],
+      "tips": [
+        "Toss the same way each time: in front of you and slightly to your hitting side.",
+        "Use a continental grip and reach up to hit the ball at full stretch."
+      ],
+      "safety": "Warm up your shoulder first with arm circles and easy throws. Stop if you feel any pain in the shoulder."
+    },
+    "sources": [
+      "https://www.lta.org.uk/advantage-home/content/how-to-practice-your-serve-without-a-partner/",
+      "https://www.lta.org.uk/play/tennis-tips-and-techniques/how-to-train-and-practice-tennis-skills-by-yourself/",
+      "https://www.tennis.com/news/articles/shouldering-the-load"
+    ],
+    "animation": {
+      "loopSeconds": 7,
+      "camera": "Side view along the court: the player stands behind the baseline at the left, facing right; the net is 11.9 m to the right, near the right edge of a frame about 14.5 m wide. The service box and its cone are off screen: which half is aimed at cannot be seen from the side, so the loop shows the serve.",
+      "props": [
+        "net 11.9 m to the right of the baseline"
+      ],
+      "moments": [
+        "0.0 s: side-on serving stance behind the baseline; ball and racket together in front",
+        "0.5 s: both arms drop together, then rise: tossing arm straight up, racket arm bending",
+        "0.8 s: ball released at about eye level; the tossing arm keeps rising",
+        "1.3 s: trophy position as the toss peaks about 3 m up: knees bent, racket elbow high, tossing arm pointing up",
+        "1.45 s: legs drive up; the racket drops behind the back, then reaches up",
+        "1.6 s: contact at full stretch, above and slightly in front of the head",
+        "1.9 s: follow-through across the body, landing on the front foot inside the baseline; the ball clears the net about 0.5 m above it at 2.15 s and leaves the frame, dropping into the box",
+        "3.5–7.0 s: steps back behind the baseline and gets a new ball (loop)"
+      ],
+      "mustShow": [
+        "straight tossing arm, release at about eye level",
+        "trophy position: tossing arm up, racket elbow high",
+        "contact at full stretch above and in front of the head",
+        "ball clears the net and drops towards the box"
+      ]
+    }
+  },
+  {
+    "id": "tn-lob-overhead",
+    "partner": true,
+    "level": "hard",
+    "minutes": 12,
+    "equipment": [
+      "racket",
+      "balls",
+      "net"
+    ],
+    "skill": "overhead",
+    "bg": {
+      "title": "Лоб и смач",
+      "goal": "Преценявай лоба, заставай под него и удряй контролиран смач пред главата, а партньорът тренира лобове.",
+      "steps": [
+        "Застани на около 3 м от мрежата. Партньорът е на отсрещната основна линия. Той пуска топка и ти праща високи, меки лобове.",
+        "Първо хвани 5 лоба със свободната ръка, над главата и малко пред нея. Така намираш точката на удара.",
+        "После се обърни странично и посочи топката със свободната ръка. Застани под нея и върни контролиран смач към партньора.",
+        "Изиграй 10 смача и брой добрите, после смени ролите с партньора. По-късно преди всеки лоб докосвай мрежата с ракетата."
+      ],
+      "tips": [
+        "Сочи топката със свободната ръка до самия удар. Така по-лесно преценяваш къде ще падне.",
+        "Удряй топката пред главата, с изпъната ръка, както при сервис."
+      ],
+      "safety": "Първо загрей рамото. Лобовете да са високи и меки. Назад се движи странично, с малки бързи стъпки. Никога не тичай бързо заднешком."
+    },
+    "en": {
+      "title": "Lob and overhead",
+      "goal": "Learn to read a lob, get under it and hit a controlled overhead in front of your head, while your partner practises the lob.",
+      "steps": [
+        "Stand about 3 m from the net; your partner stands on the opposite baseline, drops a ball and hits high, soft lobs to you.",
+        "First catch 5 lobs with your free hand, above and slightly in front of your head. This finds your hitting spot.",
+        "Then turn side-on, point at the ball with your free hand, move under it and hit a controlled overhead back to your partner.",
+        "Hit 10 and count the good ones, then switch roles. Later, touch the net with your racket before each lob comes."
+      ],
+      "tips": [
+        "Keep your free hand pointing at the ball until you swing; it helps you judge where it will drop.",
+        "Hit the ball in front of your head at full stretch, as in a serve."
+      ],
+      "safety": "Warm up your shoulder first. Lobs stay high and soft. To move back, turn side-on and take quick small steps; never backpedal fast."
+    },
+    "sources": [
+      "https://www.usta.com/content/dam/usta/content-fragments/tennis-service-center/assets/pdfs/Net-Generation-Practice-Plan-Yellow.pdf",
+      "https://www.usta.com/en/home/improve/tips-and-instruction/national/improve-your-tennis-game--tips-for-mastering-the-overhead.html",
+      "https://www.lta.org.uk/siteassets/roles/teachers/file/secondary-resources/accredited-pe-assessment-drills.pdf"
+    ],
+    "animation": {
+      "loopSeconds": 7,
+      "camera": "Side view across the court: the player stands about 3 m left of the net facing right; the partner stands about 8 m right of the net facing left (closer than the baseline in the text, to keep the figures large). Frame about 14.5 m wide; the lob peaks about 6 m up, just inside the top of the frame.",
+      "props": [
+        "net between the player and the partner"
+      ],
+      "moments": [
+        "0.0 s: player ready near the net; the partner drops a ball and hits a high lob",
+        "0.6 s: player turns side-on, the free hand points up at the ball, racket up behind the head",
+        "0.6–1.6 s: small side-on steps back, about 1 m",
+        "1.6 s: under the ball, knees bent, the racket drops behind the back",
+        "1.9 s: contact at full stretch above and in front of the head",
+        "2.2 s: follow-through down across the body; the ball heads back to the partner",
+        "2.7 s: ball bounces in front of the partner, who stops it",
+        "3.5–7.0 s: player walks back to 3 m from the net; the partner gets a new ball and is ready to lob again (loop)"
+      ],
+      "mustShow": [
+        "free hand pointing up at the falling ball",
+        "racket behind the head before the swing",
+        "contact above and in front of the head with a straight arm"
+      ]
+    }
+  }
+]

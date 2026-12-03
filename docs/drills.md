@@ -1,0 +1,295 @@
+# Drills («Тренировка» in Профил)
+
+Owner, 2026-12-03: Профил gets a third chip, «Тренировка» (personal training),
+after «Прогрес» and «Мачове». It shows «Упражнения» (drills) for the sport on
+the header pill: 12 for football and 12 for tennis to start. Mostly solo, a few
+marked «с партньор». Each drill has a short looping animation of a figure seen
+from the side, showing the technique. The owner reviews every drill on a
+preview page before release. Phone first; the web follows.
+
+## Where things live
+
+| What                                                            | Where                                          |
+| --------------------------------------------------------------- | ---------------------------------------------- |
+| Drill texts and metadata (authoring source)                     | `scripts/drills/texts/<sport>.json`            |
+| Drill animations (authoring source, one script per drill)       | `scripts/drills/anim/<sport>/<id>.ts`          |
+| Authoring toolkit (rig IK, pose library, contact sheets, build) | `scripts/drills/`                              |
+| Runtime: types, sampler, validator (pure TS, browser-safe)      | `src/lib/drills/motion.ts`                     |
+| Runtime: one frame as SVG (pure TS, browser-safe)               | `src/lib/drills/svg.ts`                        |
+| Built content the server serves (generated, committed)          | `src/content/drills/<SPORT>.json`              |
+| Golden samples for the iOS port (generated, committed)          | `scripts/drills/fixtures/<SPORT>.samples.json` |
+
+`npx tsx scripts/drills/build.ts` turns texts + animation scripts into the
+content files and the fixtures. Never hand-edit the generated files.
+
+## Content file (`src/content/drills/<SPORT>.json`)
+
+```json
+{
+  "sport": "FOOTBALL",
+  "drills": [
+    {
+      "id": "fb-wall-pass",
+      "partner": false,
+      "level": "easy",
+      "minutes": 8,
+      "equipment": ["ball", "wall"],
+      "bg": { "title": "…", "goal": "…", "steps": ["…"], "tips": ["…"], "safety": "…" },
+      "en": { "title": "…", "goal": "…", "steps": ["…"], "tips": ["…"], "safety": "…" },
+      "sources": ["https://…"],
+      "animation": { "format": "playerz-figure/1", "…": "…" }
+    }
+  ]
+}
+```
+
+Rules (the guardrail and the loader both check them):
+
+- `id`: `^[a-z0-9-]{3,48}$`, unique in the file; football ids start `fb-`, tennis `tn-`.
+- `level`: `easy` | `medium` | `hard`. `minutes`: an integer, 3–30.
+- `equipment`: a non-empty subset of `ball`, `cones`, `wall`, `goal`, `racket`,
+  `balls` (several tennis balls / a basket), `target`, `ladder`, `hurdles`, `net`.
+  The app words them; the file never does.
+- `bg` and `en` have the same shape: `title` (at most 32 characters), `goal`
+  (one sentence, at most 160), `steps` (2–5, each at most 160), `tips` (0–3,
+  each at most 140), `safety` (optional, at most 160). Both languages have the
+  same number of steps.
+- Bulgarian is plain and short (owner rule): everyday words, short sentences,
+  «ти» imperative («Подай…», «Спри…»), like the rest of Профил. No letter
+  Bulgarian does not use: `/[ыэё]|ь(?!о)/iu` (the facts guardrail's `RUSSIANISM`).
+- `sources`: at least one `https://` page that describes the drill.
+- `animation`: valid `playerz-figure/1` (below); any `cues[].step` is a valid
+  index into `steps`.
+
+## Animation format `playerz-figure/1`
+
+A loop of a few seconds: one or two figures seen from the side, balls and static
+props, on a ground line. All lengths are metres, all angles degrees, all times
+seconds. World axes: x to the right, y up, the ground is y = 0.
+
+```json
+{
+  "format": "playerz-figure/1",
+  "duration": 6,
+  "view": [-1.5, 6.5],
+  "surface": "grass",
+  "props": [{ "kind": "wall", "x": 5.2 }],
+  "figures": [{ "role": "player", "racket": false, "keys": [/* Key… */] }],
+  "balls": [{ "kind": "football", "keys": [/* BallKey… */] }],
+  "cues": [{ "t": 0, "step": 0 }]
+}
+```
+
+- `duration`: 3–12. One loop; the app plays it again and again.
+- `view`: `[xMin, xMax]`, 3–30 m wide. The frame is 16:9, so its height is
+  `(xMax − xMin) · 9/16`; the ground line sits at 80 % of the height from the
+  top, so the frame shows y from `−0.2·H` to `0.8·H`.
+- `surface`: `grass` | `turf` | `clay` | `hard` | `indoor` (the ground band's colour).
+- `figures`: one or two; exactly one `role: "player"`, at most one `"partner"`.
+  `racket: true` puts a racket in the near hand and requires a `racket` angle on
+  every key; a figure with `racket: false` has no `racket` angle on any key.
+  The near hand of a figure facing left is its left hand.
+- `balls`: 0–3, `kind` `football` | `tennis`.
+- `props` and `balls` are lists, empty for none; `cues` may be left out. A
+  field the format does not name is an error, so a typo cannot pass silently.
+- `cues` (optional): from `t` on, step `step` (0-based) of the drill's text is
+  the one being shown. Sorted by `t`, `t` in `[0, duration)`.
+
+### Figure keys
+
+```json
+{
+  "t": 0.0,
+  "x": 0.0,
+  "y": 0.91,
+  "facing": 1,
+  "torso": 4,
+  "head": 0,
+  "nearUpperArm": -12,
+  "nearForearm": 10,
+  "farUpperArm": 14,
+  "farForearm": 30,
+  "nearThigh": 0,
+  "nearShin": 0,
+  "nearFoot": 90,
+  "farThigh": 0,
+  "farShin": 0,
+  "farFoot": 90,
+  "racket": 120,
+  "ease": "inOut"
+}
+```
+
+- `t`: the first key is 0, the last is `duration`, strictly increasing.
+- `x`, `y`: the pelvis in the world.
+- `facing`: +1 faces right, −1 faces left; every key holds one of the two.
+  Interpolated like a number, so a turn passes through 0 (the figure squeezes
+  flat for an instant): that is how a turn is drawn.
+- Angles are ABSOLUTE (not relative to the parent bone), in the figure's own
+  frame, where "forward" is the way it faces:
+  - `torso`, `head` point up: 0 is straight up, positive leans forward.
+    Direction = (sin θ, cos θ).
+  - Every other bone points down: 0 is straight down, positive swings forward,
+    90 is horizontal forward, 180 straight up, −90 horizontal backward.
+    Direction = (sin θ, −cos θ). That covers `nearUpperArm`, `nearForearm`,
+    `farUpperArm`, `farForearm`, `nearThigh`, `nearShin`, `nearFoot`,
+    `farThigh`, `farShin`, `farFoot` and `racket`.
+  - So a flat foot pointing forward is 90, a pointed foot (striking with the
+    laces) about 20–40, a heel-down toes-up foot about 120.
+  - "Near" is the side facing the camera, drawn in front; "far" is behind.
+- `ease` (optional, default `linear`): the easing of the segment FROM this key
+  to the next. `in` = s², `out` = 1 − (1 − s)², `inOut` = s²(3 − 2s).
+- Interpolation: every number (x, y, facing, each angle) is interpolated
+  linearly in the eased fraction. Angles do not wrap: write continuous values.
+  A segment runs from its key's `t` up to the next key's: at a key's own time
+  the segment that starts there applies (it matters only for a ball's
+  `hidden`).
+- Time: a frame at time t shows t folded into `[0, duration)`: the remainder
+  of t / duration with the sign of t (JS `%`, Swift `truncatingRemainder`),
+  plus the duration when negative; 0 when that rounds up to the duration, and
+  0 for a t that is not a finite number.
+- The loop is seamless: the last key equals the first on every field but `t`
+  and `ease`, except that an angle may differ by whole turns (488 at the end
+  of a loop that starts at 128 draws the same pose, since `t` wraps): a racket
+  that circles once per stroke, or an arm circle, can loop.
+
+### Ball keys
+
+```json
+{ "t": 0.0, "x": 0.55, "y": 0.11, "arc": 0.0, "hidden": false, "ease": "linear" }
+```
+
+- Same `t` rules as figure keys; seamless loop on `x` and `y`.
+- From key i to key i+1, with s = ease_i(u), u the time fraction:
+  `x = lerp(xi, xi+1, s)`, `y = lerp(yi, yi+1, s) + 4 · arc_i · s · (1 − s)`.
+  `arc` (≥ 0, ≤ 6) is the extra height at the segment's middle: a flight.
+- A ball on the ground has its centre at y = its radius.
+- `hidden: true` hides the ball for the segment that starts at this key.
+- Drawn radius: football 0.11; tennis 0.05 (bigger than life, so it reads).
+- Rotation, for the drawing only: `rot = −x / r` radians.
+
+### Props (static)
+
+| kind     | fields                                                                                          | drawn as                                                                |
+| -------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `cone`   | `x`                                                                                             | an orange cone, 0.23 tall                                               |
+| `disc`   | `x`                                                                                             | a flat marker on the ground                                             |
+| `wall`   | `x`, `side` (`right`/`left`: where the wall's body is; default `right`), `height` (default 2.4) | a wall whose face is at `x`                                             |
+| `goal`   | `x`, `side` (where the net is; default `right`)                                                 | the near post at `x`, 2.44 high, the net sloping 1.6 back to the ground |
+| `net`    | `x`                                                                                             | a tennis net, 0.914 high                                                |
+| `line`   | `x`, `x2`                                                                                       | a court line on the ground                                              |
+| `target` | `x`                                                                                             | a ring on the ground                                                    |
+| `ladder` | `x`, `x2`                                                                                       | agility-ladder rungs on the ground, every 0.45                          |
+| `hurdle` | `x`                                                                                             | a mini hurdle, 0.2 high                                                 |
+| `basket` | `x`                                                                                             | a basket of tennis balls                                                |
+
+### The rig
+
+Bone lengths (metres): pelvis→neck 0.52; pelvis→shoulder 0.48 (along the
+torso); neck→head centre 0.17 (along the head), head radius 0.11; upper arm
+0.29; forearm 0.26; hand centre = wrist + 0.03 along the forearm, hand radius
+0.04; thigh 0.44; shin 0.43; ankle→toe 0.17 along the foot; heel = ankle − 0.05
+along the foot. Both legs start at the pelvis, both arms at the shoulder.
+
+A flat foot's centre line is 0.04 above its sole, so standing straight the
+pelvis is at y = 0.44 + 0.43 + 0.04 = 0.91.
+
+Racket (when held): along the racket's direction d from the near hand centre
+G: butt = G − 0.07·d, throat = G + 0.30·d, head = an ellipse centred at
+G + 0.46·d with semi-axes 0.16 along d and 0.12 across.
+
+Forward kinematics, in the figure's own frame (x forward, y up), then to the
+world with X = x_pelvis + facing · x_local, Y = y_pelvis + y_local:
+
+```
+up(θ)   = (sin θ,  cos θ)        down(θ) = (sin θ, −cos θ)
+pelvis   = (0, 0)
+neck     = pelvis + 0.52·up(torso)        shoulder = pelvis + 0.48·up(torso)
+head     = neck + 0.17·up(head)
+elbow    = shoulder + 0.29·down(upperArm)  wrist = elbow + 0.26·down(forearm)
+hand     = wrist + 0.03·down(forearm)
+knee     = pelvis + 0.44·down(thigh)       ankle = knee + 0.43·down(shin)
+toe      = ankle + 0.17·down(foot)         heel  = ankle − 0.05·down(foot)
+```
+
+### Drawing (both renderers)
+
+`src/lib/drills/svg.ts` draws one frame and is the reference look; the iOS
+Canvas renderer copies it shape for shape. Every number below is exported
+(`COLORS` and the rig in `motion.ts`, `DRAWING` in `svg.ts`).
+
+- The frame: s = width / (xMax − xMin) pixels a metre, px = (x − xMin)·s,
+  py = 0.8·height − y·s. Every length is in metres and scales with s; only the
+  ground line keeps at least 1 px.
+- The stage is always dark, in both app themes: background `#15141D`, the
+  ground band below y = 0 a vertical gradient in the surface's colours (grass
+  `#2C5338`→`#1A2E21`, turf `#1E5A4A`→`#14322A`, clay `#6E3B2A`→`#3B2119`, hard
+  `#2A4C78`→`#192B45`, indoor `#5B4633`→`#33281E`), a thin light line on y = 0
+  (white at 42 %, 0.025 wide).
+- A pictogram athlete: every bone a round-capped stroke (torso 0.16 wide,
+  upper arm 0.085, forearm 0.075, thigh 0.125, shin 0.10, foot 0.08, drawn
+  heel → toe), the head a disc, the hand a disc. Order: far arm, far leg,
+  torso, head, near leg, near arm, racket. The far arm and far leg are one
+  layer at 50 % opacity (their own overlaps do not darken). The near arm has
+  a 0.022 outline in the stage colour (its three shapes drawn 0.044 wider
+  first), which is what separates it from the torso it crosses.
+- The player in the brand gradient, gold `#E0A440` at the head to rose
+  `#D9667A` at the feet; a partner in lavender `#BCAAFF` to `#8E7CE0`. The
+  gradient is vertical, from the top of the head (head centre + 0.11) to the
+  lowest sole (lowest ankle, toe or heel − 0.04), so it follows a crouch.
+- The racket: a light shaft butt → throat (`#F1EEF9`, 0.032), a dark grip from
+  the butt 0.17 along it (`#3B3650`, 0.044), and the head: the unit circle
+  mapped by head + u·0.16·axis + v·0.12·across, across = (facing·cos θ, sin θ),
+  so a turn squeezes it like every point; rimmed `#F1EEF9` 0.026 wide, the
+  strings the same colour at 16 %.
+- A soft shadow under each figure and each ball: an ellipse on the ground line
+  filled with a radial gradient (black at 70 %, 42 % halfway, 0 at the rim). A
+  figure's is centred between its outermost heel, ankle and toe points, with
+  semi-axes half their spread + 0.16 and 0.06, and fades as the feet rise
+  (opacity 1 − lowest sole height / 1.2, at least 0.35); a visible ball's has
+  semi-axes r·(1.2 + 0.25·h) and 0.38·r and fades as it rises (1 − h / 2.5, at
+  least 0.2), h = its height above resting.
+- Balls are drawn last, on top, turned by `rot` (a screen whose y points down
+  turns by −rot): a football white `#F4F3F8` with a dark `#2A2734` rim, a
+  central pentagon and five seams to the rim; a tennis ball optic yellow
+  `#D9EE45` with two facing white seams.
+- Props in the order given, before the shadows: a cone orange `#F0893C` with a
+  white band; a disc a yellow `#F2C94C` dome; a wall `#2B2937` with faint
+  courses every 0.3 and a `#5E5974` face and top edge; a goal's white post with
+  the net a faint triangle; a tennis net a post with white tape; a line a white
+  strip under the ground line; a target a red `#E8586B` ring; a ladder yellow
+  rungs every 0.45; a hurdle a yellow upright and bar end; a basket a wire box
+  of tennis balls. Their exact sizes are in `svg.ts`.
+
+### Validation (`validateAnimation`)
+
+Everything above, plus: every joint stays above the ground at 30 samples a
+second (t = 0, 1/30, … below the duration; feet: ankle, toe and heel centre at
+least 0.015 above y = 0; every other joint at least 0.05, the racket's butt,
+throat and head centre included; a visible ball's centre at least its radius
+− 0.015); props sit inside the view ± 2 m; the JSON (compact, UTF-8) is at
+most 32 KB. Problems are sentences that name the field
+(`figures[0].keys[3].t is not after keys[2].t`), as the facts loader's are.
+
+### Golden samples (the iOS port)
+
+`scripts/drills/fixtures/<SPORT>.samples.json` holds, per drill, its
+`animation` and `samples`: `{ "at": seconds, "frame": … }` for
+`at = k·duration/8`, k = 0…8 (k = 8 wraps: its frame is k = 0's), and
+`0.37·duration`. A frame is `sampleAnimation(animation, at)`:
+`{ t, figures: [{ role, facing, key, joints }], balls: [{ kind, x, y, visible, rot }] }`,
+`t` the time folded into the loop, `key` the interpolated pose, `joints` every
+point of the rig as `[x, y]` (with `racket: { butt, grip, throat, head, axis }`
+when one is held). Each `at` is rounded to 1e-6 first and the frame sampled at
+exactly that time, from the `animation` exactly as the file holds it (a ball's
+`visible` changes at a key: a time a hair either side would disagree). Every
+number is rounded to 1e-6; a port computing in double precision matches every
+number within 1e-6 and every other value exactly.
+
+## API
+
+`GET /api/v1/sports/{sport}/drills?locale=bg|en` → `{ sport, sports, drills }`:
+`sports` lists every sport that has drills (the pill's choices on «Тренировка»);
+`drills` is the sport's drills in the request's language (empty for a sport
+without drills). Public, cached for an hour, `Vary: Cookie, Authorization`.
+400 for a sport key the server does not know.
