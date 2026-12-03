@@ -1,162 +1,41 @@
 /**
- * The drill content rules and the generated files' shape, shared by
- * build.ts and its tests: docs/drills.md "Content file", as code.
+ * The content build's helpers, shared by build.ts and its tests:
+ * `contentText` shapes a text as the content file carries it; `formatJson`
+ * writes the content file and the fixtures; `goldenSamples` is what the iOS
+ * port checks itself against.
  *
- * `drillProblems` answers what is wrong with one drill as sentences, in the
- * facts loader's style; `formatJson` writes the content file and the
- * fixtures; `goldenSamples` is what the iOS port checks itself against.
+ * The content rules themselves (`drillProblems`, the levels, the equipment,
+ * each sport's id prefix) live in src/lib/drills/content.ts, where the
+ * server's loader and the guardrail use the same code; they are re-exported
+ * here, so build.ts and the toolkit tests read them as before.
  */
+import {
+  DRILL_ID_PREFIXES,
+  EQUIPMENT,
+  LEVELS,
+  drillProblems,
+  isObject,
+  type Drill,
+  type DrillText,
+  type Json,
+} from '../../src/lib/drills/content';
 import {
   STANDING_PELVIS_Y,
   sampleAnimation,
-  validateAnimation,
   type Animation,
   type FigureKey,
 } from '../../src/lib/drills/motion';
-import { RUSSIANISM } from '../../src/lib/sports/facts';
 
-/** Each sport with drills, its content key and its id prefix (docs/drills.md). */
-export const SPORTS: Record<string, { key: string; prefix: string }> = {
-  football: { key: 'FOOTBALL', prefix: 'fb-' },
-  tennis: { key: 'TENNIS', prefix: 'tn-' },
-};
+export { EQUIPMENT, LEVELS, drillProblems, isObject };
+export type { Drill, DrillText, Json };
 
-export const LEVELS = ['easy', 'medium', 'hard'];
-export const EQUIPMENT = [
-  'ball',
-  'cones',
-  'wall',
-  'goal',
-  'racket',
-  'balls',
-  'target',
-  'ladder',
-  'hurdles',
-  'net',
-];
-const ID = /^[a-z0-9-]{3,48}$/;
-const MAX = { title: 32, goal: 160, step: 160, tip: 140, safety: 160 } as const;
-
-export type Json = Record<string, unknown>;
-export const isObject = (v: unknown): v is Json =>
-  v !== null && typeof v === 'object' && !Array.isArray(v);
-/** Characters as a reader counts them (code points, not UTF-16 units). */
-const length = (s: string) => [...s].length;
-
-export interface DrillText {
-  title: string;
-  goal: string;
-  steps: string[];
-  tips: string[];
-  safety?: string;
-}
-
-export interface Drill {
-  id: string;
-  partner: boolean;
-  level: string;
-  minutes: number;
-  equipment: string[];
-  bg: DrillText;
-  en: DrillText;
-  sources: string[];
-  animation: Animation;
-}
-
-/** What is wrong with one language of a drill, as sentences. */
-function textProblems(raw: unknown, where: string): string[] {
-  if (!isObject(raw)) return [`${where} is missing`];
-  const problems: string[] = [];
-  const text = (field: keyof typeof MAX, value: unknown, at: string, optional = false) => {
-    if (value === undefined && optional) return;
-    if (typeof value !== 'string' || value.trim() === '') problems.push(`${at} is missing`);
-    else if (length(value) > MAX[field]) {
-      problems.push(`${at} is ${length(value)} characters; at most ${MAX[field]}`);
-    }
-  };
-  text('title', raw.title, `${where}.title`);
-  text('goal', raw.goal, `${where}.goal`);
-  if (typeof raw.goal === 'string' && /[.!?]["»”)]?\s+["«„(]?[A-ZА-Я]/u.test(raw.goal)) {
-    problems.push(`${where}.goal is more than one sentence`);
-  }
-  const steps = raw.steps;
-  if (!Array.isArray(steps) || steps.length < 2 || steps.length > 5)
-    problems.push(`${where}.steps must hold 2 to 5`);
-  else steps.forEach((s: unknown, i) => text('step', s, `${where}.steps[${i}]`));
-  const tips = raw.tips ?? [];
-  if (!Array.isArray(tips) || tips.length > 3) problems.push(`${where}.tips must hold 0 to 3`);
-  else tips.forEach((s: unknown, i) => text('tip', s, `${where}.tips[${i}]`));
-  text('safety', raw.safety, `${where}.safety`, true);
-  for (const field of Object.keys(raw)) {
-    if (!['title', 'goal', 'steps', 'tips', 'safety'].includes(field)) {
-      problems.push(`${where} has a field the content file does not know: ${field}`);
-    }
-  }
-  return problems;
-}
-
-/** Every string of a text, for the letter check. */
-function strings(text: unknown): string[] {
-  if (!isObject(text)) return [];
-  return [
-    text.title,
-    text.goal,
-    text.safety,
-    ...(Array.isArray(text.steps) ? text.steps : []),
-    ...(Array.isArray(text.tips) ? text.tips : []),
-  ].filter((s): s is string => typeof s === 'string');
-}
-
-/** What is wrong with one drill of a content file (docs/drills.md, "Content file"), as sentences. */
-export function drillProblems(raw: unknown, prefix: string): string[] {
-  if (!isObject(raw)) return ['the drill is not a JSON object'];
-  const problems: string[] = [];
-  const d = raw;
-  if (typeof d.id !== 'string' || !ID.test(d.id))
-    problems.push(`id must match ${ID}: ${String(d.id)}`);
-  else if (!d.id.startsWith(prefix)) problems.push(`id must start ${prefix}: ${d.id}`);
-  if (typeof d.partner !== 'boolean') problems.push('partner must be true or false');
-  if (!LEVELS.includes(d.level as string))
-    problems.push(`level is not one of ${LEVELS.join(', ')}: ${String(d.level)}`);
-  if (!Number.isInteger(d.minutes) || (d.minutes as number) < 3 || (d.minutes as number) > 30) {
-    problems.push(`minutes must be a whole number from 3 to 30: ${String(d.minutes)}`);
-  }
-  const equipment = d.equipment;
-  if (!Array.isArray(equipment) || equipment.length === 0)
-    problems.push('equipment must name at least one thing');
-  else {
-    for (const e of equipment)
-      if (!EQUIPMENT.includes(e as string))
-        problems.push(`equipment has an unknown item: ${String(e)}`);
-    if (new Set(equipment).size !== equipment.length)
-      problems.push('equipment names an item twice');
-  }
-  problems.push(...textProblems(d.bg, 'bg'), ...textProblems(d.en, 'en'));
-  for (const s of strings(d.bg)) {
-    const bad = RUSSIANISM.exec(s);
-    if (bad)
-      problems.push(`bg has a letter Bulgarian does not use: ${bad[0]} (in «${s.slice(0, 40)}…»)`);
-  }
-  const bgSteps = isObject(d.bg) && Array.isArray(d.bg.steps) ? d.bg.steps.length : null;
-  const enSteps = isObject(d.en) && Array.isArray(d.en.steps) ? d.en.steps.length : null;
-  if (bgSteps !== null && enSteps !== null && bgSteps !== enSteps) {
-    problems.push(`bg has ${bgSteps} steps and en ${enSteps}; both languages need the same number`);
-  }
-  const sources = d.sources;
-  if (!Array.isArray(sources) || sources.length === 0)
-    problems.push('sources must hold at least one page');
-  else
-    sources.forEach((s: unknown, i) => {
-      if (typeof s !== 'string' || !/^https:\/\/\S+$/.test(s))
-        problems.push(`sources[${i}] is not an https link`);
-    });
-  problems.push(
-    ...validateAnimation(d.animation, enSteps !== null ? { steps: enSteps } : {}).map(
-      (p) => `animation: ${p}`,
-    ),
-  );
-  return problems;
-}
+/**
+ * Each sport with drills, by its authoring directory (the sport key in lower
+ * case): its content key and its id prefix (src/lib/drills/content.ts).
+ */
+export const SPORTS: Record<string, { key: string; prefix: string }> = Object.fromEntries(
+  Object.entries(DRILL_ID_PREFIXES).map(([key, prefix]) => [key.toLowerCase(), { key, prefix }]),
+);
 
 /** A text as the content file carries it: the doc's fields, in the doc's order. */
 export function contentText(raw: Json): DrillText {

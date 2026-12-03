@@ -698,10 +698,13 @@ describe('the committed golden samples', () => {
   const read = (file: string) => JSON.parse(readFileSync(path.join(dir, file), 'utf8')) as Fixture;
 
   it('carry the racket’s layer in every frame of a racket figure', () => {
-    const frames = read('TENNIS.samples.json').drills.flatMap((d) => d.samples.map((s) => s.frame));
-    expect(frames.length).toBeGreaterThan(0);
-    for (const frame of frames)
-      for (const figure of frame.figures) expect(typeof figure.racketFront).toBe('boolean');
+    // Some tennis drills hold no racket (the split step, the serve toss): only
+    // figures that hold one carry the layer, and they must carry it everywhere.
+    const racketFigures = read('TENNIS.samples.json').drills.flatMap((d) =>
+      d.samples.flatMap((s) => s.frame.figures.filter((_, i) => d.animation.figures[i].racket)),
+    );
+    expect(racketFigures.length).toBeGreaterThan(0);
+    for (const figure of racketFigures) expect(typeof figure.racketFront).toBe('boolean');
   });
 
   it('include the contract animation: both hands, both layers, a layer change on a sample time', () => {

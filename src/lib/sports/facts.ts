@@ -5,6 +5,7 @@ import type { SportType } from '@prisma/client';
 import { fromZonedTime } from 'date-fns-tz';
 
 import type { Locale } from '@/lib/i18n/locales';
+import { RUSSIANISM } from '@/lib/i18n/russianism';
 import { localDay } from '@/lib/notifications/dedupe';
 import { logger } from '@/lib/observability/logger';
 import { isSportKey } from '@/lib/sports/registry';
@@ -44,13 +45,6 @@ export const FACTS_PER_SPORT = 52;
 export const FACT_TIME_ZONE = 'Europe/Sofia';
 /** Week 0 starts on this Monday: its fact is fact 1. */
 export const FACT_EPOCH_MONDAY = '2026-01-05';
-
-/**
- * Letters and soft-sign uses that do not exist in Bulgarian but do in Russian
- * (owner 2026-10-31: an AI draft once slipped Russianisms in). «ьо» is the one
- * Bulgarian use of «ь». Either case: «Это» starts a sentence.
- */
-export const RUSSIANISM = /[ыэё]|ь(?!о)/iu;
 
 export interface SportFact {
   bg: string;

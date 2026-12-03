@@ -520,6 +520,13 @@ export const env = createEnv({
     // The tests point it at tests/fixtures/sport-facts. Read at use
     // (src/lib/sports/facts.ts), for the same reason as above.
     SPORT_FACTS_DIR: z.string().optional(),
+
+    // ═══ THE DRILLS (owner 2026-12-03, docs/drills.md) ═══
+    //
+    // Where the sports' drills are read from. Unset in every deployment: they
+    // are src/content/drills, which the image carries. The tests point it at
+    // tests/fixtures/drills. Read at use (src/lib/sports/drills.ts), as above.
+    DRILLS_DIR: z.string().optional(),
   },
 
   /**
@@ -622,6 +629,7 @@ export const env = createEnv({
     MEDIA_LOCAL_DIR: process.env.MEDIA_LOCAL_DIR,
     LEGAL_CONTENT_DIR: process.env.LEGAL_CONTENT_DIR,
     SPORT_FACTS_DIR: process.env.SPORT_FACTS_DIR,
+    DRILLS_DIR: process.env.DRILLS_DIR,
   },
   /**
    * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation.

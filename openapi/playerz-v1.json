@@ -107,7 +107,7 @@
     },
     {
       "name": "Sports",
-      "description": "What there is to know about each sport: its fun fact of the week."
+      "description": "What there is to know about each sport: its fun fact of the week and its drills."
     }
   ],
   "paths": {
@@ -19725,6 +19725,88 @@
           }
         }
       }
+    },
+    "/sports/{sport}/drills": {
+      "get": {
+        "operationId": "getSportDrills",
+        "summary": "A sport's drills",
+        "tags": ["Sports"],
+        "description": "**Public: no sign-in.** A sport's drills («Упражнения»), for «Тренировка» in Профил (owner 2026-12-03). Each drill has a short looping animation of a pictogram figure seen from the side, which the app draws itself: `DrillAnimation` is playerz-figure/1, docs/drills.md is its contract and `scripts/drills/fixtures/*.samples.json` the golden samples a port checks itself against. `sports` lists every sport that has drills, in the sport registry's order: the choices for the sport pill. A sport without drills answers 200 with `drills: []`, not 404: `FOOTBALL5` is one, and the app shows `FOOTBALL`'s drills for it. The language is `locale` when given, else the `NEXT_LOCALE` cookie, else the signed-in account's own, else Bulgarian. Cached `public` for an hour (the drills change only with a deploy), `Vary: Cookie, Authorization`; a native client should send `locale`.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "sport",
+            "in": "path",
+            "required": true,
+            "description": "A sport key.",
+            "schema": {
+              "$ref": "#/components/schemas/SportType"
+            }
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "description": "`bg` or `en`. Any other value is ignored.",
+            "schema": {
+              "type": "string",
+              "enum": ["bg", "en"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The sport's drills, in the request's language.",
+            "headers": {
+              "X-API-Version": {
+                "description": "Contract version marker.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "x-request-id": {
+                "description": "Correlation id.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "description": "`public, max-age=3600`.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SportDrillsEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`BAD_REQUEST` — a sport this server does not know (`details.field: sport`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL`. The message is generic; the detail is in the server log under `x-request-id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -31855,6 +31937,467 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/SportFactOfTheWeek"
+          }
+        }
+      },
+      "SportDrills": {
+        "type": "object",
+        "title": "SportDrills",
+        "required": ["sport", "sports", "drills"],
+        "properties": {
+          "sport": {
+            "$ref": "#/components/schemas/SportType"
+          },
+          "sports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SportType"
+            },
+            "description": "Every sport that has at least one drill, in the sport registry's order: the choices for the sport pill on «Тренировка»."
+          },
+          "drills": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Drill"
+            },
+            "description": "The sport's drills, in the content file's order, in the request's language. Empty for a sport without drills."
+          }
+        }
+      },
+      "SportDrillsEnvelope": {
+        "type": "object",
+        "title": "SportDrillsEnvelope",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SportDrills"
+          }
+        }
+      },
+      "Drill": {
+        "type": "object",
+        "title": "Drill",
+        "description": "One drill, its texts in the request's language (docs/drills.md, \"Content file\").",
+        "required": [
+          "id",
+          "title",
+          "goal",
+          "steps",
+          "tips",
+          "safety",
+          "level",
+          "minutes",
+          "equipment",
+          "partner",
+          "animation"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{3,48}$",
+            "description": "Stable, unique within the sport: football ids start `fb-`, tennis `tn-`."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "goal": {
+            "type": "string",
+            "maxLength": 160,
+            "description": "One sentence: what the drill trains."
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "minItems": 2,
+            "maxItems": 5,
+            "description": "What to do, in order. `DrillAnimation.cues[].step` indexes this list."
+          },
+          "tips": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 140
+            },
+            "maxItems": 3,
+            "description": "Empty for none."
+          },
+          "safety": {
+            "type": ["string", "null"],
+            "maxLength": 160,
+            "description": "A safety note; null when the drill has none."
+          },
+          "level": {
+            "$ref": "#/components/schemas/DrillLevel"
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 3,
+            "maximum": 30,
+            "description": "How long a session of the drill takes."
+          },
+          "equipment": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DrillEquipment"
+            },
+            "minItems": 1,
+            "description": "What the drill needs, at least one item, none twice."
+          },
+          "partner": {
+            "type": "boolean",
+            "description": "Done with a partner («с партньор»); false for a solo drill."
+          },
+          "animation": {
+            "$ref": "#/components/schemas/DrillAnimation"
+          }
+        }
+      },
+      "DrillLevel": {
+        "type": "string",
+        "title": "DrillLevel",
+        "description": "How hard the drill is. The app words it.",
+        "enum": ["easy", "medium", "hard"]
+      },
+      "DrillEquipment": {
+        "type": "string",
+        "title": "DrillEquipment",
+        "description": "What a drill needs; `balls` is several tennis balls or a basket of them. The app words each item; the server never sends the words. On the RESPONSE side treat it as an open string: drills for another sport will add items, and an item the app does not know is best left out of the list, not a reason to fail the whole response.",
+        "enum": [
+          "ball",
+          "cones",
+          "wall",
+          "goal",
+          "racket",
+          "balls",
+          "target",
+          "ladder",
+          "hurdles",
+          "net"
+        ],
+        "x-open-enum": true
+      },
+      "DrillAnimation": {
+        "type": "object",
+        "title": "DrillAnimation",
+        "description": "playerz-figure/1 (docs/drills.md, \"Animation format\"): a loop of a few seconds, one or two pictogram figures seen from the side, balls and static props on a ground line. All lengths are metres, all angles degrees, all times seconds; x to the right, y up, the ground is y = 0. Between two keys every number is interpolated linearly in the eased time fraction of the earlier key's `ease`, and angles do not wrap; a ball's `hidden` and a racket's `racketFront` are discrete and belong to the segment that starts at their key. The app draws it itself: src/lib/drills/motion.ts (the sampler) and svg.ts (the drawing) are the reference, and scripts/drills/fixtures/*.samples.json the golden samples a port matches within 1e-6.",
+        "required": ["format", "duration", "view", "surface", "props", "figures", "balls"],
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": ["playerz-figure/1"],
+            "description": "The format and its version."
+          },
+          "duration": {
+            "type": "number",
+            "minimum": 3,
+            "maximum": 12,
+            "description": "One loop, seconds; the app plays it again and again. A frame at time t shows t folded into [0, duration)."
+          },
+          "poster": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Seconds in [0, duration): the frame that best shows the drill as a still, shown under Reduce Motion and before the animation starts. When absent, 0.4 · duration (computed, not rounded)."
+          },
+          "view": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "[xMin, xMax], 3 to 30 m wide. The frame is 16:9, so its height H is (xMax − xMin) · 9/16; the ground line sits at 80 % of H from the top, so the frame shows y from −0.2·H to 0.8·H."
+          },
+          "surface": {
+            "type": "string",
+            "enum": ["grass", "turf", "clay", "hard", "indoor"],
+            "description": "The ground band's colours."
+          },
+          "props": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DrillProp"
+            },
+            "description": "Static, drawn in this order before the shadows. Empty for none."
+          },
+          "figures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DrillFigure"
+            },
+            "minItems": 1,
+            "maxItems": 2,
+            "description": "Exactly one `player` and at most one `partner`."
+          },
+          "balls": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DrillBall"
+            },
+            "maxItems": 3,
+            "description": "Drawn last, on top. Empty for none."
+          },
+          "cues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DrillCue"
+            },
+            "description": "Which of the drill's steps the animation is showing, from when; sorted by `t`. May be absent."
+          }
+        }
+      },
+      "DrillProp": {
+        "type": "object",
+        "title": "DrillProp",
+        "description": "A static prop on the ground line. The drawing and its exact sizes are in docs/drills.md (\"Props\") and src/lib/drills/svg.ts.",
+        "required": ["kind", "x"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cone",
+              "disc",
+              "wall",
+              "goal",
+              "net",
+              "line",
+              "target",
+              "ladder",
+              "hurdle",
+              "basket"
+            ],
+            "description": "`cone` an orange cone 0.23 tall; `disc` a flat marker; `wall` a wall whose face is at `x`; `goal` its near post at `x`, 2.44 high, the net sloping 1.6 back to the ground; `net` a tennis net 0.914 high; `line` a court line on the ground; `target` a ring on the ground; `ladder` agility-ladder rungs every 0.45; `hurdle` a mini hurdle 0.2 high; `basket` a basket of tennis balls."
+          },
+          "x": {
+            "type": "number",
+            "description": "Where it stands, metres."
+          },
+          "x2": {
+            "type": "number",
+            "description": "The other end, for `line` and `ladder`: always there for those two, never for another kind."
+          },
+          "side": {
+            "type": "string",
+            "enum": ["right", "left"],
+            "description": "`wall` and `goal` only: where the wall's body or the goal's net is, seen from `x`. `right` when absent."
+          },
+          "height": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "`wall` only: its height, metres. 2.4 when absent."
+          }
+        }
+      },
+      "DrillFigure": {
+        "type": "object",
+        "title": "DrillFigure",
+        "description": "A pictogram athlete: its keys, each the pose at one time.",
+        "required": ["role", "racket", "keys"],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": ["player", "partner"],
+            "description": "The player is drawn in the brand gradient (gold to rose), a partner in lavender."
+          },
+          "racket": {
+            "type": "boolean",
+            "description": "Holds a racket, in the hand `racketHand` names. Then every key carries `racket`; otherwise no key carries `racket` or `racketFront`."
+          },
+          "racketHand": {
+            "type": "string",
+            "enum": ["near", "far"],
+            "description": "The hand that holds the racket, as the camera sees the figure: `near` (the side facing the camera) or `far`. `near` when absent; only with `racket: true`. A right-handed player facing right holds it in the near hand, a right-handed partner facing left in the far hand."
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DrillFigureKey"
+            },
+            "minItems": 2,
+            "description": "The first at t = 0, the last at t = duration, strictly increasing. The last equals the first on every number but `t` (an angle may differ by whole turns), so the loop is seamless."
+          }
+        }
+      },
+      "DrillFigureKey": {
+        "type": "object",
+        "title": "DrillFigureKey",
+        "description": "A figure's pose at time `t`. Angles are ABSOLUTE degrees in the figure's own frame, where forward is the way it faces. `torso` and `head` point up: 0 is straight up, positive leans forward, direction (sin θ, cos θ). Every other bone and the racket point down: 0 is straight down, positive swings forward, 90 horizontal forward, 180 straight up, −90 horizontal backward, direction (sin θ, −cos θ). Near is the side facing the camera, drawn in front; far is behind. The bone lengths and the forward kinematics are in docs/drills.md (\"The rig\").",
+        "required": [
+          "t",
+          "x",
+          "y",
+          "facing",
+          "torso",
+          "head",
+          "nearUpperArm",
+          "nearForearm",
+          "farUpperArm",
+          "farForearm",
+          "nearThigh",
+          "nearShin",
+          "nearFoot",
+          "farThigh",
+          "farShin",
+          "farFoot"
+        ],
+        "properties": {
+          "t": {
+            "type": "number",
+            "description": "Seconds from the start of the loop."
+          },
+          "x": {
+            "type": "number",
+            "description": "The pelvis in the world, metres."
+          },
+          "y": {
+            "type": "number",
+            "description": "The pelvis in the world, metres: 0.91 standing straight on flat feet."
+          },
+          "facing": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1,
+            "description": "+1 faces right, −1 left; every key holds one of the two. Interpolated like any number, so a turn passes through 0 and squeezes the figure flat for an instant: that is how a turn is drawn."
+          },
+          "torso": {
+            "type": "number",
+            "description": "Up-pointing: 0 is straight up, positive leans forward."
+          },
+          "head": {
+            "type": "number",
+            "description": "Up-pointing, like `torso`."
+          },
+          "nearUpperArm": {
+            "type": "number",
+            "description": "Down-pointing: 0 is straight down, positive swings forward, 90 horizontal forward."
+          },
+          "nearForearm": {
+            "type": "number",
+            "description": "Down-pointing: 0 is straight down, positive swings forward, 90 horizontal forward."
+          },
+          "farUpperArm": {
+            "type": "number",
+            "description": "Down-pointing: 0 is straight down, positive swings forward, 90 horizontal forward."
+          },
+          "farForearm": {
+            "type": "number",
+            "description": "Down-pointing: 0 is straight down, positive swings forward, 90 horizontal forward."
+          },
+          "nearThigh": {
+            "type": "number",
+            "description": "Down-pointing: 0 is straight down, positive swings forward, 90 horizontal forward."
+          },
+          "nearShin": {
+            "type": "number",
+            "description": "Down-pointing: 0 is straight down, positive swings forward, 90 horizontal forward."
+          },
+          "nearFoot": {
+            "type": "number",
+            "description": "Down-pointing: 0 is straight down, positive swings forward, 90 horizontal forward. Drawn heel → toe: a flat foot pointing forward is 90, a pointed foot (striking with the laces) about 20–40, heel down and toes up about 120."
+          },
+          "farThigh": {
+            "type": "number",
+            "description": "Down-pointing: 0 is straight down, positive swings forward, 90 horizontal forward."
+          },
+          "farShin": {
+            "type": "number",
+            "description": "Down-pointing: 0 is straight down, positive swings forward, 90 horizontal forward."
+          },
+          "farFoot": {
+            "type": "number",
+            "description": "Down-pointing: 0 is straight down, positive swings forward, 90 horizontal forward. Drawn heel → toe: a flat foot pointing forward is 90, a pointed foot (striking with the laces) about 20–40, heel down and toes up about 120."
+          },
+          "racket": {
+            "type": "number",
+            "description": "The racket's direction from the grip, down-pointing. On every key of a figure that holds a racket, on no other."
+          },
+          "racketFront": {
+            "type": "boolean",
+            "description": "The racket's layer for the segment from this key to the next: true on top (after the near arm), false behind the torso (after the far arm and leg). Discrete, never interpolated. When absent, true for a near-hand racket and false for a far-hand one. Only on a figure that holds a racket."
+          },
+          "ease": {
+            "$ref": "#/components/schemas/DrillEase"
+          }
+        }
+      },
+      "DrillEase": {
+        "type": "string",
+        "title": "DrillEase",
+        "description": "The easing of the segment from a key to the next, s the time fraction: `linear` s, `in` s², `out` 1 − (1 − s)², `inOut` s²(3 − 2s). `linear` when a key has none.",
+        "enum": ["linear", "in", "out", "inOut"]
+      },
+      "DrillBall": {
+        "type": "object",
+        "title": "DrillBall",
+        "description": "A ball: its keys, each its centre at one time.",
+        "required": ["kind", "keys"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["football", "tennis"],
+            "description": "Drawn radius: a football 0.11, a tennis ball 0.065 (about twice life size, so it reads on a phone). On the ground its centre is at y = its radius."
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DrillBallKey"
+            },
+            "minItems": 2,
+            "description": "Timed like a figure's keys; the last equals the first on `x` and `y`."
+          }
+        }
+      },
+      "DrillBallKey": {
+        "type": "object",
+        "title": "DrillBallKey",
+        "description": "The ball's centre at time `t`. From key i to key i+1, with s = ease_i(u) and u the time fraction: x = lerp(x_i, x_i+1, s), y = lerp(y_i, y_i+1, s) + 4 · arc_i · s · (1 − s).",
+        "required": ["t", "x", "y"],
+        "properties": {
+          "t": {
+            "type": "number",
+            "description": "Seconds from the start of the loop."
+          },
+          "x": {
+            "type": "number",
+            "description": "Metres."
+          },
+          "y": {
+            "type": "number",
+            "description": "Metres."
+          },
+          "arc": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 6,
+            "description": "The extra height at the middle of the segment that starts here: a flight. 0 when absent."
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "Hides the ball for the segment that starts here. Discrete, never interpolated; false when absent."
+          },
+          "ease": {
+            "$ref": "#/components/schemas/DrillEase"
+          }
+        }
+      },
+      "DrillCue": {
+        "type": "object",
+        "title": "DrillCue",
+        "description": "From `t` on, step `step` of the drill's text is the one being shown.",
+        "required": ["t", "step"],
+        "properties": {
+          "t": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Seconds in [0, duration)."
+          },
+          "step": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "0-based index into the drill's `steps`."
           }
         }
       },

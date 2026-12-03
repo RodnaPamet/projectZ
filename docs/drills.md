@@ -16,6 +16,10 @@ preview page before release. Phone first; the web follows.
 | Authoring toolkit (rig IK, pose library, contact sheets, build) | `scripts/drills/`                               |
 | Runtime: types, sampler, validator (pure TS, browser-safe)      | `src/lib/drills/motion.ts`                      |
 | Runtime: one frame as SVG (pure TS, browser-safe)               | `src/lib/drills/svg.ts`                         |
+| Content rules, one for build and server (pure TS, browser-safe) | `src/lib/drills/content.ts`                     |
+| Server: the loader and `drillsFor`                              | `src/lib/sports/drills.ts`                      |
+| API route (below)                                               | `src/app/api/v1/sports/[sport]/drills/route.ts` |
+| Guardrail: content files keep the rules, the spec mirrors them  | `tests/guardrails/drills.test.ts`               |
 | Built content the server serves (generated, committed)          | `src/content/drills/<SPORT>.json`               |
 | Golden samples for the iOS port (generated, committed)          | `scripts/drills/fixtures/<SPORT>.samples.json`  |
 | Golden samples of every rule, whatever drills exist (generated) | `scripts/drills/fixtures/contract.samples.json` |
@@ -44,8 +48,16 @@ content files and the fixtures. Never hand-edit the generated files.
 }
 ```
 
-Rules (the guardrail and the loader both check them):
+Rules (`src/lib/drills/content.ts`: the build holds every drill to
+`drillProblems`; the server's loader and the guardrail hold every file to
+`drillsFileProblems`, which is `drillProblems` for each drill plus the file's
+own rules):
 
+- The file is `{ "sport", "drills" }`, named for its sport (`FOOTBALL.json`
+  holds `"sport": "FOOTBALL"`). `sport` is a sport with drills, one that has an
+  id prefix (`DRILL_ID_PREFIXES`); `drills` holds at least one drill. Neither
+  the file nor a drill has a field this section does not name: the build
+  drops the authoring-only ones.
 - `id`: `^[a-z0-9-]{3,48}$`, unique in the file; football ids start `fb-`, tennis `tn-`.
 - `level`: `easy` | `medium` | `hard`. `minutes`: an integer, 3–30.
 - `equipment`: a non-empty subset of `ball`, `cones`, `wall`, `goal`, `racket`,
@@ -57,7 +69,8 @@ Rules (the guardrail and the loader both check them):
   same number of steps.
 - Bulgarian is plain and short (owner rule): everyday words, short sentences,
   «ти» imperative («Подай…», «Спри…»), like the rest of Профил. No letter
-  Bulgarian does not use: `/[ыэё]|ь(?!о)/iu` (the facts guardrail's `RUSSIANISM`).
+  Bulgarian does not use: `/[ыэё]|ь(?!о)/iu` (`RUSSIANISM`, src/lib/i18n/russianism.ts,
+  which the facts use too).
 - `sources`: at least one `https://` page that describes the drill.
 - `animation`: valid `playerz-figure/1` (below); any `cues[].step` is a valid
   index into `steps`.
@@ -357,8 +370,72 @@ is reviewed against.
 
 ## API
 
-`GET /api/v1/sports/{sport}/drills?locale=bg|en` → `{ sport, sports, drills }`:
-`sports` lists every sport that has drills (the pill's choices on «Тренировка»);
-`drills` is the sport's drills in the request's language (empty for a sport
-without drills). Public, cached for an hour, `Vary: Cookie, Authorization`.
-400 for a sport key the server does not know.
+`GET /api/v1/sports/{sport}/drills?locale=bg|en`: operation `getSportDrills`
+(tag `Sports`) in `openapi/playerz-v1.json`. The route is
+`src/app/api/v1/sports/[sport]/drills/route.ts`; what it answers is
+`drillsFor` in `src/lib/sports/drills.ts`.
+
+```json
+{
+  "data": {
+    "sport": "FOOTBALL",
+    "sports": ["TENNIS", "FOOTBALL"],
+    "drills": [
+      {
+        "id": "fb-wall-pass",
+        "title": "Пасове към стена",
+        "goal": "…",
+        "steps": ["…", "…"],
+        "tips": ["…"],
+        "safety": "…",
+        "level": "easy",
+        "minutes": 8,
+        "equipment": ["ball", "wall"],
+        "partner": false,
+        "animation": { "format": "playerz-figure/1", "…": "…" }
+      }
+    ]
+  }
+}
+```
+
+- `sport` is the sport asked for. `sports` is every sport that has at least
+  one drill, in the sport registry's order (`src/lib/sports/registry.ts`), not
+  the files': the pill's choices on «Тренировка».
+- `drills` is the sport's drills in the content file's order. `title`,
+  `goal`, `steps`, `tips` and `safety` are in the request's language; `safety`
+  is `null` when the drill has none, and `tips` may be `[]`. `level`,
+  `minutes`, `equipment` and `partner` are the file's, and `animation` is the
+  file's `playerz-figure/1` exactly: the app draws it itself. `sources` and the
+  other language stay on the server.
+- The language is `?locale=` when it is `bg` or `en`, else the `NEXT_LOCALE`
+  cookie, else the signed-in account's own, else Bulgarian (`requestLocale`).
+  The app sends `locale`.
+- Public: no sign-in (`security: []` in the spec, `PUBLIC_PATTERNS` in
+  `src/lib/auth/guard.ts`). `Cache-Control: public, max-age=3600` and
+  `Vary: Cookie, Authorization`: the drills change only with a deploy, and
+  without `locale` the language comes from the cookie or the token.
+- 400 `BAD_REQUEST` (`details.field: "sport"`) for a sport key the server
+  does not know. A known sport without drills is 200 with `drills: []`, not 404.
+  `FOOTBALL5` is one: the app shows `FOOTBALL`'s drills for it, and the server
+  only ever answers for the sport asked.
+- The server reads `src/content/drills/*.json` once per process, on first use
+  (`DRILLS_DIR` points a test elsewhere). A file that breaks a rule of
+  "Content file" is left out and logged (`drills left out`, with the file and
+  its problems), so one bad file hides one sport; `tests/guardrails/drills.test.ts`
+  fails the build on it first.
+
+The OpenAPI schemas: `SportDrillsEnvelope` → `SportDrills` → `Drill` (with
+`DrillLevel` and `DrillEquipment`) → `DrillAnimation` → `DrillProp`,
+`DrillFigure` → `DrillFigureKey`, `DrillBall` → `DrillBallKey`, `DrillCue`,
+and `DrillEase` (a figure or ball key's `ease`). They mirror this document. A
+field the format or the file may leave out is optional: `poster`, `cues`,
+`racketHand`, a figure key's `racket` (on every key of a figure that holds a
+racket), `racketFront` and `ease`, a ball key's `arc`, `hidden` and `ease`, a
+prop's `x2` (always on a `line` or a `ladder`), `side` and `height`. Every
+other field is required; a drill's `safety` is always there, `null` when the
+drill has none. `DrillEquipment` is an open enum (`x-open-enum`): drills for another
+sport will add items, and the app should leave out one it does not know
+rather than fail the list. The guardrail holds the spec's enums to
+`src/lib/drills/content.ts` and `motion.ts`, and every committed file, as the
+API serves it, to the schemas.
