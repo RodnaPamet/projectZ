@@ -347,6 +347,13 @@ animation that is not a drill (`scripts/drills/content.ts`
 change exactly on sample times (1 s and 1.48 s), a hidden ball and every
 easing, so a port is checked against those rules whatever drills exist.
 
+`scripts/drills/fixtures/edges.samples.json` covers the sampler's remaining
+branches: a figure that turns (facing through 0, with a far-hand racket), a
+two-key figure, a layer back to the hand's default, a ball hidden all loop,
+and times outside the loop. It is written by `npx tsx scripts/drills/edges.ts`
+(not by the build): rerun it whenever `motion.ts` changes, and copy all the
+fixture files to playerz-ios `Tests/PlayerzAPITests/Fixtures/drills/`.
+
 ## Authoring notes
 
 The workflow is in `scripts/drills/README.md`; these are the rules a drill

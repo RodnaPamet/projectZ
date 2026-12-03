@@ -1,0 +1,594 @@
+{
+  "format": "playerz-figure/1",
+  "note": "Written by projectZ scripts/drills/edges.ts from src/lib/drills/motion.ts sampleAnimation: the branches the served drills and the contract fixture leave out. Read like the sport files; `at` includes times outside the loop.",
+  "drills": [
+    {
+      "id": "edges",
+      "animation": {
+        "format": "playerz-figure/1",
+        "duration": 3,
+        "view": [-3, 5],
+        "surface": "indoor",
+        "props": [],
+        "figures": [
+          {
+            "role": "player",
+            "racket": true,
+            "racketHand": "far",
+            "keys": [
+              { "t": 0, "x": -1, "y": 0.91, "facing": 1, "torso": 0, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 30, "farForearm": 70, "nearThigh": 0, "nearShin": 0, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90, "racket": 40, "ease": "inOut" },
+              { "t": 1.5, "x": 0.5, "y": 0.91, "facing": -1, "torso": 12, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 110, "farForearm": 140, "nearThigh": 0, "nearShin": 0, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90, "racket": 170, "racketFront": true, "ease": "out" },
+              { "t": 3, "x": -1, "y": 0.91, "facing": 1, "torso": 0, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 30, "farForearm": 70, "nearThigh": 0, "nearShin": 0, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90, "racket": 400 }
+            ]
+          },
+          {
+            "role": "partner",
+            "racket": false,
+            "keys": [
+              { "t": 0, "x": 3, "y": 0.91, "facing": -1, "torso": 8, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 0, "farForearm": 0, "nearThigh": 20, "nearShin": -10, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90 },
+              { "t": 3, "x": 3, "y": 0.91, "facing": -1, "torso": 8, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 0, "farForearm": 0, "nearThigh": 20, "nearShin": -10, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90 }
+            ]
+          }
+        ],
+        "balls": [
+          {
+            "kind": "tennis",
+            "keys": [
+              { "t": 0, "x": 1, "y": 0.4, "arc": 0.8, "ease": "in" },
+              { "t": 3, "x": 1, "y": 0.4 }
+            ]
+          },
+          {
+            "kind": "football",
+            "keys": [
+              { "t": 0, "x": 2, "y": 0.11, "hidden": true },
+              { "t": 3, "x": 2, "y": 0.11 }
+            ]
+          }
+        ]
+      },
+      "samples": [
+        {
+          "at": 0,
+          "frame": {
+            "t": 0,
+            "figures": [
+              {
+                "role": "player",
+                "facing": 1,
+                "racketFront": false,
+                "key": { "x": -1, "y": 0.91, "facing": 1, "torso": 0, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 30, "farForearm": 70, "nearThigh": 0, "nearShin": 0, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90, "racket": 40 },
+                "joints": {
+                  "pelvis": [-1, 0.91],
+                  "neck": [-1, 1.43],
+                  "shoulder": [-1, 1.39],
+                  "head": [-1, 1.6],
+                  "nearElbow": [-1, 1.1],
+                  "nearWrist": [-1, 0.84],
+                  "nearHand": [-1, 0.81],
+                  "farElbow": [-0.855, 1.138853],
+                  "farWrist": [-0.61068, 1.049927],
+                  "farHand": [-0.582489, 1.039667],
+                  "nearKnee": [-1, 0.47],
+                  "nearAnkle": [-1, 0.04],
+                  "nearToe": [-0.83, 0.04],
+                  "nearHeel": [-1.05, 0.04],
+                  "farKnee": [-1, 0.47],
+                  "farAnkle": [-1, 0.04],
+                  "farToe": [-0.83, 0.04],
+                  "farHeel": [-1.05, 0.04],
+                  "racket": { "butt": [-0.627484, 1.09329], "grip": [-0.582489, 1.039667], "throat": [-0.389653, 0.809853], "head": [-0.286807, 0.687286], "axis": [0.642788, -0.766044] }
+                }
+              },
+              {
+                "role": "partner",
+                "facing": -1,
+                "key": { "x": 3, "y": 0.91, "facing": -1, "torso": 8, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 0, "farForearm": 0, "nearThigh": 20, "nearShin": -10, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90 },
+                "joints": { "pelvis": [3, 0.91], "neck": [2.92763, 1.424939], "shoulder": [2.933197, 1.385329], "head": [2.92763, 1.594939], "nearElbow": [2.933197, 1.095329], "nearWrist": [2.933197, 0.835329], "nearHand": [2.933197, 0.805329], "farElbow": [2.933197, 1.095329], "farWrist": [2.933197, 0.835329], "farHand": [2.933197, 0.805329], "nearKnee": [2.849511, 0.496535], "nearAnkle": [2.92418, 0.073068], "nearToe": [2.75418, 0.073068], "nearHeel": [2.97418, 0.073068], "farKnee": [3, 0.47], "farAnkle": [3, 0.04], "farToe": [2.83, 0.04], "farHeel": [3.05, 0.04] }
+              }
+            ],
+            "balls": [
+              { "kind": "tennis", "x": 1, "y": 0.4, "visible": true, "rot": -15.384615 },
+              { "kind": "football", "x": 2, "y": 0.11, "visible": false, "rot": -18.181818 }
+            ]
+          }
+        },
+        {
+          "at": 0.375,
+          "frame": {
+            "t": 0.375,
+            "figures": [
+              {
+                "role": "player",
+                "facing": 0.6875,
+                "racketFront": false,
+                "key": { "x": -0.765625, "y": 0.91, "facing": 0.6875, "torso": 1.875, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 42.5, "farForearm": 80.9375, "nearThigh": 0, "nearShin": 0, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90, "racket": 60.3125 },
+                "joints": {
+                  "pelvis": [-0.765625, 0.91],
+                  "neck": [-0.753928, 1.429722],
+                  "shoulder": [-0.754828, 1.389743],
+                  "head": [-0.753928, 1.599722],
+                  "nearElbow": [-0.754828, 1.099743],
+                  "nearWrist": [-0.754828, 0.839743],
+                  "nearHand": [-0.754828, 0.809743],
+                  "farElbow": [-0.620132, 1.175933],
+                  "farWrist": [-0.443613, 1.13498],
+                  "farHand": [-0.423246, 1.130254],
+                  "nearKnee": [-0.765625, 0.47],
+                  "nearAnkle": [-0.765625, 0.04],
+                  "nearToe": [-0.64875, 0.04],
+                  "nearHeel": [-0.8, 0.04],
+                  "farKnee": [-0.765625, 0.47],
+                  "farAnkle": [-0.765625, 0.04],
+                  "farToe": [-0.64875, 0.04],
+                  "farHeel": [-0.8, 0.04],
+                  "racket": { "butt": [-0.465054, 1.164923], "grip": [-0.423246, 1.130254], "throat": [-0.244068, 0.981673], "head": [-0.148507, 0.90243], "axis": [0.597258, -0.495269] }
+                }
+              },
+              {
+                "role": "partner",
+                "facing": -1,
+                "key": { "x": 3, "y": 0.91, "facing": -1, "torso": 8, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 0, "farForearm": 0, "nearThigh": 20, "nearShin": -10, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90 },
+                "joints": { "pelvis": [3, 0.91], "neck": [2.92763, 1.424939], "shoulder": [2.933197, 1.385329], "head": [2.92763, 1.594939], "nearElbow": [2.933197, 1.095329], "nearWrist": [2.933197, 0.835329], "nearHand": [2.933197, 0.805329], "farElbow": [2.933197, 1.095329], "farWrist": [2.933197, 0.835329], "farHand": [2.933197, 0.805329], "nearKnee": [2.849511, 0.496535], "nearAnkle": [2.92418, 0.073068], "nearToe": [2.75418, 0.073068], "nearHeel": [2.97418, 0.073068], "farKnee": [3, 0.47], "farAnkle": [3, 0.04], "farToe": [2.83, 0.04], "farHeel": [3.05, 0.04] }
+              }
+            ],
+            "balls": [
+              { "kind": "tennis", "x": 1, "y": 0.449219, "visible": true, "rot": -15.384615 },
+              { "kind": "football", "x": 2, "y": 0.11, "visible": false, "rot": -18.181818 }
+            ]
+          }
+        },
+        {
+          "at": 0.75,
+          "frame": {
+            "t": 0.75,
+            "figures": [
+              {
+                "role": "player",
+                "facing": 0,
+                "racketFront": false,
+                "key": { "x": -0.25, "y": 0.91, "facing": 0, "torso": 6, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 70, "farForearm": 105, "nearThigh": 0, "nearShin": 0, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90, "racket": 105 },
+                "joints": {
+                  "pelvis": [-0.25, 0.91],
+                  "neck": [-0.25, 1.427151],
+                  "shoulder": [-0.25, 1.387371],
+                  "head": [-0.25, 1.597151],
+                  "nearElbow": [-0.25, 1.097371],
+                  "nearWrist": [-0.25, 0.837371],
+                  "nearHand": [-0.25, 0.807371],
+                  "farElbow": [-0.25, 1.288185],
+                  "farWrist": [-0.25, 1.355478],
+                  "farHand": [-0.25, 1.363242],
+                  "nearKnee": [-0.25, 0.47],
+                  "nearAnkle": [-0.25, 0.04],
+                  "nearToe": [-0.25, 0.04],
+                  "nearHeel": [-0.25, 0.04],
+                  "farKnee": [-0.25, 0.47],
+                  "farAnkle": [-0.25, 0.04],
+                  "farToe": [-0.25, 0.04],
+                  "farHeel": [-0.25, 0.04],
+                  "racket": { "butt": [-0.25, 1.345125], "grip": [-0.25, 1.363242], "throat": [-0.25, 1.440888], "head": [-0.25, 1.482299], "axis": [0, 0.258819] }
+                }
+              },
+              {
+                "role": "partner",
+                "facing": -1,
+                "key": { "x": 3, "y": 0.91, "facing": -1, "torso": 8, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 0, "farForearm": 0, "nearThigh": 20, "nearShin": -10, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90 },
+                "joints": { "pelvis": [3, 0.91], "neck": [2.92763, 1.424939], "shoulder": [2.933197, 1.385329], "head": [2.92763, 1.594939], "nearElbow": [2.933197, 1.095329], "nearWrist": [2.933197, 0.835329], "nearHand": [2.933197, 0.805329], "farElbow": [2.933197, 1.095329], "farWrist": [2.933197, 0.835329], "farHand": [2.933197, 0.805329], "nearKnee": [2.849511, 0.496535], "nearAnkle": [2.92418, 0.073068], "nearToe": [2.75418, 0.073068], "nearHeel": [2.97418, 0.073068], "farKnee": [3, 0.47], "farAnkle": [3, 0.04], "farToe": [2.83, 0.04], "farHeel": [3.05, 0.04] }
+              }
+            ],
+            "balls": [
+              { "kind": "tennis", "x": 1, "y": 0.5875, "visible": true, "rot": -15.384615 },
+              { "kind": "football", "x": 2, "y": 0.11, "visible": false, "rot": -18.181818 }
+            ]
+          }
+        },
+        {
+          "at": 1.125,
+          "frame": {
+            "t": 1.125,
+            "figures": [
+              {
+                "role": "player",
+                "facing": -0.6875,
+                "racketFront": false,
+                "key": { "x": 0.265625, "y": 0.91, "facing": -0.6875, "torso": 10.125, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 97.5, "farForearm": 129.0625, "nearThigh": 0, "nearShin": 0, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90, "racket": 149.6875 },
+                "joints": {
+                  "pelvis": [0.265625, 0.91],
+                  "neck": [0.202778, 1.421902],
+                  "shoulder": [0.207612, 1.382525],
+                  "head": [0.202778, 1.591902],
+                  "nearElbow": [0.207612, 1.092525],
+                  "nearWrist": [0.207612, 0.832525],
+                  "nearHand": [0.207612, 0.802525],
+                  "farElbow": [0.009943, 1.420377],
+                  "farWrist": [-0.128849, 1.584221],
+                  "farHand": [-0.144864, 1.603126],
+                  "nearKnee": [0.265625, 0.47],
+                  "nearAnkle": [0.265625, 0.04],
+                  "nearToe": [0.14875, 0.04],
+                  "nearHeel": [0.3, 0.04],
+                  "farKnee": [0.265625, 0.47],
+                  "farAnkle": [0.265625, 0.04],
+                  "farToe": [0.14875, 0.04],
+                  "farHeel": [0.3, 0.04],
+                  "racket": { "butt": [-0.120574, 1.542696], "grip": [-0.144864, 1.603126], "throat": [-0.248961, 1.862112], "head": [-0.30448, 2.000237], "axis": [-0.346992, 0.863285] }
+                }
+              },
+              {
+                "role": "partner",
+                "facing": -1,
+                "key": { "x": 3, "y": 0.91, "facing": -1, "torso": 8, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 0, "farForearm": 0, "nearThigh": 20, "nearShin": -10, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90 },
+                "joints": { "pelvis": [3, 0.91], "neck": [2.92763, 1.424939], "shoulder": [2.933197, 1.385329], "head": [2.92763, 1.594939], "nearElbow": [2.933197, 1.095329], "nearWrist": [2.933197, 0.835329], "nearHand": [2.933197, 0.805329], "farElbow": [2.933197, 1.095329], "farWrist": [2.933197, 0.835329], "farHand": [2.933197, 0.805329], "nearKnee": [2.849511, 0.496535], "nearAnkle": [2.92418, 0.073068], "nearToe": [2.75418, 0.073068], "nearHeel": [2.97418, 0.073068], "farKnee": [3, 0.47], "farAnkle": [3, 0.04], "farToe": [2.83, 0.04], "farHeel": [3.05, 0.04] }
+              }
+            ],
+            "balls": [
+              { "kind": "tennis", "x": 1, "y": 0.786719, "visible": true, "rot": -15.384615 },
+              { "kind": "football", "x": 2, "y": 0.11, "visible": false, "rot": -18.181818 }
+            ]
+          }
+        },
+        {
+          "at": 1.5,
+          "frame": {
+            "t": 1.5,
+            "figures": [
+              {
+                "role": "player",
+                "facing": -1,
+                "racketFront": true,
+                "key": { "x": 0.5, "y": 0.91, "facing": -1, "torso": 12, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 110, "farForearm": 140, "nearThigh": 0, "nearShin": 0, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90, "racket": 170 },
+                "joints": {
+                  "pelvis": [0.5, 0.91],
+                  "neck": [0.391886, 1.418637],
+                  "shoulder": [0.400202, 1.379511],
+                  "head": [0.391886, 1.588637],
+                  "nearElbow": [0.400202, 1.089511],
+                  "nearWrist": [0.400202, 0.829511],
+                  "nearHand": [0.400202, 0.799511],
+                  "farElbow": [0.127692, 1.478697],
+                  "farWrist": [-0.039433, 1.677868],
+                  "farHand": [-0.058717, 1.70085],
+                  "nearKnee": [0.5, 0.47],
+                  "nearAnkle": [0.5, 0.04],
+                  "nearToe": [0.33, 0.04],
+                  "nearHeel": [0.55, 0.04],
+                  "farKnee": [0.5, 0.47],
+                  "farAnkle": [0.5, 0.04],
+                  "farToe": [0.33, 0.04],
+                  "farHeel": [0.55, 0.04],
+                  "racket": { "butt": [-0.046562, 1.631913], "grip": [-0.058717, 1.70085], "throat": [-0.110811, 1.996292], "head": [-0.138595, 2.153861], "axis": [-0.173648, 0.984808] }
+                }
+              },
+              {
+                "role": "partner",
+                "facing": -1,
+                "key": { "x": 3, "y": 0.91, "facing": -1, "torso": 8, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 0, "farForearm": 0, "nearThigh": 20, "nearShin": -10, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90 },
+                "joints": { "pelvis": [3, 0.91], "neck": [2.92763, 1.424939], "shoulder": [2.933197, 1.385329], "head": [2.92763, 1.594939], "nearElbow": [2.933197, 1.095329], "nearWrist": [2.933197, 0.835329], "nearHand": [2.933197, 0.805329], "farElbow": [2.933197, 1.095329], "farWrist": [2.933197, 0.835329], "farHand": [2.933197, 0.805329], "nearKnee": [2.849511, 0.496535], "nearAnkle": [2.92418, 0.073068], "nearToe": [2.75418, 0.073068], "nearHeel": [2.97418, 0.073068], "farKnee": [3, 0.47], "farAnkle": [3, 0.04], "farToe": [2.83, 0.04], "farHeel": [3.05, 0.04] }
+              }
+            ],
+            "balls": [
+              { "kind": "tennis", "x": 1, "y": 1, "visible": true, "rot": -15.384615 },
+              { "kind": "football", "x": 2, "y": 0.11, "visible": false, "rot": -18.181818 }
+            ]
+          }
+        },
+        {
+          "at": 1.499999,
+          "frame": {
+            "t": 1.499999,
+            "figures": [
+              {
+                "role": "player",
+                "facing": -1,
+                "racketFront": false,
+                "key": { "x": 0.5, "y": 0.91, "facing": -1, "torso": 12, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 110, "farForearm": 140, "nearThigh": 0, "nearShin": 0, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90, "racket": 170 },
+                "joints": {
+                  "pelvis": [0.5, 0.91],
+                  "neck": [0.391886, 1.418637],
+                  "shoulder": [0.400202, 1.379511],
+                  "head": [0.391886, 1.588637],
+                  "nearElbow": [0.400202, 1.089511],
+                  "nearWrist": [0.400202, 0.829511],
+                  "nearHand": [0.400202, 0.799511],
+                  "farElbow": [0.127692, 1.478697],
+                  "farWrist": [-0.039433, 1.677868],
+                  "farHand": [-0.058717, 1.70085],
+                  "nearKnee": [0.5, 0.47],
+                  "nearAnkle": [0.5, 0.04],
+                  "nearToe": [0.33, 0.04],
+                  "nearHeel": [0.55, 0.04],
+                  "farKnee": [0.5, 0.47],
+                  "farAnkle": [0.5, 0.04],
+                  "farToe": [0.33, 0.04],
+                  "farHeel": [0.55, 0.04],
+                  "racket": { "butt": [-0.046562, 1.631913], "grip": [-0.058717, 1.70085], "throat": [-0.110811, 1.996292], "head": [-0.138595, 2.153861], "axis": [-0.173648, 0.984808] }
+                }
+              },
+              {
+                "role": "partner",
+                "facing": -1,
+                "key": { "x": 3, "y": 0.91, "facing": -1, "torso": 8, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 0, "farForearm": 0, "nearThigh": 20, "nearShin": -10, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90 },
+                "joints": { "pelvis": [3, 0.91], "neck": [2.92763, 1.424939], "shoulder": [2.933197, 1.385329], "head": [2.92763, 1.594939], "nearElbow": [2.933197, 1.095329], "nearWrist": [2.933197, 0.835329], "nearHand": [2.933197, 0.805329], "farElbow": [2.933197, 1.095329], "farWrist": [2.933197, 0.835329], "farHand": [2.933197, 0.805329], "nearKnee": [2.849511, 0.496535], "nearAnkle": [2.92418, 0.073068], "nearToe": [2.75418, 0.073068], "nearHeel": [2.97418, 0.073068], "farKnee": [3, 0.47], "farAnkle": [3, 0.04], "farToe": [2.83, 0.04], "farHeel": [3.05, 0.04] }
+              }
+            ],
+            "balls": [
+              { "kind": "tennis", "x": 1, "y": 0.999999, "visible": true, "rot": -15.384615 },
+              { "kind": "football", "x": 2, "y": 0.11, "visible": false, "rot": -18.181818 }
+            ]
+          }
+        },
+        {
+          "at": 2.25,
+          "frame": {
+            "t": 2.25,
+            "figures": [
+              {
+                "role": "player",
+                "facing": 0.5,
+                "racketFront": true,
+                "key": { "x": -0.625, "y": 0.91, "facing": 0.5, "torso": 3, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 50, "farForearm": 87.5, "nearThigh": 0, "nearShin": 0, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90, "racket": 342.5 },
+                "joints": {
+                  "pelvis": [-0.625, 0.91],
+                  "neck": [-0.611393, 1.429287],
+                  "shoulder": [-0.612439, 1.389342],
+                  "head": [-0.611393, 1.599287],
+                  "nearElbow": [-0.612439, 1.099342],
+                  "nearWrist": [-0.612439, 0.839342],
+                  "nearHand": [-0.612439, 0.809342],
+                  "farElbow": [-0.501363, 1.202934],
+                  "farWrist": [-0.371487, 1.191593],
+                  "farHand": [-0.356501, 1.190284],
+                  "nearKnee": [-0.625, 0.47],
+                  "nearAnkle": [-0.625, 0.04],
+                  "nearToe": [-0.54, 0.04],
+                  "nearHeel": [-0.65, 0.04],
+                  "farKnee": [-0.625, 0.47],
+                  "farAnkle": [-0.625, 0.04],
+                  "farToe": [-0.54, 0.04],
+                  "farHeel": [-0.65, 0.04],
+                  "racket": { "butt": [-0.345976, 1.257044], "grip": [-0.356501, 1.190284], "throat": [-0.401607, 0.904169], "head": [-0.425663, 0.751574], "axis": [-0.150353, -0.953717] }
+                }
+              },
+              {
+                "role": "partner",
+                "facing": -1,
+                "key": { "x": 3, "y": 0.91, "facing": -1, "torso": 8, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 0, "farForearm": 0, "nearThigh": 20, "nearShin": -10, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90 },
+                "joints": { "pelvis": [3, 0.91], "neck": [2.92763, 1.424939], "shoulder": [2.933197, 1.385329], "head": [2.92763, 1.594939], "nearElbow": [2.933197, 1.095329], "nearWrist": [2.933197, 0.835329], "nearHand": [2.933197, 0.805329], "farElbow": [2.933197, 1.095329], "farWrist": [2.933197, 0.835329], "farHand": [2.933197, 0.805329], "nearKnee": [2.849511, 0.496535], "nearAnkle": [2.92418, 0.073068], "nearToe": [2.75418, 0.073068], "nearHeel": [2.97418, 0.073068], "farKnee": [3, 0.47], "farAnkle": [3, 0.04], "farToe": [2.83, 0.04], "farHeel": [3.05, 0.04] }
+              }
+            ],
+            "balls": [
+              { "kind": "tennis", "x": 1, "y": 1.1875, "visible": true, "rot": -15.384615 },
+              { "kind": "football", "x": 2, "y": 0.11, "visible": false, "rot": -18.181818 }
+            ]
+          }
+        },
+        {
+          "at": 2.999999,
+          "frame": {
+            "t": 2.999999,
+            "figures": [
+              {
+                "role": "player",
+                "facing": 1,
+                "racketFront": true,
+                "key": { "x": -1, "y": 0.91, "facing": 1, "torso": 0, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 30, "farForearm": 70, "nearThigh": 0, "nearShin": 0, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90, "racket": 400 },
+                "joints": {
+                  "pelvis": [-1, 0.91],
+                  "neck": [-1, 1.43],
+                  "shoulder": [-1, 1.39],
+                  "head": [-1, 1.6],
+                  "nearElbow": [-1, 1.1],
+                  "nearWrist": [-1, 0.84],
+                  "nearHand": [-1, 0.81],
+                  "farElbow": [-0.855, 1.138853],
+                  "farWrist": [-0.61068, 1.049927],
+                  "farHand": [-0.582489, 1.039667],
+                  "nearKnee": [-1, 0.47],
+                  "nearAnkle": [-1, 0.04],
+                  "nearToe": [-0.83, 0.04],
+                  "nearHeel": [-1.05, 0.04],
+                  "farKnee": [-1, 0.47],
+                  "farAnkle": [-1, 0.04],
+                  "farToe": [-0.83, 0.04],
+                  "farHeel": [-1.05, 0.04],
+                  "racket": { "butt": [-0.627484, 1.09329], "grip": [-0.582489, 1.039667], "throat": [-0.389653, 0.809853], "head": [-0.286807, 0.687286], "axis": [0.642788, -0.766044] }
+                }
+              },
+              {
+                "role": "partner",
+                "facing": -1,
+                "key": { "x": 3, "y": 0.91, "facing": -1, "torso": 8, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 0, "farForearm": 0, "nearThigh": 20, "nearShin": -10, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90 },
+                "joints": { "pelvis": [3, 0.91], "neck": [2.92763, 1.424939], "shoulder": [2.933197, 1.385329], "head": [2.92763, 1.594939], "nearElbow": [2.933197, 1.095329], "nearWrist": [2.933197, 0.835329], "nearHand": [2.933197, 0.805329], "farElbow": [2.933197, 1.095329], "farWrist": [2.933197, 0.835329], "farHand": [2.933197, 0.805329], "nearKnee": [2.849511, 0.496535], "nearAnkle": [2.92418, 0.073068], "nearToe": [2.75418, 0.073068], "nearHeel": [2.97418, 0.073068], "farKnee": [3, 0.47], "farAnkle": [3, 0.04], "farToe": [2.83, 0.04], "farHeel": [3.05, 0.04] }
+              }
+            ],
+            "balls": [
+              { "kind": "tennis", "x": 1, "y": 0.400002, "visible": true, "rot": -15.384615 },
+              { "kind": "football", "x": 2, "y": 0.11, "visible": false, "rot": -18.181818 }
+            ]
+          }
+        },
+        {
+          "at": 3,
+          "frame": {
+            "t": 0,
+            "figures": [
+              {
+                "role": "player",
+                "facing": 1,
+                "racketFront": false,
+                "key": { "x": -1, "y": 0.91, "facing": 1, "torso": 0, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 30, "farForearm": 70, "nearThigh": 0, "nearShin": 0, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90, "racket": 40 },
+                "joints": {
+                  "pelvis": [-1, 0.91],
+                  "neck": [-1, 1.43],
+                  "shoulder": [-1, 1.39],
+                  "head": [-1, 1.6],
+                  "nearElbow": [-1, 1.1],
+                  "nearWrist": [-1, 0.84],
+                  "nearHand": [-1, 0.81],
+                  "farElbow": [-0.855, 1.138853],
+                  "farWrist": [-0.61068, 1.049927],
+                  "farHand": [-0.582489, 1.039667],
+                  "nearKnee": [-1, 0.47],
+                  "nearAnkle": [-1, 0.04],
+                  "nearToe": [-0.83, 0.04],
+                  "nearHeel": [-1.05, 0.04],
+                  "farKnee": [-1, 0.47],
+                  "farAnkle": [-1, 0.04],
+                  "farToe": [-0.83, 0.04],
+                  "farHeel": [-1.05, 0.04],
+                  "racket": { "butt": [-0.627484, 1.09329], "grip": [-0.582489, 1.039667], "throat": [-0.389653, 0.809853], "head": [-0.286807, 0.687286], "axis": [0.642788, -0.766044] }
+                }
+              },
+              {
+                "role": "partner",
+                "facing": -1,
+                "key": { "x": 3, "y": 0.91, "facing": -1, "torso": 8, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 0, "farForearm": 0, "nearThigh": 20, "nearShin": -10, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90 },
+                "joints": { "pelvis": [3, 0.91], "neck": [2.92763, 1.424939], "shoulder": [2.933197, 1.385329], "head": [2.92763, 1.594939], "nearElbow": [2.933197, 1.095329], "nearWrist": [2.933197, 0.835329], "nearHand": [2.933197, 0.805329], "farElbow": [2.933197, 1.095329], "farWrist": [2.933197, 0.835329], "farHand": [2.933197, 0.805329], "nearKnee": [2.849511, 0.496535], "nearAnkle": [2.92418, 0.073068], "nearToe": [2.75418, 0.073068], "nearHeel": [2.97418, 0.073068], "farKnee": [3, 0.47], "farAnkle": [3, 0.04], "farToe": [2.83, 0.04], "farHeel": [3.05, 0.04] }
+              }
+            ],
+            "balls": [
+              { "kind": "tennis", "x": 1, "y": 0.4, "visible": true, "rot": -15.384615 },
+              { "kind": "football", "x": 2, "y": 0.11, "visible": false, "rot": -18.181818 }
+            ]
+          }
+        },
+        {
+          "at": -0.7,
+          "frame": {
+            "t": 2.3,
+            "figures": [
+              {
+                "role": "player",
+                "facing": 0.564444,
+                "racketFront": true,
+                "key": { "x": -0.673333, "y": 0.91, "facing": 0.564444, "torso": 2.613333, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 47.422222, "farForearm": 85.244444, "nearThigh": 0, "nearShin": 0, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90, "racket": 349.911111 },
+                "joints": {
+                  "pelvis": [-0.673333, 0.91],
+                  "neck": [-0.659951, 1.429459],
+                  "shoulder": [-0.66098, 1.389501],
+                  "head": [-0.659951, 1.599459],
+                  "nearElbow": [-0.66098, 1.099501],
+                  "nearWrist": [-0.66098, 0.839501],
+                  "nearHand": [-0.66098, 0.809501],
+                  "farElbow": [-0.540446, 1.19329],
+                  "farWrist": [-0.394196, 1.171734],
+                  "farHand": [-0.377321, 1.169247],
+                  "nearKnee": [-0.673333, 0.47],
+                  "nearAnkle": [-0.673333, 0.04],
+                  "nearToe": [-0.577378, 0.04],
+                  "nearHeel": [-0.701556, 0.04],
+                  "farKnee": [-0.673333, 0.47],
+                  "farAnkle": [-0.673333, 0.04],
+                  "farToe": [-0.577378, 0.04],
+                  "farHeel": [-0.701556, 0.04],
+                  "racket": { "butt": [-0.370399, 1.238165], "grip": [-0.377321, 1.169247], "throat": [-0.406984, 0.873886], "head": [-0.422804, 0.71636], "axis": [-0.098877, -0.984537] }
+                }
+              },
+              {
+                "role": "partner",
+                "facing": -1,
+                "key": { "x": 3, "y": 0.91, "facing": -1, "torso": 8, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 0, "farForearm": 0, "nearThigh": 20, "nearShin": -10, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90 },
+                "joints": { "pelvis": [3, 0.91], "neck": [2.92763, 1.424939], "shoulder": [2.933197, 1.385329], "head": [2.92763, 1.594939], "nearElbow": [2.933197, 1.095329], "nearWrist": [2.933197, 0.835329], "nearHand": [2.933197, 0.805329], "farElbow": [2.933197, 1.095329], "farWrist": [2.933197, 0.835329], "farHand": [2.933197, 0.805329], "nearKnee": [2.849511, 0.496535], "nearAnkle": [2.92418, 0.073068], "nearToe": [2.75418, 0.073068], "nearHeel": [2.97418, 0.073068], "farKnee": [3, 0.47], "farAnkle": [3, 0.04], "farToe": [2.83, 0.04], "farHeel": [3.05, 0.04] }
+              }
+            ],
+            "balls": [
+              { "kind": "tennis", "x": 1, "y": 1.175344, "visible": true, "rot": -15.384615 },
+              { "kind": "football", "x": 2, "y": 0.11, "visible": false, "rot": -18.181818 }
+            ]
+          }
+        },
+        {
+          "at": 7.3,
+          "frame": {
+            "t": 1.3,
+            "figures": [
+              {
+                "role": "player",
+                "facing": -0.902815,
+                "racketFront": false,
+                "key": { "x": 0.427111, "y": 0.91, "facing": -0.902815, "torso": 11.416889, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 106.112593, "farForearm": 136.598519, "nearThigh": 0, "nearShin": 0, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90, "racket": 163.682963 },
+                "joints": {
+                  "pelvis": [0.427111, 0.91],
+                  "neck": [0.334183, 1.419711],
+                  "shoulder": [0.341331, 1.380502],
+                  "head": [0.334183, 1.589711],
+                  "nearElbow": [0.341331, 1.090502],
+                  "nearWrist": [0.341331, 0.830502],
+                  "nearHand": [0.341331, 0.800502],
+                  "farElbow": [0.089799, 1.460985],
+                  "farWrist": [-0.071487, 1.649889],
+                  "farHand": [-0.090096, 1.671686],
+                  "nearKnee": [0.427111, 0.47],
+                  "nearAnkle": [0.427111, 0.04],
+                  "nearToe": [0.273633, 0.04],
+                  "nearHeel": [0.472252, 0.04],
+                  "farKnee": [0.427111, 0.47],
+                  "farAnkle": [0.427111, 0.04],
+                  "farToe": [0.273633, 0.04],
+                  "farHeel": [0.472252, 0.04],
+                  "racket": { "butt": [-0.072341, 1.604506], "grip": [-0.090096, 1.671686], "throat": [-0.166191, 1.959603], "head": [-0.206774, 2.113158], "axis": [-0.253648, 0.959722] }
+                }
+              },
+              {
+                "role": "partner",
+                "facing": -1,
+                "key": { "x": 3, "y": 0.91, "facing": -1, "torso": 8, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 0, "farForearm": 0, "nearThigh": 20, "nearShin": -10, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90 },
+                "joints": { "pelvis": [3, 0.91], "neck": [2.92763, 1.424939], "shoulder": [2.933197, 1.385329], "head": [2.92763, 1.594939], "nearElbow": [2.933197, 1.095329], "nearWrist": [2.933197, 0.835329], "nearHand": [2.933197, 0.805329], "farElbow": [2.933197, 1.095329], "farWrist": [2.933197, 0.835329], "farHand": [2.933197, 0.805329], "nearKnee": [2.849511, 0.496535], "nearAnkle": [2.92418, 0.073068], "nearToe": [2.75418, 0.073068], "nearHeel": [2.97418, 0.073068], "farKnee": [3, 0.47], "farAnkle": [3, 0.04], "farToe": [2.83, 0.04], "farHeel": [3.05, 0.04] }
+              }
+            ],
+            "balls": [
+              { "kind": "tennis", "x": 1, "y": 0.888055, "visible": true, "rot": -15.384615 },
+              { "kind": "football", "x": 2, "y": 0.11, "visible": false, "rot": -18.181818 }
+            ]
+          }
+        },
+        {
+          "at": -6,
+          "frame": {
+            "t": 0,
+            "figures": [
+              {
+                "role": "player",
+                "facing": 1,
+                "racketFront": false,
+                "key": { "x": -1, "y": 0.91, "facing": 1, "torso": 0, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 30, "farForearm": 70, "nearThigh": 0, "nearShin": 0, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90, "racket": 40 },
+                "joints": {
+                  "pelvis": [-1, 0.91],
+                  "neck": [-1, 1.43],
+                  "shoulder": [-1, 1.39],
+                  "head": [-1, 1.6],
+                  "nearElbow": [-1, 1.1],
+                  "nearWrist": [-1, 0.84],
+                  "nearHand": [-1, 0.81],
+                  "farElbow": [-0.855, 1.138853],
+                  "farWrist": [-0.61068, 1.049927],
+                  "farHand": [-0.582489, 1.039667],
+                  "nearKnee": [-1, 0.47],
+                  "nearAnkle": [-1, 0.04],
+                  "nearToe": [-0.83, 0.04],
+                  "nearHeel": [-1.05, 0.04],
+                  "farKnee": [-1, 0.47],
+                  "farAnkle": [-1, 0.04],
+                  "farToe": [-0.83, 0.04],
+                  "farHeel": [-1.05, 0.04],
+                  "racket": { "butt": [-0.627484, 1.09329], "grip": [-0.582489, 1.039667], "throat": [-0.389653, 0.809853], "head": [-0.286807, 0.687286], "axis": [0.642788, -0.766044] }
+                }
+              },
+              {
+                "role": "partner",
+                "facing": -1,
+                "key": { "x": 3, "y": 0.91, "facing": -1, "torso": 8, "head": 0, "nearUpperArm": 0, "nearForearm": 0, "farUpperArm": 0, "farForearm": 0, "nearThigh": 20, "nearShin": -10, "nearFoot": 90, "farThigh": 0, "farShin": 0, "farFoot": 90 },
+                "joints": { "pelvis": [3, 0.91], "neck": [2.92763, 1.424939], "shoulder": [2.933197, 1.385329], "head": [2.92763, 1.594939], "nearElbow": [2.933197, 1.095329], "nearWrist": [2.933197, 0.835329], "nearHand": [2.933197, 0.805329], "farElbow": [2.933197, 1.095329], "farWrist": [2.933197, 0.835329], "farHand": [2.933197, 0.805329], "nearKnee": [2.849511, 0.496535], "nearAnkle": [2.92418, 0.073068], "nearToe": [2.75418, 0.073068], "nearHeel": [2.97418, 0.073068], "farKnee": [3, 0.47], "farAnkle": [3, 0.04], "farToe": [2.83, 0.04], "farHeel": [3.05, 0.04] }
+              }
+            ],
+            "balls": [
+              { "kind": "tennis", "x": 1, "y": 0.4, "visible": true, "rot": -15.384615 },
+              { "kind": "football", "x": 2, "y": 0.11, "visible": false, "rot": -18.181818 }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
