@@ -160,7 +160,6 @@ function windUp(f: number): { pose: Pose; ball: Point } {
   return { pose: hands(pose, ball, mixed('back'), mixed('down')), ball };
 }
 const BACK = windUp(1).ball;
-const back = windUp(1).pose;
 /** The wind-up's keys: smoothstep in time, so it leaves and arrives at rest. */
 const WIND_KEYS = 9;
 

@@ -154,9 +154,7 @@ function justOff(p: Pose, side: Side, h = 0.02): Pose {
   return legTo(p, side, [a[0], a[1] + h]);
 }
 
-// ── The ball's roll: from x0 at speed v0, slowing at DECEL ──
-const rollX = (x0: number, v0: number, dir: 1 | -1, tau: number) =>
-  x0 + dir * (v0 * tau - (DECEL * tau * tau) / 2);
+// ── The ball's roll, slowing at DECEL ──
 /** The speed a roll needs to cover `dist` in `T`, slowing at DECEL. */
 const rollSpeed = (dist: number, T: number) => (dist + (DECEL * T * T) / 2) / T;
 

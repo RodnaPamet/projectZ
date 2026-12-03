@@ -49,7 +49,7 @@
  *
  * The view is 8.2 m. The poster is the contact.
  */
-import { BALL_RADIUS, type Point } from '../../../../src/lib/drills/motion';
+import { type Point } from '../../../../src/lib/drills/motion';
 import { ankle, groundFoot, jointsOf, legTo, racketTo, sweetSpot, toeDown } from '../../ik';
 import { G, drill, mix, type Pose } from '../../kit';
 import { serveContact, serveStance, serveTrophy } from '../../poses';
@@ -57,7 +57,6 @@ import { serveContact, serveStance, serveTrophy } from '../../poses';
 const D = 5.6;
 const SLOW = 1.5;
 const g = G / (SLOW * SLOW);
-const R = BALL_RADIUS.tennis;
 
 const BASELINE = 0;
 const NET = 5.2;
