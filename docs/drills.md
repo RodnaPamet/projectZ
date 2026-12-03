@@ -9,15 +9,16 @@ preview page before release. Phone first; the web follows.
 
 ## Where things live
 
-| What                                                            | Where                                          |
-| --------------------------------------------------------------- | ---------------------------------------------- |
-| Drill texts and metadata (authoring source)                     | `scripts/drills/texts/<sport>.json`            |
-| Drill animations (authoring source, one script per drill)       | `scripts/drills/anim/<sport>/<id>.ts`          |
-| Authoring toolkit (rig IK, pose library, contact sheets, build) | `scripts/drills/`                              |
-| Runtime: types, sampler, validator (pure TS, browser-safe)      | `src/lib/drills/motion.ts`                     |
-| Runtime: one frame as SVG (pure TS, browser-safe)               | `src/lib/drills/svg.ts`                        |
-| Built content the server serves (generated, committed)          | `src/content/drills/<SPORT>.json`              |
-| Golden samples for the iOS port (generated, committed)          | `scripts/drills/fixtures/<SPORT>.samples.json` |
+| What                                                            | Where                                           |
+| --------------------------------------------------------------- | ----------------------------------------------- |
+| Drill texts and metadata (authoring source)                     | `scripts/drills/texts/<sport>.json`             |
+| Drill animations (authoring source, one script per drill)       | `scripts/drills/anim/<sport>/<id>.ts`           |
+| Authoring toolkit (rig IK, pose library, contact sheets, build) | `scripts/drills/`                               |
+| Runtime: types, sampler, validator (pure TS, browser-safe)      | `src/lib/drills/motion.ts`                      |
+| Runtime: one frame as SVG (pure TS, browser-safe)               | `src/lib/drills/svg.ts`                         |
+| Built content the server serves (generated, committed)          | `src/content/drills/<SPORT>.json`               |
+| Golden samples for the iOS port (generated, committed)          | `scripts/drills/fixtures/<SPORT>.samples.json`  |
+| Golden samples of every rule, whatever drills exist (generated) | `scripts/drills/fixtures/contract.samples.json` |
 
 `npx tsx scripts/drills/build.ts` turns texts + animation scripts into the
 content files and the fixtures. Never hand-edit the generated files.
@@ -71,6 +72,7 @@ seconds. World axes: x to the right, y up, the ground is y = 0.
 {
   "format": "playerz-figure/1",
   "duration": 6,
+  "poster": 2.4,
   "view": [-1.5, 6.5],
   "surface": "grass",
   "props": [{ "kind": "wall", "x": 5.2 }],
@@ -81,14 +83,27 @@ seconds. World axes: x to the right, y up, the ground is y = 0.
 ```
 
 - `duration`: 3–12. One loop; the app plays it again and again.
-- `view`: `[xMin, xMax]`, 3–30 m wide. The frame is 16:9, so its height is
+- `poster` (optional): seconds in `[0, duration)`, the moment that best shows
+  the drill as a still (the contact, or the most telling pose). The app shows
+  that frame under Reduce Motion and before the animation starts; the preview
+  page uses it for thumbnails. When absent the poster is `0.4 · duration`
+  (computed, not rounded).
+- `view`: `[xMin, xMax]`, 3–30 m wide (the authoring rule is narrower: see
+  "Authoring notes"). The frame is 16:9, so its height is
   `(xMax − xMin) · 9/16`; the ground line sits at 80 % of the height from the
   top, so the frame shows y from `−0.2·H` to `0.8·H`.
 - `surface`: `grass` | `turf` | `clay` | `hard` | `indoor` (the ground band's colour).
 - `figures`: one or two; exactly one `role: "player"`, at most one `"partner"`.
-  `racket: true` puts a racket in the near hand and requires a `racket` angle on
-  every key; a figure with `racket: false` has no `racket` angle on any key.
-  The near hand of a figure facing left is its left hand.
+  `racket: true` puts a racket in one hand and requires a `racket` angle on
+  every key; `racketHand` (`"near"` | `"far"`, default `"near"`, allowed only
+  with `racket: true`) names the hand. A figure with `racket: false` has no
+  `racketHand`, and no `racket` angle or `racketFront` on any key.
+- Handedness: near is the side facing the camera, so the near hand of a
+  figure facing right is its right hand and of a figure facing left its left
+  hand. A right-handed player facing right holds the racket in the near hand;
+  a right-handed partner facing left holds it in the far hand
+  (`"racketHand": "far"`). A figure facing left with a near-hand racket is
+  left-handed.
 - `balls`: 0–3, `kind` `football` | `tennis`.
 - `props` and `balls` are lists, empty for none; `cues` may be left out. A
   field the format does not name is an error, so a typo cannot pass silently.
@@ -116,6 +131,7 @@ seconds. World axes: x to the right, y up, the ground is y = 0.
   "farShin": 0,
   "farFoot": 90,
   "racket": 120,
+  "racketFront": false,
   "ease": "inOut"
 }
 ```
@@ -137,19 +153,26 @@ seconds. World axes: x to the right, y up, the ground is y = 0.
   - So a flat foot pointing forward is 90, a pointed foot (striking with the
     laces) about 20–40, a heel-down toes-up foot about 120.
   - "Near" is the side facing the camera, drawn in front; "far" is behind.
+- `racketFront` (optional, only on a figure that holds a racket): the
+  racket's layer for the segment FROM this key to the next. `true` draws it
+  on top (after the near arm); `false` behind the torso (after the far arm
+  and leg, before the torso). When absent: `true` for a near-hand racket,
+  `false` for a far-hand one. Discrete, like a ball's `hidden`: never
+  interpolated; the segment's start key decides.
 - `ease` (optional, default `linear`): the easing of the segment FROM this key
   to the next. `in` = s², `out` = 1 − (1 − s)², `inOut` = s²(3 − 2s).
 - Interpolation: every number (x, y, facing, each angle) is interpolated
   linearly in the eased fraction. Angles do not wrap: write continuous values.
   A segment runs from its key's `t` up to the next key's: at a key's own time
-  the segment that starts there applies (it matters only for a ball's
-  `hidden`).
+  the segment that starts there applies (it matters only for the discrete
+  fields, a ball's `hidden` and a key's `racketFront`).
 - Time: a frame at time t shows t folded into `[0, duration)`: the remainder
   of t / duration with the sign of t (JS `%`, Swift `truncatingRemainder`),
   plus the duration when negative; 0 when that rounds up to the duration, and
   0 for a t that is not a finite number.
-- The loop is seamless: the last key equals the first on every field but `t`
-  and `ease`, except that an angle may differ by whole turns (488 at the end
+- The loop is seamless: the last key equals the first on every field but `t`,
+  `ease` and `racketFront` (the last key starts no segment, so those two are
+  never used), except that an angle may differ by whole turns (488 at the end
   of a loop that starts at 128 draws the same pose, since `t` wraps): a racket
   that circles once per stroke, or an arm circle, can loop.
 
@@ -163,9 +186,11 @@ seconds. World axes: x to the right, y up, the ground is y = 0.
 - From key i to key i+1, with s = ease_i(u), u the time fraction:
   `x = lerp(xi, xi+1, s)`, `y = lerp(yi, yi+1, s) + 4 · arc_i · s · (1 − s)`.
   `arc` (≥ 0, ≤ 6) is the extra height at the segment's middle: a flight.
-- A ball on the ground has its centre at y = its radius.
+- A ball on the ground has its centre at y = its radius: 0.11 for a
+  football, 0.065 for a tennis ball.
 - `hidden: true` hides the ball for the segment that starts at this key.
-- Drawn radius: football 0.11; tennis 0.05 (bigger than life, so it reads).
+- Drawn radius: football 0.11; tennis 0.065 (about twice life size, so it
+  reads on a phone).
 - Rotation, for the drawing only: `rot = −x / r` radians.
 
 ### Props (static)
@@ -194,9 +219,10 @@ along the foot. Both legs start at the pelvis, both arms at the shoulder.
 A flat foot's centre line is 0.04 above its sole, so standing straight the
 pelvis is at y = 0.44 + 0.43 + 0.04 = 0.91.
 
-Racket (when held): along the racket's direction d from the near hand centre
-G: butt = G − 0.07·d, throat = G + 0.30·d, head = an ellipse centred at
-G + 0.46·d with semi-axes 0.16 along d and 0.12 across.
+Racket (when held): along the racket's direction d from the grip G, the hand
+centre of the arm `racketHand` names (the near hand when absent): butt =
+G − 0.07·d, throat = G + 0.30·d, head = an ellipse centred at G + 0.46·d with
+semi-axes 0.16 along d and 0.12 across.
 
 Forward kinematics, in the figure's own frame (x forward, y up), then to the
 world with X = x_pelvis + facing · x_local, Y = y_pelvis + y_local:
@@ -210,6 +236,10 @@ elbow    = shoulder + 0.29·down(upperArm)  wrist = elbow + 0.26·down(forearm)
 hand     = wrist + 0.03·down(forearm)
 knee     = pelvis + 0.44·down(thigh)       ankle = knee + 0.43·down(shin)
 toe      = ankle + 0.17·down(foot)         heel  = ankle − 0.05·down(foot)
+grip G   = the near hand, or the far hand when racketHand is "far"
+d        = down(racket)
+butt     = G − 0.07·d    throat = G + 0.30·d    head = G + 0.46·d
+axis     = (facing · d.x, d.y)                  (the world direction of d)
 ```
 
 ### Drawing (both renderers)
@@ -228,10 +258,11 @@ Canvas renderer copies it shape for shape. Every number below is exported
   (white at 42 %, 0.025 wide).
 - A pictogram athlete: every bone a round-capped stroke (torso 0.16 wide,
   upper arm 0.085, forearm 0.075, thigh 0.125, shin 0.10, foot 0.08, drawn
-  heel → toe), the head a disc, the hand a disc. Order: far arm, far leg,
-  torso, head, near leg, near arm, racket. The far arm and far leg are one
-  layer at 50 % opacity (their own overlaps do not darken). The near arm has
-  a 0.022 outline in the stage colour (its three shapes drawn 0.044 wider
+  heel → toe), the head a disc, the hand a disc. Order: far arm, far leg, the
+  racket when it is behind (`racketFront` false), torso, head, near leg, near
+  arm, the racket when it is in front. The far arm and far leg are one layer
+  at 50 % opacity (their own overlaps do not darken). The near arm has a
+  0.022 outline in the stage colour (its three shapes drawn 0.044 wider
   first), which is what separates it from the torso it crosses.
 - The player in the brand gradient, gold `#E0A440` at the head to rose
   `#D9667A` at the feet; a partner in lavender `#BCAAFF` to `#8E7CE0`. The
@@ -241,7 +272,10 @@ Canvas renderer copies it shape for shape. Every number below is exported
   the butt 0.17 along it (`#3B3650`, 0.044), and the head: the unit circle
   mapped by head + u·0.16·axis + v·0.12·across, across = (facing·cos θ, sin θ),
   so a turn squeezes it like every point; rimmed `#F1EEF9` 0.026 wide, the
-  strings the same colour at 16 %.
+  strings the same colour at 16 %. In front it is opaque; behind the torso
+  the three shapes are one layer at 60 % opacity (their own overlaps do not
+  darken): dimmer, like the far limbs, still clearly the racket in the hand
+  that holds it.
 - A soft shadow under each figure and each ball: an ellipse on the ground line
   filled with a radial gradient (black at 70 %, 42 % halfway, 0 at the rim). A
   figure's is centred between its outermost heel, ankle and toe points, with
@@ -252,7 +286,10 @@ Canvas renderer copies it shape for shape. Every number below is exported
 - Balls are drawn last, on top, turned by `rot` (a screen whose y points down
   turns by −rot): a football white `#F4F3F8` with a dark `#2A2734` rim, a
   central pentagon and five seams to the rim; a tennis ball optic yellow
-  `#D9EE45` with two facing white seams.
+  `#D9EE45` with two facing white seams, on a halo drawn just before it: a
+  disc of radius 2.2·r (0.143) at the ball's centre, filled with a radial
+  gradient of `#D9EE45` from 25 % opacity at the centre to 0 at the rim. A
+  football has no halo.
 - Props in the order given, before the shadows: a cone orange `#F0893C` with a
   white band; a disc a yellow `#F2C94C` dome; a wall `#2B2937` with faint
   courses every 0.3 and a `#5E5974` face and top edge; a goal's white post with
@@ -263,12 +300,13 @@ Canvas renderer copies it shape for shape. Every number below is exported
 
 ### Validation (`validateAnimation`)
 
-Everything above, plus: every joint stays above the ground at 30 samples a
-second (t = 0, 1/30, … below the duration; feet: ankle, toe and heel centre at
-least 0.015 above y = 0; every other joint at least 0.05, the racket's butt,
-throat and head centre included; a visible ball's centre at least its radius
-− 0.015); props sit inside the view ± 2 m; the JSON (compact, UTF-8) is at
-most 32 KB. Problems are sentences that name the field
+Everything above (`racketHand` and `racketFront` only on a figure with a
+racket and of their kinds, `poster` in `[0, duration)`), plus: every joint
+stays above the ground at 30 samples a second (t = 0, 1/30, … below the
+duration; feet: ankle, toe and heel centre at least 0.015 above y = 0; every
+other joint at least 0.05, the racket's butt, throat and head centre
+included; a visible ball's centre at least its radius − 0.015); props sit
+inside the view ± 2 m; the JSON (compact, UTF-8) is at most 32 KB. Problems are sentences that name the field
 (`figures[0].keys[3].t is not after keys[2].t`), as the facts loader's are.
 
 ### Golden samples (the iOS port)
@@ -277,14 +315,45 @@ most 32 KB. Problems are sentences that name the field
 `animation` and `samples`: `{ "at": seconds, "frame": … }` for
 `at = k·duration/8`, k = 0…8 (k = 8 wraps: its frame is k = 0's), and
 `0.37·duration`. A frame is `sampleAnimation(animation, at)`:
-`{ t, figures: [{ role, facing, key, joints }], balls: [{ kind, x, y, visible, rot }] }`,
-`t` the time folded into the loop, `key` the interpolated pose, `joints` every
-point of the rig as `[x, y]` (with `racket: { butt, grip, throat, head, axis }`
-when one is held). Each `at` is rounded to 1e-6 first and the frame sampled at
-exactly that time, from the `animation` exactly as the file holds it (a ball's
-`visible` changes at a key: a time a hair either side would disagree). Every
-number is rounded to 1e-6; a port computing in double precision matches every
-number within 1e-6 and every other value exactly.
+`{ t, figures: [{ role, facing, racketFront, key, joints }], balls: [{ kind, x, y, visible, rot }] }`,
+`t` the time folded into the loop, `racketFront` (only for a figure that
+holds a racket) the racket's layer at `t`, resolved (the start key's
+`racketFront`, or the hand's default), `key` the interpolated pose (numbers
+only: no `t`, `ease` or `racketFront`), `joints` every point of the rig as
+`[x, y]` (with `racket: { butt, grip, throat, head, axis }` when one is held,
+`grip` the centre of the `racketHand` hand). Each `at` is rounded to 1e-6
+first and the frame sampled at exactly that time, from the `animation`
+exactly as the file holds it (a ball's `visible` and a racket's `racketFront`
+change at a key: a time a hair either side would disagree). Every number is
+rounded to 1e-6; a port computing in double precision matches every number
+within 1e-6 and every other value exactly.
+
+`scripts/drills/fixtures/contract.samples.json` has the same shape for one
+animation that is not a drill (`scripts/drills/content.ts`
+`contractAnimation`): a near-hand player and a far-hand partner whose layers
+change exactly on sample times (1 s and 1.48 s), a hidden ball and every
+easing, so a port is checked against those rules whatever drills exist.
+
+## Authoring notes
+
+The workflow is in `scripts/drills/README.md`; these are the rules a drill
+is reviewed against.
+
+- Framing. The app's list shows each animation on a small card (340 points
+  wide), so the figure must not be tiny: keep the view as narrow as the drill
+  allows, at most 9 m wide with one figure (6–8 m is better) and at most 12 m
+  with two. Where the real distances do not fit, compress them (a partner
+  8 m away drawn at 6, a lob drawn lower) and say so in the drill's header
+  comment. The validator's 3–30 m stays the format's limit; `sheet.ts` warns
+  above 9 m (12 m with two figures).
+- Poster. Set `poster` on every drill: the contact (ball on the foot or the
+  strings), or the pose that tells the drill best. `sheet.ts <id> --poster`
+  draws it at card size.
+- Racket layer. A racket passes behind the body only where it really is on
+  the far side of the body or behind the back: a backhand's take-back, a
+  serve's drop, the right-handed partner's racket (far hand, behind by
+  default). Change the layer at a key where the racket overlaps neither the
+  torso nor the head, so only its brightness changes, never what covers it.
 
 ## API
 

@@ -24,10 +24,13 @@
  * little on the grass; the wall returns 60 % of its speed; the return roll
  * slows at a constant rate to 1.3 m/s, and the cushion takes that to rest in
  * 0.35 s at a constant rate, the foot moving with the ball.
+ *
+ * The view is 6.4 m: the real 5 m to the wall, nothing compressed. The
+ * poster is the pass's contact.
  */
-import type { Point, Pose } from '../../../../src/lib/drills/motion';
+import type { Point } from '../../../../src/lib/drills/motion';
 import { ankle, footToBall, groundFoot, heelDown, legTo, toeDown } from '../../ik';
-import { drill } from '../../kit';
+import { drill, type Pose } from '../../kit';
 import { passContact, passFollow, passPlant, ready } from '../../poses';
 
 const D = 4.9;
@@ -209,5 +212,7 @@ p.at(0, home)
 d.cue(0, 0)
   .cue(0.4, 1)
   .cue(T_MEET - 0.75, 2);
+// The still: the inside of the foot on the ball, the standing foot beside it.
+d.poster(T_PASS);
 
 export default d.build();

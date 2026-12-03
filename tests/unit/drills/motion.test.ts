@@ -1,17 +1,21 @@
 import {
   BALL_RADIUS,
   COLORS,
+  RACKET,
   STANDING_PELVIS_Y,
   ease,
   forwardKinematics,
+  posterTime,
+  racketFrontAt,
   sampleAnimation,
   validateAnimation,
   type Animation,
+  type Figure,
   type FigureKey,
   type Pose,
   type Prop,
 } from '@/lib/drills/motion';
-import { frameSvg } from '@/lib/drills/svg';
+import { DRAWING, frameSvg } from '@/lib/drills/svg';
 
 /**
  * The drill animation runtime (docs/drills.md, playerz-figure/1): the iPhone
@@ -390,8 +394,10 @@ describe('validation', () => {
           ],
         }),
       );
-    expect(ball(0.035)).toEqual([]);
-    expect(ball(0.0349)).toHaveLength(1);
+    // The tennis ball's radius is 0.065: its centre may sink to 0.05.
+    expect(BALL_RADIUS.tennis).toBe(0.065);
+    expect(ball(0.05)).toEqual([]);
+    expect(ball(0.0499)).toHaveLength(1);
     // The check samples t = i/30: a dip that lasts only between two samples is not seen.
     const dip = (at: number) => {
       const a = animation();
@@ -442,6 +448,150 @@ describe('validation', () => {
       'figures[0].keys[1] has a field the format does not know: elbow',
       'cues[1].step is 3, but the drill has 3 steps',
     ]);
+  });
+});
+
+describe('the racket: its hand and its layer', () => {
+  /** Arms apart, so the two hands are far from each other: the worked example's. */
+  const arms = (over: Partial<Pose> = {}): Pose =>
+    standing({
+      x: 2,
+      y: 1,
+      facing: -1,
+      torso: 30,
+      nearUpperArm: 90,
+      nearForearm: 180,
+      farUpperArm: -90,
+      farForearm: 0,
+      racket: 90,
+      ...over,
+    });
+
+  it('hangs a far-hand racket from the far hand: G is that hand’s centre (worked by hand)', () => {
+    const h = Math.sqrt(3) / 2;
+    const j = forwardKinematics(arms(), 'far');
+    // The far hand: upper arm horizontal backward, forearm straight down.
+    const grip: [number, number] = [2 + 0.05, 1 + 0.48 * h - 0.29];
+    close(j.farHand, grip);
+    close(j.racket!.grip, grip);
+    // Racket at 90, forward, which faces left: d = (−1, 0).
+    close(j.racket!.butt, [grip[0] + RACKET.butt, grip[1]]);
+    close(j.racket!.throat, [grip[0] - RACKET.throat, grip[1]]);
+    close(j.racket!.head, [grip[0] - RACKET.head, grip[1]]);
+    close(j.racket!.axis, [-1, 0]);
+    // The body does not change with the hand, and near is the default.
+    const near = forwardKinematics(arms());
+    expect(forwardKinematics(arms(), 'near')).toEqual(near);
+    close(near.racket!.grip, near.nearHand);
+    const { racket: _far, ...body } = j;
+    const { racket: _near, ...nearBody } = near;
+    expect(body).toEqual(nearBody);
+  });
+
+  it('samples a figure’s racket from the hand `racketHand` names', () => {
+    const figure: Figure = {
+      role: 'partner',
+      racket: true,
+      racketHand: 'far',
+      keys: [key(0, arms()), key(4, arms())],
+    };
+    const frame = sampleAnimation(animation({ figures: [animation().figures[0]!, figure] }), 1.5)
+      .figures[1]!;
+    close(frame.joints.racket!.grip, frame.joints.farHand);
+    expect(frame.joints.racket!.grip).not.toEqual(frame.joints.nearHand);
+  });
+
+  /** A near- or far-hand figure whose key at 1 s says `racketFront`, and the next at 2 s nothing. */
+  const layered = (racketHand: 'near' | 'far' | undefined, front: boolean | undefined): Figure => ({
+    role: 'player',
+    racket: true,
+    ...(racketHand ? { racketHand } : {}),
+    keys: [
+      key(0, { racket: 90 }),
+      key(1, { racket: 120, ...(front === undefined ? {} : { racketFront: front }) }),
+      key(2, { racket: 150 }),
+      key(4, { racket: 90 }),
+    ],
+  });
+
+  it('draws it in front for a near hand and behind for a far hand when no key says', () => {
+    for (const t of [0, 0.5, 1, 1.5, 2, 3.99]) {
+      expect(racketFrontAt(layered(undefined, undefined), t)).toBe(true);
+      expect(racketFrontAt(layered('near', undefined), t)).toBe(true);
+      expect(racketFrontAt(layered('far', undefined), t)).toBe(false);
+    }
+  });
+
+  it('a key’s racketFront holds for the segment that starts at it, whole, and no further', () => {
+    for (const hand of ['near', 'far'] as const) {
+      const override = hand === 'near' ? false : true;
+      const figure = layered(hand, override);
+      const at = (t: number) => racketFrontAt(figure, t);
+      // Discrete: the start key decides, at its own time and all the way to the next key.
+      expect(at(0.999)).toBe(!override);
+      expect(at(1)).toBe(override);
+      expect(at(1.001)).toBe(override);
+      expect(at(1.5)).toBe(override);
+      expect(at(1.999)).toBe(override);
+      // The next key names none: the hand's default again.
+      expect(at(2)).toBe(!override);
+      const frame = sampleAnimation(animation({ figures: [figure] }), 1.5).figures[0]!;
+      expect(frame.racketFront).toBe(override);
+    }
+  });
+
+  it('reports the layer in the frame only for a figure that holds a racket', () => {
+    const plain = sampleAnimation(animation(), 1).figures[0]!;
+    expect('racketFront' in plain).toBe(false);
+    const held = sampleAnimation(animation({ figures: [layered('far', undefined)] }), 1)
+      .figures[0]!;
+    expect(Object.keys(held)).toEqual(['role', 'facing', 'racketFront', 'key', 'joints']);
+    expect(held.racketFront).toBe(false);
+  });
+
+  it('validates the hand and the layer: only with a racket, and of the right kind', () => {
+    expect(validateAnimation(animation({ figures: [layered('far', true)] }))).toEqual([]);
+    const a = animation();
+    (a.figures[0] as Figure).racketHand = 'far';
+    a.figures[0]!.keys[1]!.racketFront = true;
+    expect(validateAnimation(a)).toEqual([
+      'figures[0].racketHand is set, but the figure holds no racket',
+      'figures[0].keys[1].racketFront is set, but the figure holds no racket',
+    ]);
+    const b = animation({ figures: [layered('near', false)] });
+    (b.figures[0] as unknown as Record<string, unknown>).racketHand = 'left';
+    (b.figures[0]!.keys[2] as unknown as Record<string, unknown>).racketFront = 'yes';
+    expect(validateAnimation(b)).toEqual([
+      'figures[0].racketHand must be near or far: "left"',
+      'figures[0].keys[2].racketFront must be true or false',
+    ]);
+  });
+
+  it('a last key’s racketFront starts no segment, so the loop’s seam ignores it', () => {
+    const figure = layered('near', undefined);
+    figure.keys[3]!.racketFront = false;
+    expect(validateAnimation(animation({ figures: [figure] }))).toEqual([]);
+    expect(racketFrontAt(figure, 3.99)).toBe(true);
+    expect(sampleAnimation(animation({ figures: [figure] }), 4).figures[0]!.racketFront).toBe(true);
+  });
+});
+
+describe('the poster frame', () => {
+  it('is 0.4 · duration unless the animation names one', () => {
+    expect(posterTime(animation())).toBe(0.4 * 4);
+    expect(posterTime(animation({ poster: 2.5 }))).toBe(2.5);
+    expect(posterTime(animation({ poster: 0 }))).toBe(0);
+  });
+
+  it('must be a time in [0, duration)', () => {
+    for (const poster of [0, 1.25, 3.999]) {
+      expect(validateAnimation(animation({ poster }))).toEqual([]);
+    }
+    for (const poster of [4, -0.1, 7, NaN, '1' as unknown as number]) {
+      expect(validateAnimation(animation({ poster }))).toEqual([
+        `"poster" must be a time in [0, duration): ${JSON.stringify(poster) ?? String(poster)}`,
+      ]);
+    }
   });
 });
 
@@ -520,5 +670,75 @@ describe('one frame as SVG', () => {
         (p) => p.getAttribute('stroke') === COLORS.racketFrame,
       ),
     ).toBe(true);
+  });
+
+  it('draws the racket behind the torso, dimmer, when its layer says so', () => {
+    const racket = (front: boolean): Animation =>
+      animation({
+        figures: [
+          {
+            role: 'player',
+            racket: true,
+            keys: [key(0, { racket: 90, racketFront: front }), key(4, { racket: 90 })],
+          },
+        ],
+      });
+    const order = (svg: string) =>
+      [
+        '<g opacity="0.5">', // the far arm and leg
+        `stroke-width="${String(Math.round(0.16 * 65 * 100) / 100)}"`, // the torso, 0.16 at 65 px a metre
+        `<g stroke="${COLORS.stage}">`, // the near arm's outline
+        `stroke="${COLORS.racketGrip}"`, // the racket
+      ].map((needle) => svg.indexOf(needle));
+    const behind = frameSvg(racket(false), 0, { width: 390, height: 219 });
+    const [far, torso, outline, grip] = order(behind);
+    expect(far! < grip! && grip! < torso! && torso! < outline!).toBe(true);
+    expect(behind).toContain(`<g opacity="${DRAWING.racketBehind}">`);
+    expect(DRAWING.racketBehind).toBe(0.6);
+    const front = frameSvg(racket(true), 0, { width: 390, height: 219 });
+    const after = order(front);
+    expect(after[2]! < after[3]!).toBe(true);
+    expect(front).not.toContain(`<g opacity="${DRAWING.racketBehind}">`);
+  });
+
+  it('draws a tennis ball on its halo, and a football without one', () => {
+    const tennis = animation({
+      balls: [
+        {
+          kind: 'tennis',
+          keys: [
+            { t: 0, x: 1, y: 1 },
+            { t: 4, x: 1, y: 1 },
+          ],
+        },
+      ],
+    });
+    // 390 px over 6 m: 65 px a metre.
+    const svg = frameSvg(tennis, 0, { width: 390, height: 219, id: 'h' });
+    const doc = parse(svg);
+    const halo = doc.getElementById('h-halo')!;
+    expect(halo.tagName).toBe('radialGradient');
+    expect(
+      [...halo.getElementsByTagName('stop')].map((s) => [
+        s.getAttribute('offset'),
+        s.getAttribute('stop-color'),
+        s.getAttribute('stop-opacity'),
+      ]),
+    ).toEqual([
+      ['0', COLORS.tennis, '0.25'],
+      ['1', COLORS.tennis, '0'],
+    ]);
+    const disc = [...doc.getElementsByTagName('circle')].find(
+      (c) => c.getAttribute('fill') === 'url(#h-halo)',
+    )!;
+    expect(Number(disc.getAttribute('r'))).toBeCloseTo(2.2 * 0.065 * 65, 1);
+    expect(disc.getAttribute('cx')).toBe(String(2 * 65));
+    expect(disc.getAttribute('cy')).toBe(String(Math.round((0.8 * 219 - 65) * 100) / 100));
+    // Under the ball: the halo, then the ball's own group.
+    expect(svg.indexOf('url(#h-halo)"/>')).toBeLessThan(svg.indexOf(`fill="${COLORS.tennis}"/>`));
+    expect(DRAWING.haloRadius).toBe(2.2);
+    expect(DRAWING.haloOpacity).toBe(0.25);
+    const football = frameSvg(animation(), 0, { width: 390, height: 219, id: 'h' });
+    expect(football).not.toContain('halo');
   });
 });

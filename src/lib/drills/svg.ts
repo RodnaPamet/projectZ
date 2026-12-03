@@ -33,8 +33,10 @@ import {
  * smaller figure; only the ground line keeps at least one pixel.
  *
  * Painting order: the stage, the ground band and line, the props, every
- * shadow, the figures in order (far arm, far leg, torso, head, near leg, near
- * arm, racket; the far limbs as one layer at 50 %), the balls last.
+ * shadow, the figures in order (far arm, far leg, the racket when it is
+ * behind, torso, head, near leg, near arm, the racket when it is in front;
+ * the far limbs as one layer at 50 %), the balls last, a tennis ball on its
+ * halo.
  */
 
 export interface FrameSvgOptions {
@@ -85,6 +87,18 @@ export const DRAWING = {
   racketGrip: 0.044,
   racketGripLength: 0.17,
   racketRim: 0.026,
+  /**
+   * The racket behind the torso (`racketFront` false) is one layer at this
+   * opacity: dimmer, like the far limbs, but still a racket.
+   */
+  racketBehind: 0.6,
+  /**
+   * A tennis ball's halo, drawn just under it: a disc of `haloRadius` times
+   * the ball's radius, filled with a radial gradient of the ball's colour
+   * from `haloOpacity` at the centre to 0 at the rim. A football has none.
+   */
+  haloRadius: 2.2,
+  haloOpacity: 0.25,
   /** Wall: body depth drawn behind the face, the face line, the courses. */
   wallDepth: 3,
   wallFace: 0.035,
@@ -175,8 +189,21 @@ export function frameSvg(anim: Animation, t: number, options: FrameSvgOptions): 
     body.push(figureSvg(figure, `url(#${gradient})`, { w, X, Y, s }));
   });
 
-  // ── Balls, on top ──
-  for (const ball of frame.balls) if (ball.visible) body.push(ballSvg(ball, { X, Y, w, s }));
+  // ── Balls, on top; a tennis ball on its halo ──
+  if (frame.balls.some((ball) => ball.visible && ball.kind === 'tennis')) {
+    defs.push(
+      `<radialGradient id="${id}-halo"><stop offset="0" stop-color="${COLORS.tennis}" stop-opacity="${n(DRAWING.haloOpacity)}"/><stop offset="1" stop-color="${COLORS.tennis}" stop-opacity="0"/></radialGradient>`,
+    );
+  }
+  for (const ball of frame.balls) {
+    if (!ball.visible) continue;
+    if (ball.kind === 'tennis') {
+      body.push(
+        `<circle cx="${n(X(ball.x))}" cy="${n(Y(ball.y))}" r="${w(DRAWING.haloRadius * BALL_RADIUS.tennis)}" fill="url(#${id}-halo)"/>`,
+      );
+    }
+    body.push(ballSvg(ball, { X, Y, w, s }));
+  }
 
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${n(width)}" height="${n(height)}" viewBox="0 0 ${n(width)} ${n(height)}">` +
@@ -193,9 +220,10 @@ interface Pen {
 
 /**
  * A figure: far arm and far leg as one layer at 50 % (so their own overlaps do
- * not darken), then torso, head, near leg, the near arm's outline in the stage
- * colour, the near arm, the racket. Bones are round-capped lines; the head and
- * hands are discs; all in `paint`.
+ * not darken), the racket here when it is behind (one layer at
+ * `DRAWING.racketBehind`), then torso, head, near leg, the near arm's outline
+ * in the stage colour, the near arm, and the racket here when it is in front.
+ * Bones are round-capped lines; the head and hands are discs; all in `paint`.
  */
 function figureSvg(figure: FigureFrame, paint: string, pen: Pen): string {
   const j = figure.joints;
@@ -228,10 +256,15 @@ function figureSvg(figure: FigureFrame, paint: string, pen: Pen): string {
     bone(j.shoulder, j.nearElbow, STROKE.upperArm) +
     bone(j.nearElbow, j.nearWrist, STROKE.forearm) +
     disc(j.nearHand, RIG.handRadius, paint);
+  const held = j.racket !== undefined && figure.key.racket !== undefined;
+  // A frame without the layer (a figure without a racket) draws none anyway.
+  const front = figure.racketFront !== false;
   return (
     `<g fill="none" stroke="${paint}" stroke-linecap="round">` +
-    `<g opacity="0.5">${far}</g>${near}${outline}${arm}</g>` +
-    (j.racket && figure.key.racket !== undefined ? racketSvg(figure, pen) : '')
+    `<g opacity="0.5">${far}</g>` +
+    (held && !front ? racketSvg(figure, pen, DRAWING.racketBehind) : '') +
+    `${near}${outline}${arm}</g>` +
+    (held && front ? racketSvg(figure, pen, 1) : '')
   );
 }
 
@@ -240,9 +273,10 @@ function figureSvg(figure: FigureFrame, paint: string, pen: Pen): string {
  * head, an ellipse 0.16 along the axis and 0.12 across, rimmed, its strings a
  * light wash. Mid-turn the facing squeezes the head like every other point,
  * so it is drawn as the unit circle mapped by the affine map
- * centre + u · 0.16·axis + v · 0.12·across, four cubic Béziers.
+ * centre + u · 0.16·axis + v · 0.12·across, four cubic Béziers. One group at
+ * `opacity`: 1 in front, `DRAWING.racketBehind` behind the torso.
  */
-function racketSvg(figure: FigureFrame, pen: Pen): string {
+function racketSvg(figure: FigureFrame, pen: Pen, opacity: number): string {
   const r = figure.joints.racket!;
   const { X, Y, w } = pen;
   const theta = (figure.key.racket! * Math.PI) / 180;
@@ -263,7 +297,7 @@ function racketSvg(figure: FigureFrame, pen: Pen): string {
   const line = (a: Point, b: Point, color: string, width: number) =>
     `<line x1="${n(X(a[0]))}" y1="${n(Y(a[1]))}" x2="${n(X(b[0]))}" y2="${n(Y(b[1]))}" stroke="${color}" stroke-width="${w(width)}" stroke-linecap="round"/>`;
   return (
-    `<g>` +
+    (opacity < 1 ? `<g opacity="${n(opacity)}">` : `<g>`) +
     line(r.butt, r.throat, COLORS.racketFrame, DRAWING.racketShaft) +
     line(r.butt, gripEnd, COLORS.racketGrip, DRAWING.racketGrip) +
     `<path d="${head}" fill="${COLORS.racketFrame}" fill-opacity="${COLORS.racketStringsOpacity}" stroke="${COLORS.racketFrame}" stroke-width="${w(DRAWING.racketRim)}"/>` +

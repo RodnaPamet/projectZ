@@ -7,32 +7,41 @@
  *   npx tsx scripts/drills/sheet.ts fb-wall-pass --at 1.15            one frame at 3x: a contact
  *   npx tsx scripts/drills/sheet.ts fb-wall-pass --at 1.15 --view 0,3 the same, zoomed on x 0–3 m
  *   npx tsx scripts/drills/sheet.ts fb-wall-pass --speeds             also how fast pelvis, hands, feet, ball move
+ *   npx tsx scripts/drills/sheet.ts fb-wall-pass --poster             the poster frame, at card size
  *   npx tsx scripts/drills/sheet.ts --poses                           the pose library
  *
  * Options: --size sheet|card (390×219 or 340×191 frames, default sheet),
- * --scale n (for --at, default 3), --view=xMin,xMax[,yMin] (draw another part
- * of the world; the frame stays 16:9; yMin raises the window off the ground,
- * for a contact high up: --view=-0.5,2,1.2 shows y from 1.2 to 2.6).
+ * --scale n (for --at, default 3; for --poster, default 1), --view=xMin,xMax[,yMin]
+ * (draw another part of the world; the frame stays 16:9; yMin raises the
+ * window off the ground, for a contact high up: --view=-0.5,2,1.2 shows y
+ * from 1.2 to 2.6).
  *
  * Renders with src/lib/drills/svg.ts, the reference look, and rsvg-convert
  * (brew install librsvg). Writes scripts/drills/out/<id>.png (<id>-card.png
- * at card size, <id>-<from>-<to>.png for a range, <id>@<t>.png for --at),
- * and prints the validator's problems, the ball report, sliding feet,
- * impossible joints (`!`, fix them) and arms worth a look (`?`, judge them),
- * so one command shows what is wrong and what it looks like.
+ * at card size, <id>-<from>-<to>.png for a range, <id>@<t>.png for --at,
+ * <id>-poster.png for --poster), and prints the validator's problems, the
+ * poster's time, a view too wide for the card, the ball report, sliding
+ * feet, impossible joints (`!`, fix them) and arms worth a look (`?`, judge
+ * them), so one command shows what is wrong and what it looks like.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { validateAnimation, type Animation } from '../../src/lib/drills/motion';
+import {
+  defaultRacketFront,
+  posterTime,
+  validateAnimation,
+  type Animation,
+  type FigureKey,
+} from '../../src/lib/drills/motion';
 import { frameSvg } from '../../src/lib/drills/svg';
 
 import { DRILLS_DIR, animationFile, loadAnimation } from './files';
-import { armNotes, jointProblems } from './ik';
-import { ballReport, footSkate, jointReport, speedReport } from './kit';
-import { catalogue } from './poses';
+import { armNotes, jointProblems, racketArm, racketFrontOf } from './ik';
+import { ballReport, footSkate, framingWarning, jointReport, speedReport } from './kit';
+import { catalogue, type CatalogueEntry } from './poses';
 
 const OUT = path.join(DRILLS_DIR, 'out');
 const RSVG = existsSync('/opt/homebrew/bin/rsvg-convert')
@@ -76,8 +85,9 @@ async function main() {
       from: { type: 'string' },
       to: { type: 'string' },
       at: { type: 'string' },
+      poster: { type: 'boolean', default: false },
       size: { type: 'string', default: 'sheet' },
-      scale: { type: 'string', default: '3' },
+      scale: { type: 'string' },
       view: { type: 'string' },
       poses: { type: 'boolean', default: false },
       speeds: { type: 'boolean', default: false },
@@ -99,6 +109,12 @@ async function main() {
     console.log(`${id}: ${problems.length} problem(s)`);
     for (const p of problems) console.log(`  - ${p}`);
   }
+  const poster = posterTime(anim);
+  console.log(
+    `poster at ${poster.toFixed(2)} s${anim.poster === undefined ? ' (none set: 0.4 · duration; set one with d.poster(t))' : ''}`,
+  );
+  const framing = framingWarning(anim);
+  if (framing) console.log(`  ! ${framing}`);
   for (const line of ballReport(anim)) console.log(line);
   for (const line of footSkate(anim)) console.log(`  ! ${line}`);
   const joints = jointReport(anim);
@@ -119,11 +135,14 @@ async function main() {
       ? frameSvg(shown, t, { width: w, height: h, id })
       : raised(shown, t, w, h, id, window.yMin);
 
-  if (values.at !== undefined) {
-    const t = Number(values.at);
+  if (values.at !== undefined || values.poster) {
+    const t = values.poster ? poster : Number(values.at);
     if (!Number.isFinite(t)) die('--at takes seconds');
-    const scale = Number(values.scale);
-    const [w, h] = [size[0] * scale, size[1] * scale];
+    // The poster is judged as the app shows it: one card, 340×191.
+    const scale = Number(values.scale ?? (values.poster ? 1 : 3));
+    if (!(scale > 0)) die('--scale is a positive number');
+    const base = values.poster ? SIZES.card : size;
+    const [w, h] = [base[0] * scale, base[1] * scale];
     const head = 30;
     const svg =
       `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h + head}">` +
@@ -131,12 +150,15 @@ async function main() {
       label(
         10,
         21,
-        `${id}  t = ${t.toFixed(3)} s${values.view ? `  view ${values.view}` : ''}`,
-        16,
+        `${id}  ${values.poster ? 'poster, ' : ''}t = ${t.toFixed(3)} s${values.view ? `  view ${values.view}` : ''}`,
+        values.poster && scale < 2 ? 13 : 16,
       ) +
       nest(draw(t, w, h, 'at'), 0, head) +
       `</svg>`;
-    return png(svg, path.join(OUT, `${id}@${t.toFixed(2)}.png`));
+    return png(
+      svg,
+      path.join(OUT, values.poster ? `${id}-poster.png` : `${id}@${t.toFixed(2)}.png`),
+    );
   }
 
   const n = Number(values.frames);
@@ -219,28 +241,12 @@ function poseSheet(filter?: string) {
   const cells = entries.map((e, k) => {
     const x = gap + (k % cols) * (fw + gap);
     const y = gap + Math.floor(k / cols) * (fh + band + gap);
-    const key = { t: 0, ...e.pose };
-    const anim: Animation = {
-      format: 'playerz-figure/1',
-      duration: 3,
-      view: [-1.45, 1.6],
-      surface: e.racket ? 'hard' : 'grass',
-      props: [],
-      figures: [{ role: 'player', racket: e.racket, keys: [key, { ...key, t: 3 }] }],
-      balls: e.ball
-        ? [
-            {
-              kind: e.ball.kind,
-              keys: [
-                { t: 0, x: e.ball.at[0], y: e.ball.at[1] },
-                { t: 3, x: e.ball.at[0], y: e.ball.at[1] },
-              ],
-            },
-          ]
-        : [],
-    };
+    const anim = poseAnimation(e);
     const problems = [
-      ...validateAnimation(anim).filter((p) => !p.startsWith('"view"')),
+      ...validateAnimation(anim).filter(
+        // One pose alone: the sheet's own framing, and a partner without a player.
+        (p) => !p.startsWith('"view"') && !p.startsWith('"figures" must hold exactly one player'),
+      ),
       ...jointProblems(e.pose),
     ];
     const mark = problems.length ? ' ⚠' : '';
@@ -257,6 +263,47 @@ function poseSheet(filter?: string) {
     cells.join('') +
     `</svg>`;
   png(svg, path.join(OUT, filter ? `poses-${filter}.png` : 'poses.png'));
+}
+
+/**
+ * One pose of the library as a still animation: the toolkit's pose fields
+ * moved where the format keeps them (the hand on the figure, the layer on
+ * the key), the view around the pelvis on the side it faces.
+ */
+function poseAnimation(e: CatalogueEntry): Animation {
+  const { racketHand: _hand, racketFront: _front, ...fields } = e.pose;
+  const key: FigureKey = { t: 0, ...fields };
+  const hand = racketArm(e.pose);
+  if (e.racket && racketFrontOf(e.pose) !== defaultRacketFront(hand))
+    key.racketFront = racketFrontOf(e.pose);
+  const ball = e.ball?.at;
+  return {
+    format: 'playerz-figure/1',
+    duration: 3,
+    view: e.pose.facing < 0 ? [-1.6, 1.45] : [-1.45, 1.6],
+    surface: e.racket ? 'hard' : 'grass',
+    props: [],
+    figures: [
+      {
+        role: e.role,
+        racket: e.racket,
+        ...(e.racket && hand === 'far' ? { racketHand: hand } : {}),
+        keys: [key, { ...key, t: 3 }],
+      },
+    ],
+    balls:
+      ball && e.ball
+        ? [
+            {
+              kind: e.ball.kind,
+              keys: [
+                { t: 0, x: ball[0], y: ball[1] },
+                { t: 3, x: ball[0], y: ball[1] },
+              ],
+            },
+          ]
+        : [],
+  };
 }
 
 main().catch((err: unknown) =>

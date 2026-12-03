@@ -24,15 +24,19 @@
  * forward swing accelerates so the racket head is fastest at the ball, and
  * the follow-through slows all the way to the finish. The brief's two
  * forehands per loop would only repeat the same stroke; one is shown.
+ *
+ * The view is 7.4 m: the real 6 m to the wall, nothing compressed. The
+ * poster is the contact.
  */
-import { forwardKinematics, type Point, type Pose } from '../../../../src/lib/drills/motion';
-import { armTo, groundFoot, racketTo, sweetSpot, toeDown } from '../../ik';
-import { drill, mix } from '../../kit';
+import { BALL_RADIUS, type Point } from '../../../../src/lib/drills/motion';
+import { armTo, groundFoot, jointsOf, racketTo, sweetSpot, toeDown } from '../../ik';
+import { drill, mix, type Pose } from '../../kit';
 import { forehandContact, forehandFinish, splitUp, tennisReady } from '../../poses';
 
 const D = 3.5;
 const WALL = 6.1;
-const R = 0.05;
+/** The drawn tennis ball: it touches the wall and the court at its radius. */
+const R = BALL_RADIUS.tennis;
 const G = 9.81;
 
 /** The back (near) foot stays here all stroke; the front (far) foot steps in and back. */
@@ -87,7 +91,7 @@ const turned = (pose: Pose): Pose => ({ ...pose, racket: pose.racket! + 360 });
 
 /** The racket's throat, where the free hand holds it: 0.30 up the racket from the grip. */
 function throatOf(pose: Pose): Point {
-  return forwardKinematics(pose).racket!.throat;
+  return jointsOf(pose).racket!.throat;
 }
 
 /** Ready, racket in front in both hands, on the balls of the feet. */
@@ -197,5 +201,7 @@ b.at(0, start)
 d.cue(0, 0)
   .cue(0.18, 1)
   .cue(T_CONTACT + 0.62, 2);
+// The still: the ball on the strings in front of the body.
+d.poster(T_CONTACT);
 
 export default d.build();

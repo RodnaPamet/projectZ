@@ -10,6 +10,12 @@
  * Every function returns a NEW pose and leaves its argument alone. Points are
  * world metres; a figure must face 1 or −1 (IK is not defined mid-turn).
  *
+ * The toolkit's `Pose` is the format's pose plus the hand that holds the
+ * racket (`racketHand`, near when absent) and the racket's layer
+ * (`racketFront`): the racket helpers work for either hand by reading the
+ * pose's, and the kit moves both where the format keeps them (the figure, the
+ * key).
+ *
  * Bends: a knee always bends FORWARD (the shin swings back from the thigh),
  * an elbow always bends the natural way (the forearm swings forward from the
  * upper arm). Each solved angle is written as the turn closest to the angle
@@ -21,14 +27,56 @@ import {
   RACKET,
   RIG,
   STROKE,
+  defaultRacketFront,
   down,
   forwardKinematics,
   type BallKind,
+  type Joints,
   type Point,
-  type Pose,
+  type Pose as FormatPose,
+  type RacketHand,
 } from '../../src/lib/drills/motion';
 
 export type Side = 'near' | 'far';
+
+/**
+ * A pose as the toolkit builds and passes it: the format's pose (a key
+ * without its time), plus two things the format keeps elsewhere, which the
+ * kit puts there:
+ *
+ *  - `racketHand`: the hand that holds the racket, near when absent (the
+ *    format's figure field). The racket helpers read it, so they work for
+ *    either hand; the kit refuses a pose whose hand is not its figure's.
+ *  - `racketFront`: the racket on top (true) or behind the torso (false) for
+ *    the segment that starts at a key made from this pose (the format's key
+ *    field); the hand's default when absent: front for near, behind for far.
+ */
+export interface Pose extends FormatPose {
+  racketHand?: RacketHand;
+  racketFront?: boolean;
+}
+
+/** The arm that holds the racket: the pose's `racketHand`, near when absent. */
+export function racketArm(pose: Pose): Side {
+  return pose.racketHand === 'far' ? 'far' : 'near';
+}
+
+/** The other arm: the free hand (the toss, the throat, pointing at the ball). */
+export function freeArm(pose: Pose): Side {
+  return racketArm(pose) === 'near' ? 'far' : 'near';
+}
+
+/** Every joint of a pose, the racket's from the hand that holds it. */
+export function jointsOf(pose: Pose): Joints {
+  return forwardKinematics(pose, racketArm(pose));
+}
+
+/** The pose's racket layer: its `racketFront`, or its hand's default. */
+export function racketFrontOf(pose: Pose): boolean {
+  return typeof pose.racketFront === 'boolean'
+    ? pose.racketFront
+    : defaultRacketFront(racketArm(pose));
+}
 
 const DEG = 180 / Math.PI;
 const RAD = Math.PI / 180;
@@ -156,10 +204,7 @@ export function heelDown(pose: Pose, side: Side, heelX: number, foot: number): P
 }
 
 /** The world point of one of a pose's joints. */
-export function jointOf(
-  pose: Pose,
-  joint: keyof Omit<ReturnType<typeof forwardKinematics>, 'racket'>,
-): Point {
+export function jointOf(pose: Pose, joint: keyof Omit<Joints, 'racket'>): Point {
   return forwardKinematics(pose)[joint];
 }
 
@@ -186,13 +231,14 @@ export function armTo(pose: Pose, side: Side, hand: Point): Pose {
 }
 
 /**
- * The near arm so the racket's HEAD CENTRE lands on the world point, the
- * racket at `racket` degrees: the hand goes 0.46 back along the racket.
+ * The racket arm (the pose's `racketHand`) so the racket's HEAD CENTRE lands
+ * on the world point, the racket at `racket` degrees: the hand goes 0.46 back
+ * along the racket.
  */
 export function racketTo(pose: Pose, head: Point, racket: number): Pose {
   const d = worldDir(pose, down(racket));
   const hand: Point = [head[0] - RACKET.head * d[0], head[1] - RACKET.head * d[1]];
-  return armTo({ ...pose, racket }, 'near', hand);
+  return armTo({ ...pose, racket }, racketArm(pose), hand);
 }
 
 // ─── Contacts ───────────────────────────────────────────────────────────
@@ -275,11 +321,47 @@ export function footToBall(
   return legTo(pose, side, [ankle[0] + ball[0] - now[0], ankle[1] + ball[1] - now[1]]);
 }
 
-/** The racket head's centre, where a tennis ball sits at contact. */
+/**
+ * The racket head's centre, where a tennis ball sits at contact, for the
+ * racket in the pose's hand.
+ */
 export function sweetSpot(pose: Pose): Point {
-  const r = forwardKinematics(pose).racket;
+  const r = jointsOf(pose).racket;
   if (!r) throw new Error('sweetSpot: the pose has no racket angle');
   return r.head;
+}
+
+const SWAPPED = [
+  ['nearUpperArm', 'farUpperArm'],
+  ['nearForearm', 'farForearm'],
+  ['nearThigh', 'farThigh'],
+  ['nearShin', 'farShin'],
+  ['nearFoot', 'farFoot'],
+] as const;
+
+/**
+ * The same body with its other side toward the camera: near and far swap on
+ * every limb, and a racket changes hand and flips its layer (a racket on the
+ * camera's side of the body is on the far side once the labels swap). The
+ * joints do not move; only which limb is drawn in front does. A near-hand
+ * stroke built facing LEFT, swapped, is the right-handed partner's stroke:
+ * that is how the pose library's `racketHand: 'far'` works. A right-footed
+ * kick built facing left and swapped is a right-footed player facing left.
+ */
+export function swapSides(pose: Pose): Pose {
+  const out: Pose = { ...pose };
+  for (const [near, far] of SWAPPED) {
+    out[near] = pose[far];
+    out[far] = pose[near];
+  }
+  if (pose.racket === undefined) return out;
+  // Without a racket (a kick seen from the other side) there is nothing to move.
+  const hand = racketArm(pose) === 'near' ? 'far' : 'near';
+  const front = !racketFrontOf(pose);
+  out.racketHand = hand;
+  if (front === defaultRacketFront(hand)) delete out.racketFront;
+  else out.racketFront = front;
+  return out;
 }
 
 // ─── Joint limits ───────────────────────────────────────────────────────

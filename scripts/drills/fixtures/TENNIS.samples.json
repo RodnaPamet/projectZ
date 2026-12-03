@@ -8,6 +8,7 @@
       "animation": {
         "format": "playerz-figure/1",
         "duration": 3.5,
+        "poster": 1.9249,
         "view": [-0.9, 6.5],
         "surface": "hard",
         "props": [
@@ -30,35 +31,35 @@
               { "t": 1.028, "x": 0.0624, "y": 0.7803, "facing": 1, "torso": 9, "head": 5.944, "nearUpperArm": -94.9995, "nearForearm": -9.6106, "farUpperArm": 38.5517, "farForearm": 133.4636, "nearThigh": 26.1427, "nearShin": -36.5819, "nearFoot": 90, "farThigh": 58.8029, "farShin": -3.1941, "farFoot": 82.96, "racket": 278.88 },
               { "t": 1.164, "x": 0.0748, "y": 0.7766, "facing": 1, "torso": 9, "head": 6.688, "nearUpperArm": -91.9124, "nearForearm": -12.2127, "farUpperArm": 39.7916, "farForearm": 132.059, "nearThigh": 25.4793, "nearShin": -37.8896, "nearFoot": 90, "farThigh": 48.6373, "farShin": 13.9684, "farFoot": 87.92, "racket": 293.76, "ease": "out" },
               { "t": 1.3, "x": 0.08, "y": 0.775, "facing": 1, "torso": 9, "head": 7, "nearUpperArm": -90.6178, "nearForearm": -13.3039, "farUpperArm": 40.3115, "farForearm": 131.4699, "nearThigh": 25.1902, "nearShin": -38.4309, "nearFoot": 90, "farThigh": 40.8458, "farShin": 20.7334, "farFoot": 90, "racket": 300, "ease": "in" },
-              { "t": 1.4426, "x": 0.0925, "y": 0.7763, "facing": 1, "torso": 8.75, "head": 7.5, "nearUpperArm": -86.0761, "nearForearm": -8.1554, "farUpperArm": 32.1992, "farForearm": 130.1935, "nearThigh": 24.7523, "nearShin": -40.029, "nearFoot": 87.5, "farThigh": 41.8841, "farShin": 18.1215, "farFoot": 90, "racket": 309 },
-              { "t": 1.5853, "x": 0.13, "y": 0.78, "facing": 1, "torso": 8, "head": 9, "nearUpperArm": -72.4508, "nearForearm": 7.29, "farUpperArm": 7.8623, "farForearm": 126.3641, "nearThigh": 23.327, "nearShin": -44.5479, "nearFoot": 80, "farThigh": 43.5594, "farShin": 11.6448, "farFoot": 90, "racket": 336 },
-              { "t": 1.6653, "x": 0.1697, "y": 0.7893, "facing": 1, "torso": 7.5333, "head": 9.7, "nearUpperArm": -62.4211, "nearForearm": 18.9516, "farUpperArm": 3.905, "farForearm": 126.1952, "nearThigh": 20.028, "nearShin": -47.0656, "nearFoot": 75.3333, "farThigh": 42.8939, "farShin": 6.7915, "farFoot": 90, "racket": 364.6667 },
-              { "t": 1.7453, "x": 0.2093, "y": 0.7987, "facing": 1, "torso": 7.0667, "head": 10.4, "nearUpperArm": -52.3914, "nearForearm": 30.6131, "farUpperArm": -0.0523, "farForearm": 126.0263, "nearThigh": 16.6293, "nearShin": -49.2321, "nearFoot": 70.6667, "farThigh": 41.5927, "farShin": 2.4766, "farFoot": 90, "racket": 393.3333 },
-              { "t": 1.8253, "x": 0.249, "y": 0.808, "facing": 1, "torso": 6.6, "head": 11.1, "nearUpperArm": -42.3617, "nearForearm": 42.2747, "farUpperArm": -4.0097, "farForearm": 125.8574, "nearThigh": 13.1437, "nearShin": -51.0388, "nearFoot": 66, "farThigh": 39.7828, "farShin": -1.4054, "farFoot": 90, "racket": 422 },
-              { "t": 1.8753, "x": 0.2745, "y": 0.814, "facing": 1, "torso": 6.3, "head": 11.55, "nearUpperArm": -13.6815, "nearForearm": 57.1661, "farUpperArm": -6.5537, "farForearm": 125.7488, "nearThigh": 11.2531, "nearShin": -52.3518, "nearFoot": 62, "farThigh": 38.3855, "farShin": -3.6958, "farFoot": 90, "racket": 438 },
-              { "t": 1.9253, "x": 0.3, "y": 0.82, "facing": 1, "torso": 6, "head": 12, "nearUpperArm": 14.9986, "nearForearm": 72.0575, "farUpperArm": -9.0977, "farForearm": 125.6403, "nearThigh": 9.3519, "nearShin": -53.502, "nearFoot": 58, "farThigh": 36.8208, "farShin": -5.8327, "farFoot": 90, "racket": 454 },
-              { "t": 2.042, "x": 0.3092, "y": 0.8322, "facing": 1, "torso": 5.3889, "head": 10.1667, "nearUpperArm": 46.8559, "nearForearm": 130.8722, "farUpperArm": -19.0557, "farForearm": 119.5012, "nearThigh": 9.4698, "nearShin": -53.673, "nearFoot": 52.5, "farThigh": 34.2294, "farShin": -4.8921, "farFoot": 90, "racket": 493.1111 },
-              { "t": 2.1586, "x": 0.3167, "y": 0.8422, "facing": 1, "torso": 4.8889, "head": 8.6667, "nearUpperArm": 72.9209, "nearForearm": 178.9933, "farUpperArm": -27.2032, "farForearm": 114.4782, "nearThigh": 9.6142, "nearShin": -53.6861, "nearFoot": 48, "farThigh": 31.9741, "farShin": -3.9556, "farFoot": 90, "racket": 525.1111 },
-              { "t": 2.2753, "x": 0.3225, "y": 0.85, "facing": 1, "torso": 4.5, "head": 7.5, "nearUpperArm": 93.1937, "nearForearm": 216.4209, "farUpperArm": -33.5402, "farForearm": 110.5715, "nearThigh": 9.7483, "nearShin": -53.6115, "nearFoot": 44.5, "farThigh": 30.11, "farShin": -3.097, "farFoot": 90, "racket": 550 },
-              { "t": 2.3919, "x": 0.3267, "y": 0.8556, "facing": 1, "torso": 4.2222, "head": 6.6667, "nearUpperArm": 107.6743, "nearForearm": 243.1548, "farUpperArm": -38.0666, "farForearm": 107.781, "nearThigh": 9.8521, "nearShin": -53.5106, "nearFoot": 42, "farThigh": 28.7034, "farShin": -2.3975, "farFoot": 90, "racket": 567.7778 },
-              { "t": 2.5086, "x": 0.3292, "y": 0.8589, "facing": 1, "torso": 4.0556, "head": 6.1667, "nearUpperArm": 116.3627, "nearForearm": 259.1952, "farUpperArm": -40.7824, "farForearm": 106.1066, "nearThigh": 9.9166, "nearShin": -53.4304, "nearFoot": 40.5, "farThigh": 27.8227, "farShin": -1.9365, "farFoot": 90, "racket": 578.4444, "ease": "out" },
-              { "t": 2.6253, "x": 0.33, "y": 0.86, "facing": 1, "torso": 4, "head": 6, "nearUpperArm": 119.2588, "nearForearm": 264.542, "farUpperArm": -41.6877, "farForearm": 105.5485, "nearThigh": 9.9383, "nearShin": -53.4003, "nearFoot": 40, "farThigh": 27.5221, "farShin": -1.7751, "farFoot": 90, "racket": 582, "ease": "in" },
-              { "t": 2.6986, "x": 0.3165, "y": 0.8565, "facing": 1, "torso": 4.4444, "head": 5.9, "nearUpperArm": 100.974, "nearForearm": 247.3875, "farUpperArm": -29.4971, "farForearm": 115.6188, "nearThigh": 10.573, "nearShin": -52.894, "nearFoot": 42.8889, "farThigh": 28.5348, "farShin": -0.8907, "farFoot": 90, "racket": 574.6667 },
-              { "t": 2.7719, "x": 0.276, "y": 0.846, "facing": 1, "torso": 5.7778, "head": 5.6, "nearUpperArm": 46.1194, "nearForearm": 195.9241, "farUpperArm": 7.0745, "farForearm": 145.8297, "nearThigh": 12.4653, "nearShin": -50.9887, "nearFoot": 51.5556, "farThigh": 31.216, "farShin": 2.1275, "farFoot": 90, "racket": 552.6667 },
-              { "t": 2.8453, "x": 0.2085, "y": 0.8285, "facing": 1, "torso": 8, "head": 5.1, "nearUpperArm": -45.3048, "nearForearm": 110.1518, "farUpperArm": 68.0273, "farForearm": 196.1812, "nearThigh": 15.6203, "nearShin": -46.5711, "nearFoot": 66, "farThigh": 34.3772, "farShin": 8.4328, "farFoot": 90, "racket": 516 },
-              { "t": 2.8786, "x": 0.1631, "y": 0.8167, "facing": 1, "torso": 10.4444, "head": 4.7639, "nearUpperArm": -36.4984, "nearForearm": 103.7936, "farUpperArm": 55.6747, "farForearm": 171.4286, "nearThigh": 19.3795, "nearShin": -44.3045, "nearFoot": 71.5, "farThigh": 47.8068, "farShin": -7.1687, "farFoot": 88.1667, "racket": 507.4444 },
-              { "t": 2.912, "x": 0.126, "y": 0.8071, "facing": 1, "torso": 12.4444, "head": 4.4889, "nearUpperArm": -29.2933, "nearForearm": 98.5914, "farUpperArm": 45.568, "farForearm": 151.1765, "nearThigh": 22.3529, "nearShin": -42.1006, "nearFoot": 76, "farThigh": 47.7066, "farShin": -20.7671, "farFoot": 86.6667, "racket": 500.4444 },
-              { "t": 2.9453, "x": 0.0971, "y": 0.7996, "facing": 1, "torso": 14, "head": 4.275, "nearUpperArm": -23.6892, "nearForearm": 94.5453, "farUpperArm": 37.7072, "farForearm": 135.4248, "nearThigh": 24.5933, "nearShin": -40.1737, "nearFoot": 79.5, "farThigh": 43.0148, "farShin": -27.2861, "farFoot": 85.5, "racket": 495 },
-              { "t": 2.9786, "x": 0.0765, "y": 0.7943, "facing": 1, "torso": 15.1111, "head": 4.1222, "nearUpperArm": -19.6863, "nearForearm": 91.6552, "farUpperArm": 32.0924, "farForearm": 124.1737, "nearThigh": 26.1502, "nearShin": -38.6849, "nearFoot": 82, "farThigh": 39.6138, "farShin": -28.188, "farFoot": 84.6667, "racket": 491.1111 },
-              { "t": 3.0119, "x": 0.0641, "y": 0.7911, "facing": 1, "torso": 15.7778, "head": 4.0306, "nearUpperArm": -17.2846, "nearForearm": 89.9211, "farUpperArm": 28.7235, "farForearm": 117.423, "nearThigh": 27.0654, "nearShin": -37.747, "nearFoot": 83.5, "farThigh": 38.2952, "farShin": -26.9687, "farFoot": 84.1667, "racket": 488.7778, "ease": "out" },
-              { "t": 3.0453, "x": 0.06, "y": 0.79, "facing": 1, "torso": 16, "head": 4, "nearUpperArm": -16.484, "nearForearm": 89.3431, "farUpperArm": 27.6005, "farForearm": 115.1727, "nearThigh": 27.3671, "nearShin": -37.427, "nearFoot": 84, "farThigh": 38.0338, "farShin": -26.247, "farFoot": 84, "racket": 488 },
-              { "t": 3.1164, "x": 0.06, "y": 0.8844, "facing": 1, "torso": 12.6667, "head": 4, "nearUpperArm": -11.7804, "nearForearm": 80.177, "farUpperArm": 27.4521, "farForearm": 105.5018, "nearThigh": 25.2106, "nearShin": -28.1283, "nearFoot": 80.6667, "farThigh": 25.2112, "farShin": -28.6482, "farFoot": 80.6667, "racket": 489.1111 },
-              { "t": 3.1875, "x": 0.06, "y": 0.9411, "facing": 1, "torso": 10.6667, "head": 4, "nearUpperArm": -8.9582, "nearForearm": 74.6773, "farUpperArm": 27.3631, "farForearm": 99.6993, "nearThigh": 15.457, "nearShin": -13.975, "nearFoot": 78.6667, "farThigh": 8.5169, "farShin": -20.3205, "farFoot": 78.6667, "racket": 489.7778, "ease": "out" },
-              { "t": 3.2586, "x": 0.06, "y": 0.96, "facing": 1, "torso": 10, "head": 4, "nearUpperArm": -8.0175, "nearForearm": 72.8441, "farUpperArm": 27.3334, "farForearm": 97.7651, "nearThigh": 6, "nearShin": -4, "nearFoot": 78, "farThigh": -2, "farShin": -10, "farFoot": 78, "racket": 490, "ease": "in" },
-              { "t": 3.3069, "x": 0.06, "y": 0.9522, "facing": 1, "torso": 10.24, "head": 4, "nearUpperArm": -8.3562, "nearForearm": 73.5041, "farUpperArm": 27.3441, "farForearm": 98.4614, "nearThigh": 10.7212, "nearShin": -8.856, "nearFoot": 78.08, "farThigh": 3.2015, "farShin": -15.3449, "farFoot": 78.08, "racket": 489.92 },
-              { "t": 3.3552, "x": 0.06, "y": 0.9288, "facing": 1, "torso": 10.96, "head": 4, "nearUpperArm": -9.3721, "nearForearm": 75.4839, "farUpperArm": 27.3761, "farForearm": 100.5503, "nearThigh": 18.0774, "nearShin": -16.9794, "nearFoot": 78.32, "farThigh": 11.7427, "farShin": -22.9588, "farFoot": 78.32, "racket": 489.68 },
-              { "t": 3.4034, "x": 0.06, "y": 0.8898, "facing": 1, "torso": 12.16, "head": 4, "nearUpperArm": -11.0654, "nearForearm": 78.7837, "farUpperArm": 27.4296, "farForearm": 104.0318, "nearThigh": 24.5252, "nearShin": -25.9759, "nearFoot": 78.72, "farThigh": 22.2738, "farShin": -28.5937, "farFoot": 78.72, "racket": 489.28 },
-              { "t": 3.4517, "x": 0.06, "y": 0.8352, "facing": 1, "torso": 13.84, "head": 4, "nearUpperArm": -13.4361, "nearForearm": 83.4035, "farUpperArm": 27.5043, "farForearm": 108.906, "nearThigh": 28.5743, "nearShin": -34.9248, "nearFoot": 79.28, "farThigh": 33.9639, "farShin": -29.8825, "farFoot": 79.28, "racket": 488.72 },
+              { "t": 1.4425, "x": 0.0925, "y": 0.7763, "facing": 1, "torso": 8.75, "head": 7.5, "nearUpperArm": -86.0761, "nearForearm": -8.1554, "farUpperArm": 32.1992, "farForearm": 130.1935, "nearThigh": 24.7523, "nearShin": -40.029, "nearFoot": 87.5, "farThigh": 41.8841, "farShin": 18.1215, "farFoot": 90, "racket": 309 },
+              { "t": 1.5849, "x": 0.13, "y": 0.78, "facing": 1, "torso": 8, "head": 9, "nearUpperArm": -72.4508, "nearForearm": 7.29, "farUpperArm": 7.8623, "farForearm": 126.3641, "nearThigh": 23.327, "nearShin": -44.5479, "nearFoot": 80, "farThigh": 43.5594, "farShin": 11.6448, "farFoot": 90, "racket": 336 },
+              { "t": 1.6649, "x": 0.1697, "y": 0.7893, "facing": 1, "torso": 7.5333, "head": 9.7, "nearUpperArm": -62.4211, "nearForearm": 18.9516, "farUpperArm": 3.905, "farForearm": 126.1952, "nearThigh": 20.028, "nearShin": -47.0656, "nearFoot": 75.3333, "farThigh": 42.8939, "farShin": 6.7915, "farFoot": 90, "racket": 364.6667 },
+              { "t": 1.7449, "x": 0.2093, "y": 0.7987, "facing": 1, "torso": 7.0667, "head": 10.4, "nearUpperArm": -52.3914, "nearForearm": 30.6131, "farUpperArm": -0.0523, "farForearm": 126.0263, "nearThigh": 16.6293, "nearShin": -49.2321, "nearFoot": 70.6667, "farThigh": 41.5927, "farShin": 2.4766, "farFoot": 90, "racket": 393.3333 },
+              { "t": 1.8249, "x": 0.249, "y": 0.808, "facing": 1, "torso": 6.6, "head": 11.1, "nearUpperArm": -42.3617, "nearForearm": 42.2747, "farUpperArm": -4.0097, "farForearm": 125.8574, "nearThigh": 13.1437, "nearShin": -51.0388, "nearFoot": 66, "farThigh": 39.7828, "farShin": -1.4054, "farFoot": 90, "racket": 422 },
+              { "t": 1.8749, "x": 0.2745, "y": 0.814, "facing": 1, "torso": 6.3, "head": 11.55, "nearUpperArm": -13.6815, "nearForearm": 57.1661, "farUpperArm": -6.5537, "farForearm": 125.7488, "nearThigh": 11.2531, "nearShin": -52.3518, "nearFoot": 62, "farThigh": 38.3855, "farShin": -3.6958, "farFoot": 90, "racket": 438 },
+              { "t": 1.9249, "x": 0.3, "y": 0.82, "facing": 1, "torso": 6, "head": 12, "nearUpperArm": 14.9986, "nearForearm": 72.0575, "farUpperArm": -9.0977, "farForearm": 125.6403, "nearThigh": 9.3519, "nearShin": -53.502, "nearFoot": 58, "farThigh": 36.8208, "farShin": -5.8327, "farFoot": 90, "racket": 454 },
+              { "t": 2.0416, "x": 0.3092, "y": 0.8322, "facing": 1, "torso": 5.3889, "head": 10.1667, "nearUpperArm": 46.8559, "nearForearm": 130.8722, "farUpperArm": -19.0557, "farForearm": 119.5012, "nearThigh": 9.4698, "nearShin": -53.673, "nearFoot": 52.5, "farThigh": 34.2294, "farShin": -4.8921, "farFoot": 90, "racket": 493.1111 },
+              { "t": 2.1582, "x": 0.3167, "y": 0.8422, "facing": 1, "torso": 4.8889, "head": 8.6667, "nearUpperArm": 72.9209, "nearForearm": 178.9933, "farUpperArm": -27.2032, "farForearm": 114.4782, "nearThigh": 9.6142, "nearShin": -53.6861, "nearFoot": 48, "farThigh": 31.9741, "farShin": -3.9556, "farFoot": 90, "racket": 525.1111 },
+              { "t": 2.2749, "x": 0.3225, "y": 0.85, "facing": 1, "torso": 4.5, "head": 7.5, "nearUpperArm": 93.1937, "nearForearm": 216.4209, "farUpperArm": -33.5402, "farForearm": 110.5715, "nearThigh": 9.7483, "nearShin": -53.6115, "nearFoot": 44.5, "farThigh": 30.11, "farShin": -3.097, "farFoot": 90, "racket": 550 },
+              { "t": 2.3916, "x": 0.3267, "y": 0.8556, "facing": 1, "torso": 4.2222, "head": 6.6667, "nearUpperArm": 107.6743, "nearForearm": 243.1548, "farUpperArm": -38.0666, "farForearm": 107.781, "nearThigh": 9.8521, "nearShin": -53.5106, "nearFoot": 42, "farThigh": 28.7034, "farShin": -2.3975, "farFoot": 90, "racket": 567.7778 },
+              { "t": 2.5082, "x": 0.3292, "y": 0.8589, "facing": 1, "torso": 4.0556, "head": 6.1667, "nearUpperArm": 116.3627, "nearForearm": 259.1952, "farUpperArm": -40.7824, "farForearm": 106.1066, "nearThigh": 9.9166, "nearShin": -53.4304, "nearFoot": 40.5, "farThigh": 27.8227, "farShin": -1.9365, "farFoot": 90, "racket": 578.4444, "ease": "out" },
+              { "t": 2.6249, "x": 0.33, "y": 0.86, "facing": 1, "torso": 4, "head": 6, "nearUpperArm": 119.2588, "nearForearm": 264.542, "farUpperArm": -41.6877, "farForearm": 105.5485, "nearThigh": 9.9383, "nearShin": -53.4003, "nearFoot": 40, "farThigh": 27.5221, "farShin": -1.7751, "farFoot": 90, "racket": 582, "ease": "in" },
+              { "t": 2.6982, "x": 0.3165, "y": 0.8565, "facing": 1, "torso": 4.4444, "head": 5.9, "nearUpperArm": 100.974, "nearForearm": 247.3875, "farUpperArm": -29.4971, "farForearm": 115.6188, "nearThigh": 10.573, "nearShin": -52.894, "nearFoot": 42.8889, "farThigh": 28.5348, "farShin": -0.8907, "farFoot": 90, "racket": 574.6667 },
+              { "t": 2.7716, "x": 0.276, "y": 0.846, "facing": 1, "torso": 5.7778, "head": 5.6, "nearUpperArm": 46.1194, "nearForearm": 195.9241, "farUpperArm": 7.0745, "farForearm": 145.8297, "nearThigh": 12.4653, "nearShin": -50.9887, "nearFoot": 51.5556, "farThigh": 31.216, "farShin": 2.1275, "farFoot": 90, "racket": 552.6667 },
+              { "t": 2.8449, "x": 0.2085, "y": 0.8285, "facing": 1, "torso": 8, "head": 5.1, "nearUpperArm": -45.3048, "nearForearm": 110.1518, "farUpperArm": 68.0273, "farForearm": 196.1812, "nearThigh": 15.6203, "nearShin": -46.5711, "nearFoot": 66, "farThigh": 34.3772, "farShin": 8.4328, "farFoot": 90, "racket": 516 },
+              { "t": 2.8782, "x": 0.1631, "y": 0.8167, "facing": 1, "torso": 10.4444, "head": 4.7639, "nearUpperArm": -36.4984, "nearForearm": 103.7936, "farUpperArm": 55.6747, "farForearm": 171.4286, "nearThigh": 19.3795, "nearShin": -44.3045, "nearFoot": 71.5, "farThigh": 47.8068, "farShin": -7.1687, "farFoot": 88.1667, "racket": 507.4444 },
+              { "t": 2.9116, "x": 0.126, "y": 0.8071, "facing": 1, "torso": 12.4444, "head": 4.4889, "nearUpperArm": -29.2933, "nearForearm": 98.5914, "farUpperArm": 45.568, "farForearm": 151.1765, "nearThigh": 22.3529, "nearShin": -42.1006, "nearFoot": 76, "farThigh": 47.7066, "farShin": -20.7671, "farFoot": 86.6667, "racket": 500.4444 },
+              { "t": 2.9449, "x": 0.0971, "y": 0.7996, "facing": 1, "torso": 14, "head": 4.275, "nearUpperArm": -23.6892, "nearForearm": 94.5453, "farUpperArm": 37.7072, "farForearm": 135.4248, "nearThigh": 24.5933, "nearShin": -40.1737, "nearFoot": 79.5, "farThigh": 43.0148, "farShin": -27.2861, "farFoot": 85.5, "racket": 495 },
+              { "t": 2.9782, "x": 0.0765, "y": 0.7943, "facing": 1, "torso": 15.1111, "head": 4.1222, "nearUpperArm": -19.6863, "nearForearm": 91.6552, "farUpperArm": 32.0924, "farForearm": 124.1737, "nearThigh": 26.1502, "nearShin": -38.6849, "nearFoot": 82, "farThigh": 39.6138, "farShin": -28.188, "farFoot": 84.6667, "racket": 491.1111 },
+              { "t": 3.0116, "x": 0.0641, "y": 0.7911, "facing": 1, "torso": 15.7778, "head": 4.0306, "nearUpperArm": -17.2846, "nearForearm": 89.9211, "farUpperArm": 28.7235, "farForearm": 117.423, "nearThigh": 27.0654, "nearShin": -37.747, "nearFoot": 83.5, "farThigh": 38.2952, "farShin": -26.9687, "farFoot": 84.1667, "racket": 488.7778, "ease": "out" },
+              { "t": 3.0449, "x": 0.06, "y": 0.79, "facing": 1, "torso": 16, "head": 4, "nearUpperArm": -16.484, "nearForearm": 89.3431, "farUpperArm": 27.6005, "farForearm": 115.1727, "nearThigh": 27.3671, "nearShin": -37.427, "nearFoot": 84, "farThigh": 38.0338, "farShin": -26.247, "farFoot": 84, "racket": 488 },
+              { "t": 3.1159, "x": 0.06, "y": 0.8844, "facing": 1, "torso": 12.6667, "head": 4, "nearUpperArm": -11.7804, "nearForearm": 80.177, "farUpperArm": 27.4521, "farForearm": 105.5018, "nearThigh": 25.2106, "nearShin": -28.1283, "nearFoot": 80.6667, "farThigh": 25.2112, "farShin": -28.6482, "farFoot": 80.6667, "racket": 489.1111 },
+              { "t": 3.1869, "x": 0.06, "y": 0.9411, "facing": 1, "torso": 10.6667, "head": 4, "nearUpperArm": -8.9582, "nearForearm": 74.6773, "farUpperArm": 27.3631, "farForearm": 99.6993, "nearThigh": 15.457, "nearShin": -13.975, "nearFoot": 78.6667, "farThigh": 8.5169, "farShin": -20.3205, "farFoot": 78.6667, "racket": 489.7778, "ease": "out" },
+              { "t": 3.258, "x": 0.06, "y": 0.96, "facing": 1, "torso": 10, "head": 4, "nearUpperArm": -8.0175, "nearForearm": 72.8441, "farUpperArm": 27.3334, "farForearm": 97.7651, "nearThigh": 6, "nearShin": -4, "nearFoot": 78, "farThigh": -2, "farShin": -10, "farFoot": 78, "racket": 490, "ease": "in" },
+              { "t": 3.3064, "x": 0.06, "y": 0.9522, "facing": 1, "torso": 10.24, "head": 4, "nearUpperArm": -8.3562, "nearForearm": 73.5041, "farUpperArm": 27.3441, "farForearm": 98.4614, "nearThigh": 10.7212, "nearShin": -8.856, "nearFoot": 78.08, "farThigh": 3.2015, "farShin": -15.3449, "farFoot": 78.08, "racket": 489.92 },
+              { "t": 3.3548, "x": 0.06, "y": 0.9288, "facing": 1, "torso": 10.96, "head": 4, "nearUpperArm": -9.3721, "nearForearm": 75.4839, "farUpperArm": 27.3761, "farForearm": 100.5503, "nearThigh": 18.0774, "nearShin": -16.9794, "nearFoot": 78.32, "farThigh": 11.7427, "farShin": -22.9588, "farFoot": 78.32, "racket": 489.68 },
+              { "t": 3.4032, "x": 0.06, "y": 0.8898, "facing": 1, "torso": 12.16, "head": 4, "nearUpperArm": -11.0654, "nearForearm": 78.7837, "farUpperArm": 27.4296, "farForearm": 104.0318, "nearThigh": 24.5252, "nearShin": -25.9759, "nearFoot": 78.72, "farThigh": 22.2738, "farShin": -28.5937, "farFoot": 78.72, "racket": 489.28 },
+              { "t": 3.4516, "x": 0.06, "y": 0.8352, "facing": 1, "torso": 13.84, "head": 4, "nearUpperArm": -13.4361, "nearForearm": 83.4035, "farUpperArm": 27.5043, "farForearm": 108.906, "nearThigh": 28.5743, "nearShin": -34.9248, "nearFoot": 79.28, "farThigh": 33.9639, "farShin": -29.8825, "farFoot": 79.28, "racket": 488.72 },
               { "t": 3.5, "x": 0.06, "y": 0.765, "facing": 1, "torso": 16, "head": 4, "nearUpperArm": -16.484, "nearForearm": 89.3431, "farUpperArm": 27.6005, "farForearm": 115.1727, "nearThigh": 31.4598, "nearShin": -41.8795, "nearFoot": 80, "farThigh": 42.6771, "farShin": -30.1045, "farFoot": 80, "racket": 488 }
             ]
           }
@@ -67,18 +68,18 @@
           {
             "kind": "tennis",
             "keys": [
-              { "t": 0, "x": 5.474, "y": 1.228, "arc": 0.0871 },
-              { "t": 0.5901, "x": 3.9387, "y": 0.05, "arc": 0.4459 },
-              { "t": 1.9253, "x": 1.16, "y": 0.96, "arc": 0.4581 },
-              { "t": 3.2786, "x": 6.05, "y": 1.4901, "arc": 0.0123 },
-              { "t": 3.5, "x": 5.474, "y": 1.228 }
+              { "t": 0, "x": 5.459, "y": 1.2267, "arc": 0.0855 },
+              { "t": 0.5864, "x": 3.9378, "y": 0.065, "arc": 0.4456 },
+              { "t": 1.9249, "x": 1.16, "y": 0.96, "arc": 0.4554 },
+              { "t": 3.278, "x": 6.035, "y": 1.488, "arc": 0.0123 },
+              { "t": 3.5, "x": 5.459, "y": 1.2267 }
             ]
           }
         ],
         "cues": [
           { "t": 0, "step": 0 },
           { "t": 0.18, "step": 1 },
-          { "t": 2.5453, "step": 2 }
+          { "t": 2.5449, "step": 2 }
         ]
       },
       "samples": [
@@ -90,6 +91,7 @@
               {
                 "role": "player",
                 "facing": 1,
+                "racketFront": true,
                 "key": { "x": 0.06, "y": 0.765, "facing": 1, "torso": 16, "head": 4, "nearUpperArm": -16.484, "nearForearm": 89.3431, "farUpperArm": 27.6005, "farForearm": 115.1727, "nearThigh": 31.4598, "nearShin": -41.8795, "nearFoot": 80, "farThigh": 42.6771, "farShin": -30.1045, "farFoot": 80, "racket": 128 },
                 "joints": {
                   "pelvis": [0.06, 0.765],
@@ -115,7 +117,7 @@
               }
             ],
             "balls": [
-              { "kind": "tennis", "x": 5.474, "y": 1.228, "visible": true, "rot": -109.48 }
+              { "kind": "tennis", "x": 5.459, "y": 1.2267, "visible": true, "rot": -83.984615 }
             ]
           }
         },
@@ -127,6 +129,7 @@
               {
                 "role": "player",
                 "facing": 1,
+                "racketFront": true,
                 "key": { "x": 0.033602, "y": 0.788218, "facing": 1, "torso": 9.5375, "head": 4.179167, "nearUpperArm": -81.4798, "nearForearm": 16.309516, "farUpperArm": 38.333753, "farForearm": 140.902358, "nearThigh": 27.627371, "nearShin": -33.546138, "nearFoot": 90, "farThigh": 44.9817, "farShin": -27.079329, "farFoot": 71.433333, "racket": 230.325 },
                 "joints": {
                   "pelvis": [0.033602, 0.788218],
@@ -152,7 +155,7 @@
               }
             ],
             "balls": [
-              { "kind": "tennis", "x": 4.335729, "y": 0.421428, "visible": true, "rot": -86.714579 }
+              { "kind": "tennis", "x": 4.324067, "y": 0.424772, "visible": true, "rot": -66.5241 }
             ]
           }
         },
@@ -164,6 +167,7 @@
               {
                 "role": "player",
                 "facing": 1,
+                "racketFront": true,
                 "key": { "x": 0.04605, "y": 0.785163, "facing": 1, "torso": 9, "head": 4.963, "nearUpperArm": -99.070087, "nearForearm": -6.179537, "farUpperArm": 36.916813, "farForearm": 135.315775, "nearThigh": 26.958363, "nearShin": -34.819612, "nearFoot": 90, "farThigh": 55.218975, "farShin": -22.345287, "farFoot": 76.42, "racket": 259.26 },
                 "joints": {
                   "pelvis": [0.04605, 0.785163],
@@ -189,7 +193,7 @@
               }
             ],
             "balls": [
-              { "kind": "tennis", "x": 3.345791, "y": 0.543544, "visible": true, "rot": -66.915827 }
+              { "kind": "tennis", "x": 3.338866, "y": 0.559423, "visible": true, "rot": -51.36717 }
             ]
           }
         },
@@ -201,19 +205,20 @@
               {
                 "role": "player",
                 "facing": 1,
-                "key": { "x": 0.080096, "y": 0.77501, "facing": 1, "torso": 8.998079, "head": 7.003842, "nearUpperArm": -90.582902, "nearForearm": -13.26434, "farUpperArm": 40.249166, "farForearm": 131.460092, "nearThigh": 25.186835, "nearShin": -38.44318, "nearFoot": 89.98079, "farThigh": 40.853778, "farShin": 20.71333, "farFoot": 90, "racket": 300.069155 },
+                "racketFront": true,
+                "key": { "x": 0.080096, "y": 0.77501, "facing": 1, "torso": 8.998076, "head": 7.003847, "nearUpperArm": -90.582853, "nearForearm": -13.264284, "farUpperArm": 40.249078, "farForearm": 131.460079, "nearThigh": 25.186831, "nearShin": -38.443197, "nearFoot": 89.980763, "farThigh": 40.853789, "farShin": 20.713302, "farFoot": 90, "racket": 300.069252 },
                 "joints": {
                   "pelvis": [0.080096, 0.77501],
                   "neck": [0.161425, 1.288611],
                   "shoulder": [0.155169, 1.249103],
                   "head": [0.182154, 1.457342],
                   "nearElbow": [-0.134816, 1.252053],
-                  "nearWrist": [-0.194472, 0.99899],
+                  "nearWrist": [-0.194471, 0.998989],
                   "nearHand": [-0.201355, 0.96979],
-                  "farElbow": [0.342541, 1.027763],
+                  "farElbow": [0.342541, 1.027762],
                   "farWrist": [0.53739, 1.199908],
                   "farHand": [0.559872, 1.219771],
-                  "nearKnee": [0.267347, 0.376843],
+                  "nearKnee": [0.267348, 0.376843],
                   "nearAnkle": [0, 0.040056],
                   "nearToe": [0.17, 0.039999],
                   "nearHeel": [-0.05, 0.040073],
@@ -221,12 +226,12 @@
                   "farAnkle": [0.520001, 0.039997],
                   "farToe": [0.690001, 0.039997],
                   "farHeel": [0.470001, 0.039997],
-                  "racket": { "butt": [-0.140776, 1.004863], "grip": [-0.201355, 0.96979], "throat": [-0.460981, 0.819476], "head": [-0.599449, 0.739309], "axis": [-0.865421, -0.501045] }
+                  "racket": { "butt": [-0.140775, 1.004863], "grip": [-0.201355, 0.96979], "throat": [-0.460981, 0.819476], "head": [-0.599448, 0.739308], "axis": [-0.86542, -0.501046] }
                 }
               }
             ],
             "balls": [
-              { "kind": "tennis", "x": 2.435305, "y": 0.985244, "visible": true, "rot": -48.706102 }
+              { "kind": "tennis", "x": 2.430919, "y": 0.992898, "visible": true, "rot": -37.39875 }
             ]
           }
         },
@@ -238,32 +243,33 @@
               {
                 "role": "player",
                 "facing": 1,
-                "key": { "x": 0.211632, "y": 0.799246, "facing": 1, "torso": 7.039281, "head": 10.441125, "nearUpperArm": -51.802155, "nearForearm": 31.298219, "farUpperArm": -0.284797, "farForearm": 126.016377, "nearThigh": 16.424521, "nearShin": -49.338244, "nearFoot": 70.392531, "farThigh": 41.486368, "farShin": 2.248533, "farFoot": 90, "racket": 395.017469 },
+                "racketFront": true,
+                "key": { "x": 0.211831, "y": 0.799293, "facing": 1, "torso": 7.036948, "head": 10.444625, "nearUpperArm": -51.752007, "nearForearm": 31.356527, "farUpperArm": -0.304584, "farForearm": 126.015533, "nearThigh": 16.407093, "nearShin": -49.347277, "nearFoot": 70.369198, "farThigh": 41.477319, "farShin": 2.229122, "farFoot": 90, "racket": 395.160802 },
                 "joints": {
-                  "pelvis": [0.211632, 0.799246],
-                  "neck": [0.275358, 1.315327],
-                  "shoulder": [0.270456, 1.275628],
-                  "head": [0.306167, 1.482512],
-                  "nearElbow": [0.042551, 1.096298],
-                  "nearWrist": [0.177619, 0.874135],
-                  "nearHand": [0.193204, 0.848501],
-                  "farElbow": [0.269015, 0.985632],
-                  "farWrist": [0.479316, 1.138516],
-                  "farHand": [0.503581, 1.156157],
-                  "nearKnee": [0.336043, 0.377201],
-                  "nearAnkle": [0.009858, 0.097017],
-                  "nearToe": [0.170001, 0.039969],
-                  "nearHeel": [-0.037242, 0.113795],
-                  "farKnee": [0.503107, 0.469637],
-                  "farAnkle": [0.519978, 0.039968],
-                  "farToe": [0.689978, 0.039968],
-                  "farHeel": [0.469978, 0.039968],
-                  "racket": { "butt": [0.153036, 0.905829], "grip": [0.193204, 0.848501], "throat": [0.365352, 0.602808], "head": [0.457164, 0.471771], "axis": [0.573826, -0.818977] }
+                  "pelvis": [0.211831, 0.799293],
+                  "neck": [0.275536, 1.315376],
+                  "shoulder": [0.270635, 1.275677],
+                  "head": [0.306354, 1.482559],
+                  "nearElbow": [0.042887, 1.096148],
+                  "nearWrist": [0.178181, 0.874122],
+                  "nearHand": [0.193792, 0.848504],
+                  "farElbow": [0.269094, 0.985681],
+                  "farWrist": [0.479397, 1.138562],
+                  "farHand": [0.503662, 1.156203],
+                  "nearKnee": [0.336113, 0.37721],
+                  "nearAnkle": [0.009884, 0.097077],
+                  "nearToe": [0.170003, 0.039964],
+                  "nearHeel": [-0.03721, 0.113875],
+                  "farKnee": [0.503253, 0.469637],
+                  "farAnkle": [0.519978, 0.039962],
+                  "farToe": [0.689978, 0.039962],
+                  "farHeel": [0.469978, 0.039962],
+                  "racket": { "butt": [0.153481, 0.905731], "grip": [0.193792, 0.848504], "throat": [0.366554, 0.603242], "head": [0.458694, 0.472436], "axis": [0.575873, -0.817539] }
                 }
               }
             ],
             "balls": [
-              { "kind": "tennis", "x": 1.524819, "y": 1.043951, "visible": true, "rot": -30.496377 }
+              { "kind": "tennis", "x": 1.522971, "y": 1.045522, "visible": true, "rot": -23.430329 }
             ]
           }
         },
@@ -275,32 +281,33 @@
               {
                 "role": "player",
                 "facing": 1,
-                "key": { "x": 0.318136, "y": 0.844132, "facing": 1, "torso": 4.792591, "head": 8.377774, "nearUpperArm": 77.941328, "nearForearm": 188.262003, "farUpperArm": -28.772517, "farForearm": 113.510731, "nearThigh": 9.647409, "nearShin": -53.667626, "nearFoot": 47.133248, "farThigh": 31.512468, "farShin": -3.742973, "farFoot": 90, "racket": 531.274675 },
+                "racketFront": true,
+                "key": { "x": 0.318156, "y": 0.844158, "facing": 1, "torso": 4.791258, "head": 8.373775, "nearUpperArm": 78.010815, "nearForearm": 188.39029, "farUpperArm": -28.794238, "farForearm": 113.49734, "nearThigh": 9.647869, "nearShin": -53.66737, "nearFoot": 47.121251, "farThigh": 31.506078, "farShin": -3.74003, "farFoot": 90, "racket": 531.359984 },
                 "joints": {
-                  "pelvis": [0.318136, 0.844132],
-                  "neck": [0.361582, 1.362314],
-                  "shoulder": [0.35824, 1.322453],
-                  "head": [0.386351, 1.530499],
-                  "nearElbow": [0.641841, 1.261869],
-                  "nearWrist": [0.604479, 1.51917],
-                  "nearHand": [0.600168, 1.548859],
-                  "farElbow": [0.218653, 1.068257],
-                  "farWrist": [0.457069, 1.171977],
-                  "farHand": [0.484579, 1.183944],
-                  "nearKnee": [0.391874, 0.410354],
-                  "nearAnkle": [0.045468, 0.155593],
-                  "nearToe": [0.170068, 0.039943],
-                  "nearHeel": [0.008821, 0.189608],
-                  "farKnee": [0.548117, 0.46902],
+                  "pelvis": [0.318156, 0.844158],
+                  "neck": [0.36159, 1.362341],
+                  "shoulder": [0.358249, 1.322481],
+                  "head": [0.386347, 1.530529],
+                  "nearElbow": [0.641923, 1.26224],
+                  "nearWrist": [0.603985, 1.519457],
+                  "nearHand": [0.599607, 1.549136],
+                  "farElbow": [0.218566, 1.068338],
+                  "farWrist": [0.457006, 1.172002],
+                  "farHand": [0.484518, 1.183963],
+                  "nearKnee": [0.391897, 0.410382],
+                  "nearAnkle": [0.045493, 0.155619],
+                  "nearToe": [0.170068, 0.039942],
+                  "nearHeel": [0.008853, 0.189641],
+                  "farKnee": [0.548095, 0.469021],
                   "farAnkle": [0.520047, 0.039937],
                   "farToe": [0.690047, 0.039937],
                   "farHeel": [0.470047, 0.039937],
-                  "racket": { "butt": [0.589549, 1.479669], "grip": [0.600168, 1.548859], "throat": [0.645677, 1.845387], "head": [0.669949, 2.003535], "axis": [0.151698, 0.988427] }
+                  "racket": { "butt": [0.589092, 1.479931], "grip": [0.599607, 1.549136], "throat": [0.644675, 1.845732], "head": [0.668711, 2.003916], "axis": [0.150226, 0.988652] }
                 }
               }
             ],
             "balls": [
-              { "kind": "tennis", "x": 2.107431, "y": 1.348946, "visible": true, "rot": -42.148614 }
+              { "kind": "tennis", "x": 2.106105, "y": 1.347384, "visible": true, "rot": -32.401619 }
             ]
           }
         },
@@ -312,7 +319,8 @@
               {
                 "role": "player",
                 "facing": 1,
-                "key": { "x": 0.33, "y": 0.86, "facing": 1, "torso": 4, "head": 6.000001, "nearUpperArm": 119.258781, "nearForearm": 264.541965, "farUpperArm": -41.687694, "farForearm": 105.548504, "nearThigh": 9.9383, "nearShin": -53.4003, "nearFoot": 40.000003, "farThigh": 27.522102, "farShin": -1.775101, "farFoot": 90, "racket": 581.999977 },
+                "racketFront": true,
+                "key": { "x": 0.33, "y": 0.86, "facing": 1, "torso": 4.000001, "head": 6, "nearUpperArm": 119.258766, "nearForearm": 264.541968, "farUpperArm": -41.687677, "farForearm": 105.548519, "nearThigh": 9.938301, "nearShin": -53.400299, "nearFoot": 40.000005, "farThigh": 27.522102, "farShin": -1.775098, "farFoot": 90, "racket": 581.999986 },
                 "joints": {
                   "pelvis": [0.33, 0.86],
                   "neck": [0.366273, 1.378733],
@@ -320,7 +328,7 @@
                   "head": [0.384043, 1.547802],
                   "nearElbow": [0.616485, 1.48057],
                   "nearWrist": [0.357664, 1.5053],
-                  "nearHand": [0.3278, 1.508154],
+                  "nearHand": [0.3278, 1.508153],
                   "farElbow": [0.170613, 1.122264],
                   "farWrist": [0.421098, 1.191958],
                   "farHand": [0.45, 1.2],
@@ -332,12 +340,12 @@
                   "farAnkle": [0.52, 0.04],
                   "farToe": [0.69, 0.04],
                   "farHeel": [0.47, 0.04],
-                  "racket": { "butt": [0.374639, 1.456133], "grip": [0.3278, 1.508154], "throat": [0.127061, 1.731097], "head": [0.02, 1.85], "axis": [-0.66913, 0.743145] }
+                  "racket": { "butt": [0.374639, 1.456133], "grip": [0.3278, 1.508153], "throat": [0.127061, 1.731097], "head": [0.02, 1.85], "axis": [-0.66913, 0.743145] }
                 }
               }
             ],
             "balls": [
-              { "kind": "tennis", "x": 3.688289, "y": 1.691647, "visible": true, "rot": -73.765773 }
+              { "kind": "tennis", "x": 3.682347, "y": 1.688038, "visible": true, "rot": -56.65149 }
             ]
           }
         },
@@ -349,32 +357,33 @@
               {
                 "role": "player",
                 "facing": 1,
-                "key": { "x": 0.06, "y": 0.812837, "facing": 1, "torso": 15.193632, "head": 4, "nearUpperArm": -15.346139, "nearForearm": 87.125703, "farUpperArm": 27.5646, "farForearm": 112.833186, "nearThigh": 26.845415, "nearShin": -35.177525, "nearFoot": 83.193632, "farThigh": 34.931849, "farShin": -26.827881, "farFoot": 83.193632, "racket": 488.268789 },
+                "racketFront": true,
+                "key": { "x": 0.06, "y": 0.813401, "facing": 1, "torso": 15.173717, "head": 4, "nearUpperArm": -15.318037, "nearForearm": 87.07094, "farUpperArm": 27.563714, "farForearm": 112.775406, "nearThigh": 26.832531, "nearShin": -35.12197, "nearFoot": 83.173717, "farThigh": 34.85524, "farShin": -26.842227, "farFoot": 83.173717, "racket": 488.275428 },
                 "joints": {
-                  "pelvis": [0.06, 0.812837],
-                  "neck": [0.196283, 1.31466],
-                  "shoulder": [0.185799, 1.276058],
-                  "head": [0.208141, 1.484246],
-                  "nearElbow": [0.109051, 0.996399],
-                  "nearWrist": [0.368724, 0.983361],
-                  "nearHand": [0.398686, 0.981857],
-                  "farElbow": [0.319996, 1.018976],
-                  "farWrist": [0.559622, 1.119869],
-                  "farHand": [0.587272, 1.131511],
-                  "nearKnee": [0.258697, 0.420256],
-                  "nearAnkle": [0.010969, 0.068787],
-                  "nearToe": [0.179771, 0.048639],
-                  "nearHeel": [-0.038678, 0.074712],
-                  "farKnee": [0.311945, 0.45211],
-                  "farAnkle": [0.117881, 0.068392],
-                  "farToe": [0.286683, 0.048245],
-                  "farHeel": [0.068233, 0.074318],
-                  "racket": { "butt": [0.343728, 0.938502], "grip": [0.398686, 0.981857], "throat": [0.63422, 1.167662], "head": [0.759838, 1.266758], "axis": [0.785114, 0.619351] }
+                  "pelvis": [0.06, 0.813401],
+                  "neck": [0.196108, 1.315272],
+                  "shoulder": [0.185638, 1.276666],
+                  "head": [0.207967, 1.484858],
+                  "nearElbow": [0.109027, 0.996969],
+                  "nearWrist": [0.368687, 0.983683],
+                  "nearHand": [0.398648, 0.98215],
+                  "farElbow": [0.319831, 1.019582],
+                  "farWrist": [0.559559, 1.120233],
+                  "farHand": [0.58722, 1.131847],
+                  "nearKnee": [0.258609, 0.420776],
+                  "nearAnkle": [0.011222, 0.069066],
+                  "nearToe": [0.180017, 0.04886],
+                  "nearHeel": [-0.038424, 0.075009],
+                  "farKnee": [0.311462, 0.452337],
+                  "farAnkle": [0.117302, 0.068668],
+                  "farToe": [0.286097, 0.048462],
+                  "farHeel": [0.067656, 0.074611],
+                  "racket": { "butt": [0.343695, 0.938789], "grip": [0.398648, 0.98215], "throat": [0.634161, 1.167982], "head": [0.759768, 1.267093], "axis": [0.785042, 0.619442] }
                 }
               }
             ],
             "balls": [
-              { "kind": "tennis", "x": 5.269147, "y": 1.651332, "visible": true, "rot": -105.382931 }
+              { "kind": "tennis", "x": 5.258588, "y": 1.647819, "visible": true, "rot": -80.90136 }
             ]
           }
         },
@@ -386,6 +395,7 @@
               {
                 "role": "player",
                 "facing": 1,
+                "racketFront": true,
                 "key": { "x": 0.06, "y": 0.765, "facing": 1, "torso": 16, "head": 4, "nearUpperArm": -16.484, "nearForearm": 89.3431, "farUpperArm": 27.6005, "farForearm": 115.1727, "nearThigh": 31.4598, "nearShin": -41.8795, "nearFoot": 80, "farThigh": 42.6771, "farShin": -30.1045, "farFoot": 80, "racket": 128 },
                 "joints": {
                   "pelvis": [0.06, 0.765],
@@ -411,7 +421,7 @@
               }
             ],
             "balls": [
-              { "kind": "tennis", "x": 5.474, "y": 1.228, "visible": true, "rot": -109.48 }
+              { "kind": "tennis", "x": 5.459, "y": 1.2267, "visible": true, "rot": -83.984615 }
             ]
           }
         },
@@ -423,6 +433,7 @@
               {
                 "role": "player",
                 "facing": 1,
+                "racketFront": true,
                 "key": { "x": 0.079993, "y": 0.775002, "facing": 1, "torso": 9, "head": 6.999578, "nearUpperArm": -90.61955, "nearForearm": -13.302425, "farUpperArm": 40.310797, "farForearm": 131.470696, "nearThigh": 25.190591, "nearShin": -38.430168, "nearFoot": 90, "farThigh": 40.856331, "farShin": 20.724256, "farFoot": 89.997189, "racket": 299.991566 },
                 "joints": {
                   "pelvis": [0.079993, 0.775002],
@@ -448,7 +459,7 @@
               }
             ],
             "balls": [
-              { "kind": "tennis", "x": 2.471725, "y": 0.97493, "visible": true, "rot": -49.434491 }
+              { "kind": "tennis", "x": 2.467237, "y": 0.982871, "visible": true, "rot": -37.957487 }
             ]
           }
         }

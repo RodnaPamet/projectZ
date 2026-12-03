@@ -10,7 +10,12 @@
  * Conventions (docs/drills.md): facing right by default, `facing: -1`
  * mirrors. Near = the side facing the camera, drawn in front. For a figure
  * facing right that is the RIGHT side, so a right-footed kick uses the near
- * leg and a right-handed racket is in the near hand.
+ * leg and a right-handed racket is in the near hand. Every racket pose also
+ * takes `racketHand: 'far'`: the same stroke seen from the other side, which
+ * with `facing: -1` is the right-handed partner facing left (ik.ts
+ * `swapSides`). A racket pose carries its hand (`racketHand`), and its layer
+ * (`racketFront`) where that is not the hand's default or must not follow
+ * the hand: the backhand's take-back and contact, the serve's drop.
  *
  * Feet: every pose puts its grounded feet a fixed distance from the pelvis.
  * `near` / `far` options move one to a world x instead (the ankle for a flat
@@ -25,10 +30,10 @@
 import {
   RIG,
   down,
-  forwardKinematics,
   type BallKind,
   type Point,
-  type Pose,
+  type RacketHand,
+  type Role,
 } from '../../src/lib/drills/motion';
 
 import {
@@ -38,10 +43,13 @@ import {
   footToBall,
   groundFoot,
   heelDown,
+  jointsOf,
   legTo,
   racketTo,
+  swapSides,
   sweetSpot,
   toeDown,
+  type Pose,
   type Side,
 } from './ik';
 
@@ -57,6 +65,16 @@ export interface PoseOptions {
 /** A ground ball for the football poses that touch one: its centre. */
 export interface BallOption {
   ball?: Point;
+}
+
+/** The racket poses' options: the hand that holds it (default near). */
+export interface RacketOptions extends PoseOptions {
+  /**
+   * `far` for the right-handed partner facing left (pass `facing: -1` too),
+   * or a left-hander facing right. `near` and `far` still name the feet as
+   * the camera sees them.
+   */
+  racketHand?: RacketHand;
 }
 
 const FOOTBALL_R = 0.11;
@@ -100,11 +118,28 @@ function onHeel(p: Pose, side: Side, dx: number, foot: number, o: PoseOptions): 
   return heelDown(p, side, o[side] ?? ahead(p, dx), foot);
 }
 
-/** The near hand on the racket's grip at `grip`, the far hand `along` up the handle. */
+/**
+ * The near hand on the racket's grip at `grip`, the far hand `along` up the
+ * handle (a near-hand pose, before `held` turns it for the far hand).
+ */
 function bothHands(p: Pose, grip: Point, racket: number, along: number): Pose {
   const d = down(racket);
   const near = armTo({ ...p, racket }, 'near', grip);
   return armTo(near, 'far', [grip[0] + p.facing * along * d[0], grip[1] + along * d[1]]);
+}
+
+/**
+ * A racket pose in the hand `o.racketHand` names. Every stroke below is
+ * written once, for the near hand (a right-hander facing right); for the far
+ * hand it is built with the feet options swapped and then `swapSides`d, so
+ * the caller's `near` and `far` still name the feet the camera sees as near
+ * and far. The swap flips the racket's layer, which is right for a racket on
+ * one side of the body; a pose whose layer is about the front and the back
+ * of the body (the serve's drop) sets it again after.
+ */
+function held(o: RacketOptions, build: (o: PoseOptions) => Pose): Pose {
+  if (o.racketHand !== 'far') return { ...build(o), racketHand: 'near' };
+  return swapSides({ ...build({ ...o, near: o.far, far: o.near }), racketHand: 'near' });
 }
 
 // ═══ Everyday ═══════════════════════════════════════════════════════════
@@ -471,248 +506,324 @@ export function throwInRelease(x: number, o: PoseOptions = {}): Pose {
   return armTo(p, 'far', point(p, 0.46, 1.7));
 }
 
-// ═══ Tennis (right-handed: the racket in the near hand) ═══════════════════
+// ═══ Tennis (right-handed; `racketHand: 'far'` for the partner) ═══════════
+//
+// Each racket pose is written for the near hand and wrapped in `held`, so
+// `forehandContact(9, { facing: -1, racketHand: 'far' })` is the right-handed
+// partner's forehand: the same stroke with the racket arm on the far side,
+// drawn behind (its layer flips with the hand).
 
-/** Ready position: knees bent, racket in front, the far hand on its throat. */
-export function tennisReady(x: number, o: PoseOptions = {}): Pose {
-  let p = body(x, 0.8, o, { torso: 16, head: 4, nearUpperArm: 14, farUpperArm: 16 });
-  p = flat(p, 'near', 0.08, o);
-  p = flat(p, 'far', -0.06, o);
-  return bothHands(p, point(p, 0.34, 0.98), 128, 0.24);
+/** Ready position: knees bent, racket in front, the free hand on its throat. */
+export function tennisReady(x: number, o: RacketOptions = {}): Pose {
+  return held(o, (o) => {
+    let p = body(x, 0.8, o, { torso: 16, head: 4, nearUpperArm: 14, farUpperArm: 16 });
+    p = flat(p, 'near', 0.08, o);
+    p = flat(p, 'far', -0.06, o);
+    return bothHands(p, point(p, 0.34, 0.98), 128, 0.24);
+  });
 }
 
 /** Split step in the air: a small hop on the balls of the feet, racket ready. */
-export function splitUp(x: number, o: PoseOptions = {}): Pose {
-  let p = body(x, 0.96, o, {
-    torso: 10,
-    head: 4,
-    nearUpperArm: 14,
-    farUpperArm: 16,
-    nearThigh: 6,
-    nearShin: -4,
-    nearFoot: 78,
-    farThigh: -2,
-    farShin: -10,
-    farFoot: 78,
+export function splitUp(x: number, o: RacketOptions = {}): Pose {
+  return held(o, (o) => {
+    const p = body(x, 0.96, o, {
+      torso: 10,
+      head: 4,
+      nearUpperArm: 14,
+      farUpperArm: 16,
+      nearThigh: 6,
+      nearShin: -4,
+      nearFoot: 78,
+      farThigh: -2,
+      farShin: -10,
+      farFoot: 78,
+    });
+    return bothHands(p, point(p, 0.32, 1.06), 130, 0.24);
   });
-  return bothHands(p, point(p, 0.32, 1.06), 130, 0.24);
 }
 
 /** Split step landing: wide, low, balanced, ready to push either way. */
-export function splitLand(x: number, o: PoseOptions = {}): Pose {
-  let p = body(x, 0.76, o, { torso: 18, head: 6, nearUpperArm: 16, farUpperArm: 16 });
-  // On the balls of both feet, heels just up.
-  p = onToe(p, 'near', 0.28, 76, o);
-  p = onToe(p, 'far', 0.0, 76, o);
-  return bothHands(p, point(p, 0.34, 0.94), 126, 0.24);
+export function splitLand(x: number, o: RacketOptions = {}): Pose {
+  return held(o, (o) => {
+    let p = body(x, 0.76, o, { torso: 18, head: 6, nearUpperArm: 16, farUpperArm: 16 });
+    // On the balls of both feet, heels just up.
+    p = onToe(p, 'near', 0.28, 76, o);
+    p = onToe(p, 'far', 0.0, 76, o);
+    return bothHands(p, point(p, 0.34, 0.94), 126, 0.24);
+  });
 }
 
 /**
  * Unit turn: shoulders turn, the racket goes back with both hands until the
- * far hand lets go and points at the ball; weight onto the back (near) foot.
+ * free hand lets go and points at the ball; weight onto the back foot.
  */
-export function unitTurn(x: number, o: PoseOptions = {}): Pose {
-  let p = body(x, 0.8, o, { torso: 10, head: 4, nearUpperArm: -20, farUpperArm: 60 });
-  p = flat(p, 'near', -0.12, o);
-  p = flat(p, 'far', 0.16, o);
-  p = racketTo(p, point(p, -0.36, 1.48), 196);
-  return armTo(p, 'far', point(p, 0.42, 1.22));
+export function unitTurn(x: number, o: RacketOptions = {}): Pose {
+  return held(o, (o) => {
+    let p = body(x, 0.8, o, { torso: 10, head: 4, nearUpperArm: -20, farUpperArm: 60 });
+    p = flat(p, 'near', -0.12, o);
+    p = flat(p, 'far', 0.16, o);
+    p = racketTo(p, point(p, -0.36, 1.48), 196);
+    return armTo(p, 'far', point(p, 0.42, 1.22));
+  });
 }
 
-/** Forehand take-back: racket back and LOW (head below the ball), far arm pointing at it. */
-export function forehandBack(x: number, o: PoseOptions = {}): Pose {
-  let p = body(x, 0.79, o, { torso: 10, head: 6, nearUpperArm: -40, farUpperArm: 70 });
-  // Weight loaded on the back foot, under the hips; the front foot stepping in.
-  p = flat(p, 'near', -0.06, o);
-  p = flat(p, 'far', 0.42, o);
-  p = racketTo(p, point(p, -0.72, 0.64), -52);
-  return armTo(p, 'far', point(p, 0.44, 1.2));
+/** Forehand take-back: racket back and LOW (head below the ball), the free arm pointing at it. */
+export function forehandBack(x: number, o: RacketOptions = {}): Pose {
+  return held(o, (o) => {
+    let p = body(x, 0.79, o, { torso: 10, head: 6, nearUpperArm: -40, farUpperArm: 70 });
+    // Weight loaded on the back foot, under the hips; the front foot stepping in.
+    p = flat(p, 'near', -0.06, o);
+    p = flat(p, 'far', 0.42, o);
+    p = racketTo(p, point(p, -0.72, 0.64), -52);
+    return armTo(p, 'far', point(p, 0.44, 1.2));
+  });
 }
 
 /** Forehand contact: in front of the front foot at waist height, arm long, back heel up. */
-export function forehandContact(x: number, o: PoseOptions = {}): Pose {
-  let p = body(x, 0.82, o, { torso: 6, head: 12, nearUpperArm: 30, farUpperArm: 30 });
-  p = onToe(p, 'near', -0.28, 58, o);
-  p = flat(p, 'far', 0.28, o);
-  p = racketTo(p, point(p, 0.86, 0.96), 94);
-  return armTo(p, 'far', point(p, 0.24, 1.18));
+export function forehandContact(x: number, o: RacketOptions = {}): Pose {
+  return held(o, (o) => {
+    let p = body(x, 0.82, o, { torso: 6, head: 12, nearUpperArm: 30, farUpperArm: 30 });
+    p = onToe(p, 'near', -0.28, 58, o);
+    p = flat(p, 'far', 0.28, o);
+    p = racketTo(p, point(p, 0.86, 0.96), 94);
+    return armTo(p, 'far', point(p, 0.24, 1.18));
+  });
 }
 
-/** Forehand finish: over the far shoulder, back foot up on its toe. */
-export function forehandFinish(x: number, o: PoseOptions = {}): Pose {
-  let p = body(x, 0.86, o, { torso: 4, head: 6, nearUpperArm: 120, farUpperArm: 40 });
-  p = onToe(p, 'near', -0.2, 40, o);
-  p = flat(p, 'far', 0.28, o);
-  p = racketTo(p, point(p, -0.31, 1.85), 222);
-  return armTo(p, 'far', point(p, 0.12, 1.2));
+/** Forehand finish: over the other shoulder, back foot up on its toe. */
+export function forehandFinish(x: number, o: RacketOptions = {}): Pose {
+  return held(o, (o) => {
+    let p = body(x, 0.86, o, { torso: 4, head: 6, nearUpperArm: 120, farUpperArm: 40 });
+    p = onToe(p, 'near', -0.2, 40, o);
+    p = flat(p, 'far', 0.28, o);
+    p = racketTo(p, point(p, -0.31, 1.85), 222);
+    return armTo(p, 'far', point(p, 0.12, 1.2));
+  });
 }
 
-/** Two-handed backhand take-back: both hands back by the far hip, racket head dropping. */
-export function backhandBack(x: number, o: PoseOptions = {}): Pose {
-  let p = body(x, 0.79, o, { torso: 10, head: 6, nearUpperArm: -30, farUpperArm: -34 });
-  p = flat(p, 'near', 0.42, o);
-  p = flat(p, 'far', -0.06, o);
-  return bothHands(p, point(p, -0.28, 1.0), -50, 0.09);
+/**
+ * Two-handed backhand, take-back: both arms long, both hands on the grip low
+ * by the back hip, the racket head up and back BEHIND the body
+ * (`racketFront: false`: the backhand side is the far side), weight on the
+ * back (far) foot, the front (near) foot stepping in. Moving on to
+ * `backhandContact`, the racket comes to the front at the contact (the
+ * default `layerAt`), where it is clear of the body.
+ */
+export function backhandBack(x: number, o: RacketOptions = {}): Pose {
+  return held(o, (o) => {
+    let p = body(x, 0.79, o, {
+      torso: 15,
+      head: 8,
+      nearUpperArm: -40,
+      farUpperArm: -44,
+      racketFront: false,
+    });
+    p = flat(p, 'near', 0.42, o);
+    p = flat(p, 'far', -0.06, o);
+    return bothHands(p, point(p, -0.28, 0.88), -150, 0.09);
+  });
 }
 
-/** Two-handed backhand contact: in front, both arms long, back heel up. */
-export function backhandContact(x: number, o: PoseOptions = {}): Pose {
-  let p = body(x, 0.82, o, { torso: 6, head: 12, nearUpperArm: 30, farUpperArm: 30 });
-  p = flat(p, 'near', 0.28, o);
-  p = onToe(p, 'far', -0.28, 58, o);
-  return bothHands(p, point(p, 0.36, 0.98), 94, 0.09);
+/**
+ * Two-handed backhand, contact: in front of the front foot, both arms long,
+ * back heel up. The racket is in front for either hand (`racketFront: true`):
+ * out in front of the body it hides nothing, the contact reads best crisp,
+ * and both hands hold it, one of them the near one.
+ */
+export function backhandContact(x: number, o: RacketOptions = {}): Pose {
+  const pose = held(o, (o) => {
+    let p = body(x, 0.82, o, { torso: 6, head: 12, nearUpperArm: 30, farUpperArm: 30 });
+    p = flat(p, 'near', 0.28, o);
+    p = onToe(p, 'far', -0.28, 58, o);
+    return bothHands(p, point(p, 0.36, 0.98), 94, 0.09);
+  });
+  return { ...pose, racketFront: true };
 }
 
-/** Two-handed backhand finish: both hands high over the near shoulder. */
-export function backhandFinish(x: number, o: PoseOptions = {}): Pose {
-  let p = body(x, 0.86, o, { torso: 3, head: 5, nearUpperArm: 120, farUpperArm: 118 });
-  p = flat(p, 'near', 0.28, o);
-  p = onToe(p, 'far', -0.2, 40, o);
-  return bothHands(p, point(p, 0.04, 1.5), 222, 0.09);
+/** Two-handed backhand, finish: both hands high by the near shoulder, the racket over it. */
+export function backhandFinish(x: number, o: RacketOptions = {}): Pose {
+  return held(o, (o) => {
+    let p = body(x, 0.86, o, { torso: 3, head: 5, nearUpperArm: 120, farUpperArm: 118 });
+    p = flat(p, 'near', 0.28, o);
+    p = onToe(p, 'far', -0.2, 40, o);
+    return bothHands(p, point(p, 0.04, 1.5), 222, 0.09);
+  });
 }
 
-/** Serve stance: side-on, front (far) foot forward, ball in the far hand on the racket's throat. */
-export function serveStance(x: number, o: PoseOptions = {}): Pose {
-  let p = body(x, 0.85, o, { torso: 4, head: 2, nearUpperArm: 20, farUpperArm: 20 });
-  p = flat(p, 'far', 0.24, o);
-  p = flat(p, 'near', -0.24, o);
-  return bothHands(p, point(p, 0.3, 1.04), 118, 0.27);
+/** Serve stance: side-on, front (far) foot forward, the ball in the free hand on the racket's throat. */
+export function serveStance(x: number, o: RacketOptions = {}): Pose {
+  return held(o, (o) => {
+    let p = body(x, 0.85, o, { torso: 4, head: 2, nearUpperArm: 20, farUpperArm: 20 });
+    p = flat(p, 'far', 0.24, o);
+    p = flat(p, 'near', -0.24, o);
+    return bothHands(p, point(p, 0.3, 1.04), 118, 0.27);
+  });
 }
 
 /**
  * Serve trophy: knees bent, back arched, the toss arm straight up, the
  * racket arm's elbow back at shoulder height with the racket up.
  */
-export function serveTrophy(x: number, o: PoseOptions = {}): Pose {
-  let p = body(x, 0.81, o, {
-    torso: -10,
-    head: -26,
-    nearUpperArm: -98,
-    nearForearm: 176,
-    racket: 192,
-    farUpperArm: 168,
-    farForearm: 172,
+export function serveTrophy(x: number, o: RacketOptions = {}): Pose {
+  return held(o, (o) => {
+    const p = body(x, 0.81, o, {
+      torso: -10,
+      head: -26,
+      nearUpperArm: -98,
+      nearForearm: 176,
+      racket: 192,
+      farUpperArm: 168,
+      farForearm: 172,
+    });
+    return onToe(flat(p, 'far', 0.26, o), 'near', -0.02, 62, o);
   });
-  p = flat(p, 'far', 0.26, o);
-  return onToe(p, 'near', -0.02, 62, o);
-}
-
-/** Racket drop: legs drive up, the elbow lifts, the racket head falls behind the back. */
-export function serveDrop(x: number, o: PoseOptions = {}): Pose {
-  let p = body(x, 0.86, o, {
-    torso: -4,
-    head: -22,
-    nearUpperArm: 160,
-    nearForearm: 312,
-    racket: 336,
-    farUpperArm: 118,
-    farForearm: 106,
-  });
-  p = flat(p, 'far', 0.24, o);
-  return onToe(p, 'near', -0.02, 44, o);
-}
-
-/** Serve contact: fully stretched up and into the court, off the ground. */
-export function serveContact(x: number, o: PoseOptions = {}): Pose {
-  return body(x, 1.05, o, {
-    torso: 12,
-    head: -8,
-    nearUpperArm: 174,
-    nearForearm: 178,
-    racket: 172,
-    farUpperArm: 34,
-    farForearm: 100,
-    nearThigh: -8,
-    nearShin: -12,
-    nearFoot: 46,
-    farThigh: 4,
-    farShin: -2,
-    farFoot: 56,
-  });
-}
-
-/** Serve finish: landed on the front foot inside the court, racket across the body. */
-export function serveFinish(x: number, o: PoseOptions = {}): Pose {
-  let p = body(x, 0.8, o, {
-    torso: 30,
-    head: 16,
-    nearUpperArm: 30,
-    nearForearm: 26,
-    racket: -24,
-    farUpperArm: -24,
-    farForearm: 16,
-    nearThigh: -36,
-    nearShin: -84,
-  });
-  p = ankle(p, 'near', 50);
-  return flat(p, 'far', 0.14, o);
-}
-
-/** Volley ready: closer to the net, racket up in front at chest height. */
-export function volleyReady(x: number, o: PoseOptions = {}): Pose {
-  let p = body(x, 0.8, o, { torso: 14, head: 4, nearUpperArm: 20, farUpperArm: 22 });
-  p = flat(p, 'near', 0.08, o);
-  p = flat(p, 'far', -0.06, o);
-  return bothHands(p, point(p, 0.34, 1.12), 148, 0.24);
 }
 
 /**
- * Volley punch: a short block forward with a step of the far foot, racket
- * head above the wrist, the free hand out in front of the chest for balance.
+ * Racket drop: the legs drive up, the elbow lifts high, and the racket hangs
+ * down BEHIND THE BACK (`racketFront: false`, for either hand: behind the
+ * back is not a side of the body, so it does not flip with the hand), its
+ * head by the hips: the moment before it swings up to the ball. From the
+ * trophy it turns on past horizontal-back (192 → 365); move into it with
+ * `layerAt: 0`, so the racket goes behind as it leaves the trophy, clear of
+ * the body, and comes to the front at the contact.
  */
-export function volleyPunch(x: number, o: PoseOptions = {}): Pose {
-  let p = body(x, 0.8, o, { torso: 12, head: 8, nearUpperArm: 30, farUpperArm: 44 });
-  p = flat(p, 'near', -0.1, o);
-  p = flat(p, 'far', 0.34, o);
-  p = racketTo(p, point(p, 0.78, 1.42), 146);
-  return armTo(p, 'far', point(p, 0.36, 1.12));
+export function serveDrop(x: number, o: RacketOptions = {}): Pose {
+  const pose = held(o, (o) => {
+    const p = body(x, 0.86, o, {
+      torso: -6,
+      head: -20,
+      // The elbow high in front of the head, the hand behind it at the neck.
+      nearUpperArm: 160,
+      nearForearm: 310,
+      racket: 365,
+      farUpperArm: 118,
+      farForearm: 106,
+    });
+    return onToe(flat(p, 'far', 0.24, o), 'near', -0.02, 44, o);
+  });
+  return { ...pose, racketFront: false };
 }
 
-/** Overhead: side-on, the far hand pointing up at the ball, racket up behind the head. */
-export function overhead(x: number, o: PoseOptions = {}): Pose {
-  let p = body(x, 0.86, o, {
-    torso: -6,
-    head: -28,
-    nearUpperArm: -96,
-    nearForearm: 176,
-    racket: 196,
-    farUpperArm: 160,
-    farForearm: 164,
+/** Serve contact: fully stretched up and into the court, off the ground. */
+export function serveContact(x: number, o: RacketOptions = {}): Pose {
+  return held(o, (o) =>
+    body(x, 1.05, o, {
+      torso: 12,
+      head: -8,
+      nearUpperArm: 174,
+      nearForearm: 178,
+      racket: 172,
+      farUpperArm: 34,
+      farForearm: 100,
+      nearThigh: -8,
+      nearShin: -12,
+      nearFoot: 46,
+      farThigh: 4,
+      farShin: -2,
+      farFoot: 56,
+    }),
+  );
+}
+
+/** Serve finish: landed on the front foot inside the court, racket across the body. */
+export function serveFinish(x: number, o: RacketOptions = {}): Pose {
+  return held(o, (o) => {
+    let p = body(x, 0.8, o, {
+      torso: 30,
+      head: 16,
+      nearUpperArm: 30,
+      nearForearm: 26,
+      racket: -24,
+      farUpperArm: -24,
+      farForearm: 16,
+      nearThigh: -36,
+      nearShin: -84,
+    });
+    p = ankle(p, 'near', 50);
+    return flat(p, 'far', 0.14, o);
   });
-  p = flat(p, 'near', -0.2, o);
-  return flat(p, 'far', 0.22, o);
+}
+
+/** Volley ready: closer to the net, racket up in front at chest height. */
+export function volleyReady(x: number, o: RacketOptions = {}): Pose {
+  return held(o, (o) => {
+    let p = body(x, 0.8, o, { torso: 14, head: 4, nearUpperArm: 20, farUpperArm: 22 });
+    p = flat(p, 'near', 0.08, o);
+    p = flat(p, 'far', -0.06, o);
+    return bothHands(p, point(p, 0.34, 1.12), 148, 0.24);
+  });
+}
+
+/**
+ * Volley punch: a short block forward with a step of the front foot, racket
+ * head above the wrist, the free hand out in front of the chest for balance.
+ */
+export function volleyPunch(x: number, o: RacketOptions = {}): Pose {
+  return held(o, (o) => {
+    let p = body(x, 0.8, o, { torso: 12, head: 8, nearUpperArm: 30, farUpperArm: 44 });
+    p = flat(p, 'near', -0.1, o);
+    p = flat(p, 'far', 0.34, o);
+    p = racketTo(p, point(p, 0.78, 1.42), 146);
+    return armTo(p, 'far', point(p, 0.36, 1.12));
+  });
+}
+
+/** Overhead: side-on, the free hand pointing up at the ball, racket up behind the head. */
+export function overhead(x: number, o: RacketOptions = {}): Pose {
+  return held(o, (o) => {
+    const p = body(x, 0.86, o, {
+      torso: -6,
+      head: -28,
+      nearUpperArm: -96,
+      nearForearm: 176,
+      racket: 196,
+      farUpperArm: 160,
+      farForearm: 164,
+    });
+    return flat(flat(p, 'near', -0.2, o), 'far', 0.22, o);
+  });
 }
 
 // ═══ The catalogue (the --poses sheet and the README) ════════════════════
 
 export interface CatalogueEntry {
   name: string;
+  /** How the sheet draws it: the far-hand poses as the partner, facing left. */
+  role: Role;
   racket: boolean;
   pose: Pose;
   /** A ball where the pose touches one. */
   ball?: { kind: BallKind; at: Point };
 }
 
-/** Every pose at x = 0, facing right, with its ball where it has one, for the pose sheet. */
+/**
+ * Every pose of the library at x = 0 with its ball where it has one, for the
+ * pose sheet: the player's facing right, and the racket poses again in the far
+ * hand facing left (named `… far`), as the right-handed partner.
+ */
 export function catalogue(): CatalogueEntry[] {
   const f = (name: string, pose: Pose, at?: Point): CatalogueEntry => ({
     name,
+    role: 'player',
     racket: false,
     pose,
     ...(at ? { ball: { kind: 'football' as const, at } } : {}),
   });
   const t = (name: string, pose: Pose, at?: Point): CatalogueEntry => ({
     name,
+    role: pose.racketHand === 'far' ? 'partner' : 'player',
     racket: true,
     pose,
     ...(at ? { ball: { kind: 'tennis' as const, at } } : {}),
   });
   const inHand = (pose: Pose): Point => {
-    const hand = forwardKinematics(pose).farHand;
+    const j = jointsOf(pose);
+    const hand = pose.racketHand === 'far' ? j.nearHand : j.farHand;
     return [hand[0], hand[1] + RIG.handRadius + 0.03];
   };
   const between = (pose: Pose): Point => {
-    const j = forwardKinematics(pose);
+    const j = jointsOf(pose);
     return [(j.nearHand[0] + j.farHand[0]) / 2, (j.nearHand[1] + j.farHand[1]) / 2 + 0.06];
   };
   const pc = passContact(0);
@@ -728,6 +839,10 @@ export function catalogue(): CatalogueEntry[] {
   const bc = backhandContact(0);
   const sc = serveContact(0);
   const vp = volleyPunch(0);
+  const far = { facing: -1, racketHand: 'far' } as const;
+  const fcFar = forehandContact(0, far);
+  const bcFar = backhandContact(0, far);
+  const vpFar = volleyPunch(0, far);
   return [
     f('stand', stand(0)),
     f('ready', ready(0)),
@@ -772,5 +887,16 @@ export function catalogue(): CatalogueEntry[] {
     t('volleyReady', volleyReady(0)),
     t('volleyPunch', vp, sweetSpot(vp)),
     t('overhead', overhead(0)),
+    t('tennisReady far', tennisReady(0, far)),
+    t('splitLand far', splitLand(0, far)),
+    t('forehandBack far', forehandBack(0, far)),
+    t('forehandContact far', fcFar, sweetSpot(fcFar)),
+    t('forehandFinish far', forehandFinish(0, far)),
+    t('backhandBack far', backhandBack(0, far)),
+    t('backhandContact far', bcFar, sweetSpot(bcFar)),
+    t('backhandFinish far', backhandFinish(0, far)),
+    t('volleyReady far', volleyReady(0, far)),
+    t('volleyPunch far', vpFar, sweetSpot(vpFar)),
+    t('overhead far', overhead(0, far)),
   ];
 }

@@ -6,36 +6,64 @@ import path from 'node:path';
 import {
   RIG,
   forwardKinematics,
+  posterTime,
   sampleAnimation,
   validateAnimation,
   type Animation,
   type Point,
-  type Pose,
 } from '@/lib/drills/motion';
 
 import fbWallPass from '../../../scripts/drills/anim/football/fb-wall-pass';
 import tnWallForehand from '../../../scripts/drills/anim/tennis/tn-wall-forehand';
-import { drillProblems, formatJson, goldenSamples, rounded } from '../../../scripts/drills/content';
+import {
+  contractAnimation,
+  drillProblems,
+  formatJson,
+  goldenSamples,
+  rounded,
+} from '../../../scripts/drills/content';
 import {
   armNotes,
   armTo,
   ballAt,
   footToBall,
+  freeArm,
   groundFoot,
   heelDown,
   jointProblems,
+  jointsOf,
   legTo,
+  racketArm,
+  racketFrontOf,
   racketTo,
+  swapSides,
   sweetSpot,
   toeDown,
+  type Pose,
 } from '../../../scripts/drills/ik';
-import { drill, footSkate, jointReport, speedReport } from '../../../scripts/drills/kit';
 import {
+  drill,
+  footSkate,
+  framingWarning,
+  jointReport,
+  speedReport,
+} from '../../../scripts/drills/kit';
+import {
+  backhandBack,
+  backhandContact,
+  backhandFinish,
   catalogue,
+  forehandBack,
+  forehandContact,
+  overhead,
   passContact,
   passFollow,
   passPlant,
   ready,
+  serveDrop,
+  serveTrophy,
+  tennisReady,
+  volleyPunch,
 } from '../../../scripts/drills/poses';
 
 /**
@@ -241,6 +269,88 @@ describe('IK, solved and then checked by forward kinematics', () => {
   });
 });
 
+describe('the racket in either hand', () => {
+  const dist = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+  it('racketTo moves the arm that holds it and sweetSpot reads that hand, for either facing', () => {
+    for (const facing of [1, -1] as const) {
+      for (const racketHand of ['near', 'far'] as const) {
+        const pose: Pose = { ...base({ facing, x: 1 }), racketHand };
+        const r = (94 * Math.PI) / 180;
+        const head: Point = [1 + facing * (0.35 + 0.46 * Math.sin(r)), 1.15 - 0.46 * Math.cos(r)];
+        const q = racketTo(pose, head, 94);
+        expect(dist(sweetSpot(q), head)).toBeLessThan(1e-9);
+        // The other arm has not moved.
+        const free = freeArm(q);
+        expect(q[`${free}UpperArm`]).toBe(pose[`${free}UpperArm`]);
+        expect(q[`${free}Forearm`]).toBe(pose[`${free}Forearm`]);
+        expect(racketArm(q)).toBe(racketHand);
+        expect(jointsOf(q).racket!.grip).toEqual(jointsOf(q)[`${racketHand}Hand`]);
+      }
+    }
+  });
+
+  it('swapSides relabels every limb, moves the racket to the other hand and flips its layer', () => {
+    const near = forehandContact(0.4, { facing: -1 });
+    const far = swapSides(near);
+    expect(far.racketHand).toBe('far');
+    expect(racketFrontOf(near)).toBe(true);
+    expect(racketFrontOf(far)).toBe(false);
+    // The far hand's default layer is behind: nothing written.
+    expect('racketFront' in far).toBe(false);
+    expect(far.farUpperArm).toBe(near.nearUpperArm);
+    expect(far.nearThigh).toBe(near.farThigh);
+    // The joints do not move: only which limb is drawn in front does.
+    const a = jointsOf(near);
+    const b = jointsOf(far);
+    expect(b.racket).toEqual(a.racket);
+    expect(b.farHand).toEqual(a.nearHand);
+    expect(b.nearAnkle).toEqual(a.farAnkle);
+    expect(swapSides(far)).toEqual({ ...near, racketHand: 'near' });
+    // A layer that is not the new hand's default is written out.
+    expect(swapSides({ ...near, racketFront: false }).racketFront).toBe(true);
+    // Without a racket only the limbs swap.
+    const kick = swapSides(passContact(0));
+    expect('racketHand' in kick).toBe(false);
+  });
+
+  it('the pose library’s far-hand strokes are the near-hand strokes seen from the other side', () => {
+    const far = { facing: -1, racketHand: 'far' } as const;
+    for (const stroke of [forehandBack, forehandContact, volleyPunch, overhead, tennisReady]) {
+      const partner = stroke(8, far);
+      const mirrored = stroke(8, { facing: -1 });
+      expect(partner.racketHand).toBe('far');
+      expect(sweetSpot(partner)).toEqual(sweetSpot(mirrored));
+      expect(jointProblems(partner)).toEqual([]);
+    }
+    // `near` and `far` still name the feet the camera sees: the near foot lands where asked.
+    const placed = forehandContact(8, { ...far, near: 7.68 });
+    expect(forwardKinematics(placed).nearAnkle[0]).toBeCloseTo(7.68, 9);
+  });
+
+  it('the two-handed backhand goes behind the body and the serve drops behind the back', () => {
+    const far = { facing: -1, racketHand: 'far' } as const;
+    // The take-back is on the backhand side: behind for the player, in front for the partner.
+    expect(racketFrontOf(backhandBack(0))).toBe(false);
+    expect(racketFrontOf(backhandBack(0, far))).toBe(true);
+    // The contact is in front for either hand; the finish over the racket side's shoulder.
+    expect(racketFrontOf(backhandContact(0))).toBe(true);
+    expect(racketFrontOf(backhandContact(0, far))).toBe(true);
+    expect(racketFrontOf(backhandFinish(0))).toBe(true);
+    // Behind the back is not a side of the body: behind for either hand.
+    expect(racketFrontOf(serveDrop(0))).toBe(false);
+    expect(racketFrontOf(serveDrop(0, far))).toBe(false);
+    expect(racketFrontOf(serveTrophy(0))).toBe(true);
+    // Both hands on the grip in the take-back: the free hand just above the racket hand.
+    const back = backhandBack(0);
+    const j = jointsOf(back);
+    expect(Math.hypot(j.farHand[0] - j.nearHand[0], j.farHand[1] - j.nearHand[1])).toBeCloseTo(
+      0.09,
+      9,
+    );
+  });
+});
+
 describe('the kit', () => {
   it('writes keys, closes the loop by the nearest turn, and moves planted feet nowhere', () => {
     const d = drill({ duration: 3, view: [-1, 3], surface: 'turf' });
@@ -348,6 +458,90 @@ describe('the kit', () => {
     expect(strips[0]).toMatch(/^ {2}figures\[0\] pelvis +.{60} \d+\.\d m\/s$/u);
   });
 
+  it('a far-hand figure takes far-hand poses only, and writes only the layers that differ', () => {
+    const far = { facing: -1, racketHand: 'far' } as const;
+    const d = drill({ duration: 3, view: [-1, 8], surface: 'hard' });
+    d.player({ racket: true }).at(0, tennisReady(0)).loop();
+    const q = d.partner({ racket: true, racketHand: 'far' });
+    expect(() => q.at(0, tennisReady(6, { facing: -1 }))).toThrow(
+      /the pose holds the racket in the near hand and the figure in the far: build it with racketHand: 'far'/,
+    );
+    q.at(0, tennisReady(6, far)).at(1, backhandBack(6, far)).at(2, forehandContact(6, far)).loop();
+    const anim = d.build();
+    // Keys a second apart with nothing between: feet may pass through the
+    // court, which is not what this is about.
+    expect(validateAnimation(anim).filter((p) => !p.includes('above the ground'))).toEqual([]);
+    const figure = anim.figures[1]!;
+    expect(figure.racketHand).toBe('far');
+    expect(anim.figures[0]!.racketHand).toBeUndefined();
+    // Behind is the far hand's default; only the backhand's take-back is in front.
+    expect(figure.keys.map((k) => k.racketFront)).toEqual([undefined, true, undefined, undefined]);
+    expect(sampleAnimation(anim, 1.5).figures[1]!.racketFront).toBe(true);
+    expect(sampleAnimation(anim, 2.5).figures[1]!.racketFront).toBe(false);
+    // poseAt answers in the figure's hand, so the racket helpers can take it.
+    // (The kit rounds a key's angles to 1e-4°.)
+    close(sweetSpot(q.poseAt(2)), sweetSpot(forehandContact(6, far)), 5);
+    expect(() => d.player({ racketHand: 'far' })).toThrow(/racketHand needs racket: true/);
+  });
+
+  it('a move changes the racket’s layer at its arrival, or from where layerAt says', () => {
+    const layers = (layerAt?: number) => {
+      const d = drill({ duration: 3, view: [-1, 3], surface: 'hard' });
+      d.player({ racket: true })
+        .at(0, serveTrophy(0))
+        .move(1, serveDrop(0), { keys: 3, ...(layerAt === undefined ? {} : { layerAt }) })
+        .loop({ keys: 1 });
+      const anim = d.build();
+      expect(validateAnimation(anim)).toEqual([]);
+      return anim.figures[0]!.keys.map((k) => k.racketFront ?? true);
+    };
+    // Keys: the trophy at 0, in-betweens at 1/4, 2/4, 3/4 of the move, the drop, one more, the end.
+    expect(layers()).toEqual([true, true, true, true, false, false, true]);
+    expect(layers(0.5)).toEqual([true, true, false, false, false, false, true]);
+    expect(layers(0)).toEqual([false, false, false, false, false, false, true]);
+    expect(() => layers(1.5)).toThrow(/layerAt is 0 to 1/);
+  });
+
+  it('holds keep the layer and the loop’s last key carries none', () => {
+    const d = drill({ duration: 3, view: [-1, 3], surface: 'hard' });
+    const p = d.player({ racket: true }).at(0, serveDrop(0)).hold(1).at(2, serveTrophy(0)).loop();
+    expect(p.keys.map((k) => k.racketFront)).toEqual([false, false, undefined, undefined]);
+    expect('racketFront' in p.keys.at(-1)!).toBe(false);
+  });
+
+  it('writes the poster after the duration, and refuses one outside the loop', () => {
+    const d = drill({ duration: 3, view: [-1, 3], surface: 'turf' });
+    d.player().at(0, ready(0)).loop();
+    expect(d.build().poster).toBeUndefined();
+    expect(posterTime(d.build())).toBeCloseTo(1.2, 12);
+    d.poster(1.23456);
+    const anim = d.build();
+    expect(Object.keys(anim).slice(0, 3)).toEqual(['format', 'duration', 'poster']);
+    expect(anim.poster).toBe(1.2346);
+    expect(validateAnimation(anim)).toEqual([]);
+    expect(() => d.poster(3)).toThrow(/the poster at 3 s is not in \[0, 3\)/);
+    expect(() => d.poster(-0.1)).toThrow(/not in/);
+  });
+
+  it('warns about a view too wide for the card: 9 m with one figure, 12 m with two', () => {
+    const view = (width: number, figures: number) => {
+      const d = drill({ duration: 3, view: [0, width], surface: 'hard' });
+      d.player().at(0, ready(1)).loop();
+      if (figures > 1)
+        d.partner()
+          .at(0, ready(2, { facing: -1 }))
+          .loop();
+      return framingWarning(d.build());
+    };
+    expect(view(6.5, 1)).toBeNull();
+    expect(view(9, 1)).toBeNull();
+    expect(view(9.5, 1)).toBe(
+      'the view is 9.5 m wide; at most 9 m with one figure (6–8 m is better), or the figures are too small on the card: narrow it, compress the real distances, and say so in the header comment',
+    );
+    expect(view(12, 2)).toBeNull();
+    expect(view(15.5, 2)).toMatch(/^the view is 15\.5 m wide; at most 12 m with two figures, /);
+  });
+
   it('flies a ball on a true parabola for its time and rolls it to a stop', () => {
     const d = drill({ duration: 4, view: [-1, 6], surface: 'clay', slow: 2 });
     const b = d.ball('tennis');
@@ -452,6 +646,24 @@ describe('the sample drills', () => {
   ])('%s is valid playerz-figure/1 and its planted feet do not slide', (_, anim) => {
     expect(validateAnimation(anim)).toEqual([]);
     expect(footSkate(anim, 0.015)).toEqual([]);
+    expect(framingWarning(anim)).toBeNull();
+  });
+
+  it('each has a poster at its contact', () => {
+    // The pass: the ball still leaves the foot then; the forehand: the ball on the strings.
+    expect(fbWallPass.poster).toBe(1);
+    const frame = sampleAnimation(tnWallForehand, tnWallForehand.poster!);
+    const ball = frame.balls[0]!;
+    const head = frame.figures[0]!.joints.racket!.head;
+    expect(Math.hypot(ball.x - head[0], ball.y - head[1])).toBeLessThan(1e-3);
+  });
+
+  it('the tennis ball bounces and meets the wall at its new radius', () => {
+    const keys = tnWallForehand.balls[0]!.keys;
+    // The bounce key sits on the court at the radius; the wall key touches the face.
+    expect(keys.some((k) => k.y === 0.065)).toBe(true);
+    const wall = tnWallForehand.props.find((p) => p.kind === 'wall')!;
+    expect(keys.some((k) => Math.abs(k.x - (wall.x - 0.065)) < 1e-4)).toBe(true);
   });
 });
 
@@ -476,6 +688,34 @@ function within(actual: unknown, expected: unknown, where: string, misses: strin
 describe('the committed golden samples', () => {
   const dir = path.join(process.cwd(), 'scripts/drills/fixtures');
   const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.samples.json')) : [];
+
+  type Fixture = {
+    drills: Array<{
+      animation: Animation;
+      samples: Array<{ at: number; frame: { figures: Array<Record<string, unknown>> } }>;
+    }>;
+  };
+  const read = (file: string) => JSON.parse(readFileSync(path.join(dir, file), 'utf8')) as Fixture;
+
+  it('carry the racket’s layer in every frame of a racket figure', () => {
+    const frames = read('TENNIS.samples.json').drills.flatMap((d) => d.samples.map((s) => s.frame));
+    expect(frames.length).toBeGreaterThan(0);
+    for (const frame of frames)
+      for (const figure of frame.figures) expect(typeof figure.racketFront).toBe('boolean');
+  });
+
+  it('include the contract animation: both hands, both layers, a layer change on a sample time', () => {
+    const [contract] = read('contract.samples.json').drills;
+    expect(contract!.animation).toEqual(rounded(contractAnimation()));
+    expect(contract!.animation.figures.map((f) => f.racketHand ?? 'near')).toEqual(['near', 'far']);
+    const layers = (f: number) => contract!.samples.map((s) => s.frame.figures[f]!.racketFront);
+    for (const f of [0, 1]) expect(new Set(layers(f))).toEqual(new Set([true, false]));
+    // At 1 s the player's key turns the racket behind; at 1.48 s (0.37·d) the partner's ends its front.
+    const at = (t: number) => contract!.samples.find((s) => s.at === t)!.frame.figures;
+    expect(at(1)[0]!.racketFront).toBe(false);
+    expect(at(1.48)[1]!.racketFront).toBe(false);
+    expect(at(0.5)[1]!.racketFront).toBe(true);
+  });
 
   it('match what motion.ts samples today (rebuild them after changing the runtime)', () => {
     for (const file of files) {

@@ -8,6 +8,7 @@
       "animation": {
         "format": "playerz-figure/1",
         "duration": 4.9,
+        "poster": 1,
         "view": [-0.25, 6.15],
         "surface": "grass",
         "props": [

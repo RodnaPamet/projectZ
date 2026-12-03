@@ -10,7 +10,7 @@
  *   p.at(0, ready(0.5), 'inOut').at(1.1, passContact(0.8)).loop();
  *   const b = d.ball('football');
  *   b.at(0, [3, 0.11]).roll(1.1, 1.05).roll(1.7, 4.89).roll(3.2, 3).loop();
- *   d.cue(0, 0);
+ *   d.cue(0, 0).poster(1.1);
  *   export default d.build();
  *
  * A key's easing is the easing of the segment that STARTS at it (the format's
@@ -19,8 +19,16 @@
  * segment and how it gets there (a straight line, a flight under gravity, a
  * roll), and the kit sets the earlier key's `arc`, `ease` and `hidden`.
  *
+ * A racket figure's hand is the figure's (`player({ racket: true,
+ * racketHand: 'far' })`), and every pose it is given must hold the racket in
+ * that hand (the pose library's `racketHand` option). A pose's `racketFront`
+ * becomes its key's: the racket's layer for the segment that starts there.
+ *
  * Numbers are rounded to 0.1 mm and 0.0001° as keys are added: the JSON
  * stays small (the format allows 32 KB) and nothing visible changes.
+ *
+ * Framing: a view at most 9 m wide with one figure, 12 m with two
+ * (`framingWarning`), so the figures read on the app's card.
  *
  * `build()` does not validate; `npx tsx scripts/drills/sheet.ts <id>` prints
  * the problems and draws the frames, and build.ts refuses an invalid drill.
@@ -31,20 +39,23 @@ import {
   FIGURE_FORMAT,
   RIG,
   ballAt as ballFrameAt,
+  defaultRacketFront,
   down,
   ease as easeOf,
   figurePoseAt,
   forwardKinematics,
+  racketFrontAt,
   sampleAnimation,
   type Animation,
   type BallKey,
   type BallKind,
   type Cue,
   type Ease,
+  type Figure,
   type FigureKey,
   type Point,
-  type Pose,
   type Prop,
+  type RacketHand,
   type Role,
   type Surface,
 } from '../../src/lib/drills/motion';
@@ -57,8 +68,11 @@ import {
   legTo,
   wrapNear,
   type JointReading,
+  type Pose,
   type Side,
 } from './ik';
+
+export type { Pose } from './ik';
 
 /** Gravity, m/s², in real time. */
 export const G = 9.81;
@@ -85,6 +99,13 @@ export function drill(spec: DrillSpec): Drill {
   return new Drill(spec);
 }
 
+/** A racket figure's options: `racketHand: 'far'` for the right-handed partner facing left. */
+export interface FigureOptions {
+  racket?: boolean;
+  /** The hand that holds the racket (default near); only with `racket: true`. */
+  racketHand?: RacketHand;
+}
+
 export class Drill {
   readonly duration: number;
   readonly view: [number, number];
@@ -95,6 +116,7 @@ export class Drill {
   private readonly figures: FigureTrack[] = [];
   private readonly balls: BallTrack[] = [];
   private readonly cues: Cue[] = [];
+  private posterAt: number | undefined;
 
   constructor(spec: DrillSpec) {
     this.duration = spec.duration;
@@ -109,18 +131,24 @@ export class Drill {
     return this;
   }
 
-  /** The drill's athlete. `racket: true` puts a racket in the near hand. */
-  player(options: { racket?: boolean } = {}): FigureTrack {
-    return this.figure('player', options.racket ?? false);
+  /** The drill's athlete. `racket: true` puts a racket in the near hand, or in `racketHand`. */
+  player(options: FigureOptions = {}): FigureTrack {
+    return this.figure('player', options);
   }
 
-  /** A second athlete, drawn in lavender. */
-  partner(options: { racket?: boolean } = {}): FigureTrack {
-    return this.figure('partner', options.racket ?? false);
+  /**
+   * A second athlete, drawn in lavender. A right-handed partner facing left
+   * holds the racket in the far hand: `partner({ racket: true, racketHand: 'far' })`.
+   */
+  partner(options: FigureOptions = {}): FigureTrack {
+    return this.figure('partner', options);
   }
 
-  private figure(role: Role, racket: boolean): FigureTrack {
-    const track = new FigureTrack(this, role, racket);
+  private figure(role: Role, options: FigureOptions): FigureTrack {
+    const racket = options.racket ?? false;
+    if (options.racketHand !== undefined && !racket)
+      throw new Error(`${role}: racketHand needs racket: true`);
+    const track = new FigureTrack(this, role, racket, options.racketHand ?? 'near');
     this.figures.push(track);
     return track;
   }
@@ -137,15 +165,33 @@ export class Drill {
     return this;
   }
 
+  /**
+   * The poster frame: the moment that best shows the drill as a still (the
+   * contact, or the most telling pose), in [0, duration). Without one the app
+   * shows 0.4 · duration. `sheet.ts <id> --poster` draws it at card size.
+   */
+  poster(t: number): this {
+    if (!(t >= 0 && t < this.duration))
+      throw new Error(`the poster at ${t} s is not in [0, ${this.duration})`);
+    this.posterAt = round(t);
+    return this;
+  }
+
   /** The playerz-figure/1 object. */
   build(): Animation {
     const anim: Animation = {
       format: FIGURE_FORMAT,
       duration: this.duration,
+      ...(this.posterAt !== undefined ? { poster: this.posterAt } : {}),
       view: this.view,
       surface: this.surface,
       props: this.props,
-      figures: this.figures.map((f) => ({ role: f.role, racket: f.racket, keys: f.keys })),
+      figures: this.figures.map((f): Figure => ({
+        role: f.role,
+        racket: f.racket,
+        ...(f.racket && f.racketHand === 'far' ? { racketHand: f.racketHand } : {}),
+        keys: f.keys,
+      })),
       balls: this.balls.map((b) => ({ kind: b.kind, keys: b.keys })),
     };
     if (this.cues.length > 0) anim.cues = [...this.cues].sort((a, b) => a.t - b.t);
@@ -155,16 +201,23 @@ export class Drill {
 
 /**
  * A pose's format fields only, rounded: a key passed back in (`hold`, `loop`)
- * brings no `t` or `ease` with it. `racket` only for a figure that holds one.
- * A field that is not a finite number throws here, at the line that made it,
- * not later as a validator problem.
+ * brings no `t` or `ease` with it. `racket` only for a figure that holds one,
+ * and then the pose's `racketFront` where it is not the hand's default. A
+ * field that is not a finite number throws here, at the line that made it,
+ * not later as a validator problem; so does a pose that holds the racket in
+ * the other hand.
  */
-function poseFields(pose: Pose, racket: boolean, who: string): Pose {
-  const out = { x: round(pose.x), y: round(pose.y), facing: pose.facing } as Pose;
+function poseFields(pose: Pose, figure: FigureTrack, who: string): Omit<FigureKey, 't'> {
+  const out = { x: round(pose.x), y: round(pose.y), facing: pose.facing } as Omit<FigureKey, 't'>;
   for (const angle of BONE_ANGLES) out[angle] = round(pose[angle]);
-  if (racket) {
+  if (figure.racket) {
     if (pose.racket === undefined)
       throw new Error(`${who}: the figure holds a racket, but the pose has no racket angle`);
+    if (pose.racketHand !== undefined && pose.racketHand !== figure.racketHand) {
+      throw new Error(
+        `${who}: the pose holds the racket in the ${pose.racketHand} hand and the figure in the ${figure.racketHand}: build it with racketHand: '${figure.racketHand}'`,
+      );
+    }
     out.racket = round(pose.racket);
   }
   for (const [field, value] of Object.entries(out)) {
@@ -172,6 +225,7 @@ function poseFields(pose: Pose, racket: boolean, who: string): Pose {
   }
   if (out.facing !== 1 && out.facing !== -1)
     throw new Error(`${who}: a key faces 1 or -1, not ${out.facing}`);
+  if (figure.racket) setFront(out, pose.racketFront ?? figure.front, figure.racketHand);
   return out;
 }
 
@@ -179,6 +233,12 @@ function poseFields(pose: Pose, racket: boolean, who: string): Pose {
 function setEase(key: { ease?: Ease }, ease: Ease | undefined) {
   if (ease === undefined || ease === 'linear') delete key.ease;
   else key.ease = ease;
+}
+
+/** Sets a key's racket layer; the hand's default is left out. */
+function setFront(key: { racketFront?: boolean }, front: boolean, hand: RacketHand) {
+  if (front === defaultRacketFront(hand)) delete key.racketFront;
+  else key.racketFront = front;
 }
 
 /** How a figure moves from its last key to the next pose (`move`, `loop`). */
@@ -194,6 +254,14 @@ export interface MoveOptions {
   clear?: number;
   /** The body's easing over the whole move (default inOut). */
   ease?: Ease;
+  /**
+   * With a racket whose layer changes in this move: where (0 to 1 of the
+   * move's time) the racket takes the layer of the pose it moves to, at the
+   * first key from there on: the starting key at 0, the in-betweens at
+   * k/(keys + 1), the arrival at 1 (the default). Put the change where the
+   * racket is clear of the torso and the head, so nothing jumps.
+   */
+  layerAt?: number;
 }
 
 export class FigureTrack {
@@ -203,7 +271,18 @@ export class FigureTrack {
     readonly drill: Drill,
     readonly role: Role,
     readonly racket: boolean,
+    readonly racketHand: RacketHand = 'near',
   ) {}
+
+  /** The racket's layer when a pose names none: the hand's default. */
+  get front(): boolean {
+    return defaultRacketFront(this.racketHand);
+  }
+
+  /** The layer a key draws the racket on: its own, or the hand's default. */
+  private frontOf(key: FigureKey): boolean {
+    return key.racketFront ?? this.front;
+  }
 
   /** The time of the last key, 0 before the first. */
   get end(): number {
@@ -226,7 +305,7 @@ export class FigureTrack {
     }
     if (time > this.drill.duration)
       throw new Error(`${this.role}: a key at ${t} s is after the end of the loop`);
-    const key: FigureKey = { t: time, ...poseFields(pose, this.racket, `${this.role} at ${t} s`) };
+    const key: FigureKey = { t: time, ...poseFields(pose, this, `${this.role} at ${t} s`) };
     setEase(key, ease);
     this.keys.push(key);
     return this;
@@ -248,24 +327,38 @@ export class FigureTrack {
    * Closes the loop: the first key's pose again at the duration. Each angle
    * is written as the turn of it nearest the last key's (the format lets the
    * seam differ by whole turns), so a racket that has circled once comes
-   * round the short way. With `move` options the closing segment is a move.
+   * round the short way. With `move` options the closing segment is a move,
+   * whose in-betweens can take the first key's racket layer (`layerAt`). The
+   * closing key itself starts no segment, so it carries no layer.
    */
   loop(options?: MoveOptions): this {
     const first = this.keys[0];
     const last = this.keys[this.keys.length - 1];
     if (!first || !last) throw new Error(`${this.role}: nothing to loop yet`);
-    const close: Pose = { ...first };
+    const close: FigureKey = { ...first };
     for (const angle of BONE_ANGLES) close[angle] = wrapNear(first[angle], last[angle]);
     if (first.racket !== undefined && last.racket !== undefined)
       close.racket = wrapNear(first.racket, last.racket);
-    return options
-      ? this.move(this.drill.duration, close, options)
-      : this.at(this.drill.duration, close);
+    if (options) this.move(this.drill.duration, close, options);
+    else this.at(this.drill.duration, close);
+    delete this.keys[this.keys.length - 1]!.racketFront;
+    return this;
   }
 
-  /** The interpolated pose at `t`, as the app will draw it. */
+  /** The format's figure as it stands. */
+  private asFigure(): Figure {
+    return { role: this.role, racket: this.racket, racketHand: this.racketHand, keys: this.keys };
+  }
+
+  /**
+   * The interpolated pose at `t`, as the app will draw it: with a racket, in
+   * the figure's hand and on the layer drawn at `t`, so `sweetSpot` and the
+   * other racket helpers can take it.
+   */
   poseAt(t: number): Pose {
-    return figurePoseAt({ role: this.role, racket: this.racket, keys: this.keys }, t);
+    const pose: Pose = figurePoseAt(this.asFigure(), t);
+    if (!this.racket) return pose;
+    return { ...pose, racketHand: this.racketHand, racketFront: racketFrontAt(this.asFigure(), t) };
   }
 
   /**
@@ -313,6 +406,14 @@ export class FigureTrack {
     const lift = options.lift ?? 0.07;
     const clear = options.clear ?? 0.02;
     const kind = options.ease ?? 'inOut';
+    const layerAt = options.layerAt ?? 1;
+    if (!(layerAt >= 0 && layerAt <= 1))
+      throw new Error(`${this.role}: layerAt is 0 to 1, not ${layerAt}`);
+    // The racket's layer: the starting key's until `layerAt`, then the arriving pose's.
+    const was = this.frontOf(from);
+    const will = to.racketFront ?? this.front;
+    const layer = (u: number) => (u >= layerAt ? will : was);
+    if (this.racket) setFront(from, layer(0), this.racketHand);
     if (n === 0) {
       setEase(from, kind);
       return this.at(t, to);
@@ -323,7 +424,7 @@ export class FigureTrack {
     for (let k = 1; k <= n; k++) {
       const u = k / (n + 1);
       const s = easeOf(kind, u);
-      let pose = mix(from, to, s);
+      let pose: Pose = { ...mix(from, to, s), racketHand: this.racketHand, racketFront: layer(u) };
       for (const side of ['near', 'far'] as const)
         pose = placeFoot(pose, side, plans[side], s, lift, clear);
       this.at(from.t + (t - from.t) * u, pose, k === n ? last : undefined);
@@ -580,7 +681,10 @@ export class BallTrack {
 
 // ─── Poses ──────────────────────────────────────────────────────────────
 
-/** Between two poses: s = 0 is `a`, 1 is `b` (for an anticipation or an in-between). */
+/**
+ * Between two poses: s = 0 is `a`, 1 is `b` (for an anticipation or an
+ * in-between). The racket's hand and layer are `a`'s.
+ */
 export function mix(a: Pose, b: Pose, s: number): Pose {
   const out: Pose = { ...a };
   for (const field of ['x', 'y', 'facing', ...BONE_ANGLES] as const)
@@ -766,6 +870,28 @@ export function jointReport(anim: Animation): { problems: string[]; notes: strin
     for (const joint of [...runs.keys()]) close(joint);
   });
   return { problems, notes };
+}
+
+// ─── Framing ────────────────────────────────────────────────────────────
+
+/**
+ * The widest view, metres, that keeps the figures readable on the app's card
+ * (340 points wide): 9 m with one figure (6–8 m is better), 12 m with two.
+ * The format allows 3–30 m; these are the authoring rule.
+ */
+export const VIEW_WIDTH = { one: 9, two: 12 } as const;
+
+/**
+ * A warning when the view is wider than the figures allow (VIEW_WIDTH), or
+ * null: narrow it, compressing real distances, and say so in the drill's
+ * header comment.
+ */
+export function framingWarning(anim: Animation): string | null {
+  const width = anim.view[1] - anim.view[0];
+  const two = anim.figures.length > 1;
+  const most = two ? VIEW_WIDTH.two : VIEW_WIDTH.one;
+  if (!(width > most + 1e-9)) return null;
+  return `the view is ${Math.round(width * 100) / 100} m wide; at most ${most} m with ${two ? 'two figures' : 'one figure (6–8 m is better)'}, or the figures are too small on the card: narrow it, compress the real distances, and say so in the header comment`;
 }
 
 // ─── Speeds ─────────────────────────────────────────────────────────────

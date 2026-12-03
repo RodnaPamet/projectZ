@@ -19,9 +19,11 @@
  * is, which way the figure faces, and twelve ABSOLUTE bone angles in degrees
  * (thirteen with a racket). Between two keys every number is interpolated
  * linearly in the eased time fraction of the earlier key's `ease`; angles do
- * not wrap, so 350 → 370 is a small turn and 350 → 10 a big one. A ball is a
- * list of positions, each segment optionally lifted by a parabolic `arc`.
- * Props never move. Nothing else exists: no physics at run time, no
+ * not wrap, so 350 → 370 is a small turn and 350 → 10 a big one. Two things
+ * are discrete and belong to the segment that starts at a key, never
+ * interpolated: a ball's `hidden` and a racket's layer (`racketFront`). A
+ * ball is a list of positions, each segment optionally lifted by a parabolic
+ * `arc`. Props never move. Nothing else exists: no physics at run time, no
  * constraints, no randomness, so every renderer draws the same frame.
  *
  * ═══ ANGLES ═══
@@ -49,6 +51,14 @@ export type Role = (typeof ROLES)[number];
 export const BALL_KINDS = ['football', 'tennis'] as const;
 export type BallKind = (typeof BALL_KINDS)[number];
 
+/**
+ * The hand that holds a racket, as the camera sees the figure: `near` (the
+ * side facing the camera) or `far`. A right-handed player facing right holds
+ * it in the near hand; a right-handed partner facing left, in the far hand.
+ */
+export const RACKET_HANDS = ['near', 'far'] as const;
+export type RacketHand = (typeof RACKET_HANDS)[number];
+
 export const PROP_KINDS = [
   'cone',
   'disc',
@@ -70,8 +80,9 @@ export type PropSide = 'right' | 'left';
 export type Point = [number, number];
 
 /**
- * A figure at one instant: a key without its time and easing. The authoring
- * toolkit's poses are these, and the sampler answers one per figure.
+ * A figure at one instant: a key without its time, easing and racket layer.
+ * The sampler answers one per figure (and the layer beside it); the
+ * authoring toolkit's poses extend it (scripts/drills/ik.ts).
  */
 export interface Pose {
   /** The pelvis in the world. */
@@ -93,7 +104,7 @@ export interface Pose {
   farThigh: number;
   farShin: number;
   farFoot: number;
-  /** The racket's direction from the near hand; on every key of a figure that holds one. */
+  /** The racket's direction from the grip; on every key of a figure that holds one. */
   racket?: number;
 }
 
@@ -116,14 +127,24 @@ export type BoneAngle = (typeof BONE_ANGLES)[number];
 
 export interface FigureKey extends Pose {
   t: number;
+  /**
+   * The racket's layer for the segment that STARTS at this key: true on top
+   * (after the near arm), false behind the torso (after the far arm and leg,
+   * before the torso). When absent, `defaultRacketFront` of the figure's
+   * hand. Discrete, like a ball's `hidden`: never interpolated. Only on a
+   * figure that holds a racket.
+   */
+  racketFront?: boolean;
   /** The easing of the segment that STARTS at this key; `linear` when absent. */
   ease?: Ease;
 }
 
 export interface Figure {
   role: Role;
-  /** A racket in the near hand; every key then carries a `racket` angle. */
+  /** A racket in the hand `racketHand` names; every key then carries a `racket` angle. */
   racket: boolean;
+  /** The hand that holds the racket; `near` when absent. Only with `racket: true`. */
+  racketHand?: RacketHand;
   keys: FigureKey[];
 }
 
@@ -162,6 +183,12 @@ export interface Animation {
   format: typeof FIGURE_FORMAT;
   /** One loop, seconds. */
   duration: number;
+  /**
+   * The moment that best shows the drill as a still, seconds in
+   * [0, duration): the app shows it under Reduce Motion and before the
+   * animation starts, the preview page as the thumbnail. `posterTime`.
+   */
+  poster?: number;
   /** [xMin, xMax]: the frame's width in the world; its height is 9/16 of it. */
   view: [number, number];
   surface: Surface;
@@ -200,7 +227,7 @@ export const RIG = {
 /** The pelvis of a figure standing straight on flat feet: 0.44 + 0.43 + 0.04. */
 export const STANDING_PELVIS_Y = RIG.thigh + RIG.shin + RIG.sole;
 
-/** The racket, along its direction d from the near hand centre G. */
+/** The racket, along its direction d from the grip G: the hand centre of the arm that holds it. */
 export const RACKET = {
   /** butt = G − 0.07·d */
   butt: 0.07,
@@ -223,8 +250,28 @@ export const STROKE = {
   foot: 0.08,
 } as const;
 
-/** Drawn radius, metres. The tennis ball is bigger than life, so it reads. */
-export const BALL_RADIUS: Readonly<Record<BallKind, number>> = { football: 0.11, tennis: 0.05 };
+/**
+ * Drawn radius, metres; a ball on the ground has its centre at y = its
+ * radius. The tennis ball is about twice life size (0.034 real), so it reads
+ * on a phone, and it is drawn on a soft halo (svg.ts `DRAWING.haloRadius`).
+ */
+export const BALL_RADIUS: Readonly<Record<BallKind, number>> = { football: 0.11, tennis: 0.065 };
+
+/**
+ * The racket's layer when a key names none: in front (true) for a near-hand
+ * racket, behind the torso (false) for a far-hand one.
+ */
+export function defaultRacketFront(hand: RacketHand | undefined): boolean {
+  return hand !== 'far';
+}
+
+/** The poster's time when an animation names none, as a fraction of its duration. */
+export const POSTER_DEFAULT = 0.4;
+
+/** The animation's poster frame, seconds: its `poster`, or 0.4 · duration. */
+export function posterTime(anim: Pick<Animation, 'duration' | 'poster'>): number {
+  return anim.poster ?? POSTER_DEFAULT * anim.duration;
+}
 
 /**
  * Every colour of the drawing (docs/drills.md, "Drawing"). The stage is dark
@@ -316,7 +363,7 @@ export interface Joints {
 
 export interface RacketJoints {
   butt: Point;
-  /** The near hand's centre: where the racket is held. */
+  /** The centre of the hand that holds it (the figure's `racketHand`). */
   grip: Point;
   throat: Point;
   /** The head's centre. */
@@ -349,9 +396,9 @@ const along = (from: Point, length: number, dir: Point): Point => [
  * Every joint of `pose` in world metres, with exactly the formulas of
  * docs/drills.md: computed in the figure's own frame from the pelvis, then
  * X = x + facing · x_local, Y = y + y_local. The racket's points come with a
- * `racket` angle.
+ * `racket` angle, from the grip: the centre of the `racketHand` hand.
  */
-export function forwardKinematics(pose: Pose): Joints {
+export function forwardKinematics(pose: Pose, racketHand: RacketHand = 'near'): Joints {
   const pelvis: Point = [0, 0];
   const torso = up(pose.torso);
   const neck = along(pelvis, RIG.neck, torso);
@@ -398,7 +445,7 @@ export function forwardKinematics(pose: Pose): Joints {
   };
   if (pose.racket !== undefined) {
     const d = down(pose.racket);
-    const grip = near.hand;
+    const grip = racketHand === 'far' ? far.hand : near.hand;
     joints.racket = {
       butt: world(along(grip, -RACKET.butt, d)),
       grip: world(grip),
@@ -459,6 +506,16 @@ function segmentAt<K extends { t: number; ease?: Ease }>(keys: readonly K[], t: 
   return { a, b, s: ease(a.ease, u) };
 }
 
+/**
+ * Whether a figure's racket is drawn in front at `t` (seconds into the
+ * loop): the `racketFront` of the key that starts the segment `t` is in (at a
+ * key's own time, that key's), or the hand's default. Never interpolated.
+ */
+export function racketFrontAt(figure: Figure, t: number): boolean {
+  const { a } = segmentAt(figure.keys, t);
+  return typeof a.racketFront === 'boolean' ? a.racketFront : defaultRacketFront(figure.racketHand);
+}
+
 /** A figure's interpolated pose at `t` (seconds into the loop). */
 export function figurePoseAt(figure: Figure, t: number): Pose {
   const { a, b, s } = segmentAt(figure.keys, t);
@@ -487,6 +544,11 @@ export function figurePoseAt(figure: Figure, t: number): Pose {
 export interface FigureFrame {
   role: Role;
   facing: number;
+  /**
+   * Only for a figure that holds a racket: true when the racket is drawn on
+   * top (after the near arm), false behind the torso (`racketFrontAt`).
+   */
+  racketFront?: boolean;
   /** The interpolated key. */
   key: Pose;
   joints: Joints;
@@ -518,16 +580,24 @@ export function ballAt(ball: Ball, t: number): BallFrame {
 
 /**
  * The whole scene at time `t`, which wraps modulo the duration: every figure
- * (its role, facing, interpolated key and joints) and every ball. This is the
- * function the iOS port reproduces against the golden samples.
+ * (its role, facing, racket layer, interpolated key and joints) and every
+ * ball. This is the function the iOS port reproduces against the golden
+ * samples.
  */
 export function sampleAnimation(anim: Animation, t: number): Frame {
   const at = loopTime(anim.duration, t);
   return {
     t: at,
-    figures: anim.figures.map((figure) => {
+    figures: anim.figures.map((figure): FigureFrame => {
       const key = figurePoseAt(figure, at);
-      return { role: figure.role, facing: key.facing, key, joints: forwardKinematics(key) };
+      const hand: RacketHand = figure.racketHand === 'far' ? 'far' : 'near';
+      return {
+        role: figure.role,
+        facing: key.facing,
+        ...(figure.racket === true ? { racketFront: racketFrontAt(figure, at) } : {}),
+        key,
+        joints: forwardKinematics(key, hand),
+      };
     }),
     balls: anim.balls.map((ball) => ballAt(ball, at)),
   };
@@ -556,6 +626,7 @@ const metres = (n: number) => String(Math.round(n * 1000) / 1000);
 const ANIMATION_FIELDS = [
   'format',
   'duration',
+  'poster',
   'view',
   'surface',
   'props',
@@ -563,9 +634,9 @@ const ANIMATION_FIELDS = [
   'balls',
   'cues',
 ];
-const FIGURE_FIELDS = ['role', 'racket', 'keys'];
+const FIGURE_FIELDS = ['role', 'racket', 'racketHand', 'keys'];
 const KEY_NUMBERS = ['x', 'y', 'facing', ...BONE_ANGLES] as const;
-const KEY_FIELDS = ['t', ...KEY_NUMBERS, 'racket', 'ease'];
+const KEY_FIELDS = ['t', ...KEY_NUMBERS, 'racket', 'racketFront', 'ease'];
 const BALL_FIELDS = ['kind', 'keys'];
 const BALL_KEY_FIELDS = ['t', 'x', 'y', 'arc', 'hidden', 'ease'];
 const CUE_FIELDS = ['t', 'step'];
@@ -697,6 +768,12 @@ export function validateAnimation(raw: unknown, options: ValidateOptions = {}): 
       `"duration" must be ${LIMITS.minDuration} to ${LIMITS.maxDuration} seconds: ${show(a.duration)}`,
     );
   }
+  if (
+    a.poster !== undefined &&
+    !(isNumber(a.poster) && a.poster >= 0 && (duration === null || a.poster < duration))
+  ) {
+    problems.push(`"poster" must be a time in [0, duration): ${show(a.poster)}`);
+  }
 
   const view = a.view;
   let xMin = 0;
@@ -776,6 +853,13 @@ export function validateAnimation(raw: unknown, options: ValidateOptions = {}): 
       if (!isOneOf(ROLES, f.role))
         problems.push(`${where}.role is not player or partner: ${show(f.role)}`);
       if (typeof f.racket !== 'boolean') problems.push(`${where}.racket must be true or false`);
+      if (f.racketHand !== undefined) {
+        if (!isOneOf(RACKET_HANDS, f.racketHand)) {
+          problems.push(`${where}.racketHand must be near or far: ${show(f.racketHand)}`);
+        } else if (f.racket !== true) {
+          problems.push(`${where}.racketHand is set, but the figure holds no racket`);
+        }
+      }
       const keys = Array.isArray(f.keys) ? f.keys : null;
       if (keys === null || keys.length < 2) {
         problems.push(`${where}.keys must hold at least two`);
@@ -806,6 +890,13 @@ export function validateAnimation(raw: unknown, options: ValidateOptions = {}): 
         } else if (f.racket !== true && key.racket !== undefined) {
           // Nothing would draw it: most likely "racket": true was forgotten.
           problems.push(`${at}.racket is set, but the figure holds no racket`);
+        }
+        if (key.racketFront !== undefined) {
+          if (typeof key.racketFront !== 'boolean') {
+            problems.push(`${at}.racketFront must be true or false`);
+          } else if (f.racket !== true) {
+            problems.push(`${at}.racketFront is set, but the figure holds no racket`);
+          }
         }
         checkEase(key, at, problems);
       });
