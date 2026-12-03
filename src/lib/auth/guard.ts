@@ -165,6 +165,9 @@ const PUBLIC_PATTERNS: RegExp[] = [
   // A sport's fact of the week (owner 2026-11-13): the same for everyone and
   // about no one. One segment for the sport, then the literal.
   /^\/api\/v1\/sports\/[^/]+\/fact$/,
+  // A sport's drills (owner 2026-12-03): the same for everyone and about no
+  // one, like the fact. One segment for the sport, then the literal.
+  /^\/api\/v1\/sports\/[^/]+\/drills$/,
   // The orchestrator's probes. These are the paths that EXIST — `/api/livez`
   // and `/api/readyz` were listed here for a while and are not routes, which
   // meant readiness was public only by accident, via the `allow` default.

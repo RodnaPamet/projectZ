@@ -1,0 +1,173 @@
+{
+  "sport": "FOOTBALL",
+  "drills": [
+    {
+      "id": "fb-fixture-pass",
+      "partner": false,
+      "level": "easy",
+      "minutes": 8,
+      "equipment": ["ball", "wall"],
+      "bg": {
+        "title": "Пас в стена",
+        "goal": "Подавай точно с вътрешната част на стъпалото.",
+        "steps": [
+          "Застани на 5 м от стената.",
+          "Подай по земята.",
+          "Спри топката, когато се върне."
+        ],
+        "tips": ["Гледай топката до допира."],
+        "safety": "Избери здрава стена далеч от прозорци."
+      },
+      "en": {
+        "title": "Wall pass",
+        "goal": "Pass accurately with the inside of your foot.",
+        "steps": [
+          "Stand 5 m from the wall.",
+          "Pass along the ground.",
+          "Stop the ball as it comes back."
+        ],
+        "tips": ["Watch the ball onto your foot."],
+        "safety": "Use a solid wall away from windows."
+      },
+      "sources": ["https://example.org/drills/wall-pass"],
+      "animation": {
+        "format": "playerz-figure/1",
+        "duration": 4,
+        "poster": 1,
+        "view": [-1, 6],
+        "surface": "grass",
+        "props": [
+          {
+            "kind": "wall",
+            "x": 5,
+            "side": "right"
+          }
+        ],
+        "figures": [
+          {
+            "role": "player",
+            "racket": false,
+            "keys": [
+              {
+                "t": 0,
+                "x": 0,
+                "y": 0.91,
+                "facing": 1,
+                "torso": 0,
+                "head": 0,
+                "nearUpperArm": -10,
+                "nearForearm": 0,
+                "farUpperArm": 10,
+                "farForearm": 0,
+                "nearThigh": 0,
+                "nearShin": 0,
+                "nearFoot": 90,
+                "farThigh": 0,
+                "farShin": 0,
+                "farFoot": 90,
+                "ease": "inOut"
+              },
+              {
+                "t": 1,
+                "x": 0,
+                "y": 0.91,
+                "facing": 1,
+                "torso": 5,
+                "head": 0,
+                "nearUpperArm": -10,
+                "nearForearm": 0,
+                "farUpperArm": 10,
+                "farForearm": 0,
+                "nearThigh": 25,
+                "nearShin": 5,
+                "nearFoot": 70,
+                "farThigh": 0,
+                "farShin": 0,
+                "farFoot": 90,
+                "ease": "out"
+              },
+              {
+                "t": 2,
+                "x": 0,
+                "y": 0.91,
+                "facing": 1,
+                "torso": 0,
+                "head": 0,
+                "nearUpperArm": -10,
+                "nearForearm": 0,
+                "farUpperArm": 10,
+                "farForearm": 0,
+                "nearThigh": 0,
+                "nearShin": 0,
+                "nearFoot": 90,
+                "farThigh": 0,
+                "farShin": 0,
+                "farFoot": 90
+              },
+              {
+                "t": 4,
+                "x": 0,
+                "y": 0.91,
+                "facing": 1,
+                "torso": 0,
+                "head": 0,
+                "nearUpperArm": -10,
+                "nearForearm": 0,
+                "farUpperArm": 10,
+                "farForearm": 0,
+                "nearThigh": 0,
+                "nearShin": 0,
+                "nearFoot": 90,
+                "farThigh": 0,
+                "farShin": 0,
+                "farFoot": 90
+              }
+            ]
+          }
+        ],
+        "balls": [
+          {
+            "kind": "football",
+            "keys": [
+              {
+                "t": 0,
+                "x": 0.62,
+                "y": 0.11
+              },
+              {
+                "t": 1,
+                "x": 0.62,
+                "y": 0.11,
+                "ease": "out"
+              },
+              {
+                "t": 2.2,
+                "x": 4.89,
+                "y": 0.11
+              },
+              {
+                "t": 4,
+                "x": 0.62,
+                "y": 0.11
+              }
+            ]
+          }
+        ],
+        "cues": [
+          {
+            "t": 0,
+            "step": 0
+          },
+          {
+            "t": 0.8,
+            "step": 1
+          },
+          {
+            "t": 2.2,
+            "step": 2
+          }
+        ]
+      }
+    }
+  ]
+}

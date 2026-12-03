@@ -1,0 +1,736 @@
+[
+  {
+    "id": "fb-sole-taps",
+    "partner": false,
+    "level": "easy",
+    "minutes": 5,
+    "equipment": ["ball"],
+    "skill": "ball mastery",
+    "bg": {
+      "title": "Докосвания с подметката",
+      "goal": "За бързи и леки крака докосвай топката отгоре с подметката, без да я изпускаш.",
+      "steps": [
+        "Застани точно зад топката със свити колене. Тежестта ти е на предната част на стъпалата.",
+        "Докосни леко топката отгоре с предната част на подметката, точно под пръстите. После смени крака с малък подскок и докосни с другия.",
+        "Направи 3 серии по 30 секунди с 30 секунди почивка между тях. Брой докосванията във всяка серия и се опитай да подобриш рекорда си.",
+        "След това прави същото в движение: с всяко докосване побутвай топката леко напред. След 5 м се върни по същия начин, заднешком."
+      ],
+      "tips": [
+        "Не стъпвай върху топката. Подметката само я докосва отгоре и веднага се връща на земята.",
+        "Вдигай коленете и дръж стъпалата насочени напред, сякаш тичаш на място."
+      ],
+      "safety": "Докосвай, не стъпвай. Ако стъпиш върху топката, тя може да се изплъзне и да ти навехне глезена."
+    },
+    "en": {
+      "title": "Sole taps on the ball",
+      "goal": "Get quick, light feet by tapping the top of the ball with the sole of each foot in turn, keeping the ball under control.",
+      "steps": [
+        "Stand just behind the ball with your knees bent and your weight on the balls of your feet.",
+        "Tap the top of the ball lightly with the front of one sole, just under the toes, then switch feet with a small hop and tap with the other.",
+        "Do 3 sets of 30 seconds with 30 seconds' rest. Count your taps in each set and try to beat your best.",
+        "Then tap on the move: nudge the ball a little forward with each tap for 5 m, then come back the same way, moving backwards."
+      ],
+      "tips": [
+        "Touch the ball, don't stand on it: the sole just brushes the top and goes straight back down.",
+        "Lift your knees and keep your toes pointing forward, as if you were running on the spot."
+      ],
+      "safety": "Tap, don't step: if you put your weight on the ball it can roll under your foot and twist your ankle."
+    },
+    "sources": [
+      "https://www.sportplan.net/drills/Football/Technique-video/Toe-Taps-Level-1-MF0001.jsp",
+      "https://playfootball.com.au/sites/play/files/2020-01/MiniRoos-Activity-Guide.pdf",
+      "https://www.thefa.com/-/media/thefacom-new/files/get-involved/footballs-staying-home/extra-time/me-and-my-ball-challenges.ashx"
+    ],
+    "animation": {
+      "loopSeconds": 4,
+      "camera": "Side view at hip height. The player faces right, standing just behind a still ball about 0.3 m in front of the toes. Frame about 4.5 m wide, so the whole figure fits and the feet and the ball still read large.",
+      "props": [],
+      "moments": [
+        "0.0 s: the front of the near sole rests lightly on top of the still ball, the foot about level; the far foot on the ground, knees bent, arms in a running carriage",
+        "0.25 s: a small hop switches the feet: the near foot drops back to the ground as the far knee lifts",
+        "0.5 s: the front of the far sole rests lightly on top of the ball; the near foot on the ground",
+        "0.75 s: the hop switches back: the far foot drops as the near knee lifts",
+        "1.0 s: the near sole on the ball again, as at 0.0 s; the cycle repeats to 4.0 s and the ball never moves"
+      ],
+      "mustShow": [
+        "only the front of the sole touches the top of the ball, lightly, with the foot about level",
+        "the feet alternate with a small hop between taps",
+        "knees lift, toes point forward, and the ball stays still"
+      ]
+    }
+  },
+  {
+    "id": "fb-wall-pass",
+    "partner": false,
+    "level": "easy",
+    "minutes": 8,
+    "equipment": ["ball", "wall"],
+    "skill": "passing",
+    "bg": {
+      "title": "Пасове към стена",
+      "goal": "Подавай силно и точно с вътрешната част на стъпалото и спирай топката, за да подадеш пак.",
+      "steps": [
+        "Застани на около 5 м от здрава стена, с топката в краката си.",
+        "Подай по земята с вътрешната част на стъпалото. Опорният крак е до топката и сочи към стената. Стегни глезена.",
+        "Спри топката с вътрешната част на стъпалото, когато се върне. При допира отдръпни крака леко назад. Направи по 20 паса с всеки крак.",
+        "После спирай с единия крак и подавай с другия. Накрая подавай с едно докосване. Когато напреднеш, застани на 8 м."
+      ],
+      "tips": [
+        "Удряй топката в средата и довършвай движението към стената. Така тя се търкаля по земята, без да подскача.",
+        "Дръж главата неподвижна. Гледай топката до самия допир, и при пас, и при спиране."
+      ],
+      "safety": "Избери здрава стена далеч от прозорци, коли и хора. Подавай само по земята."
+    },
+    "en": {
+      "title": "Inside-foot wall passes",
+      "goal": "Pass firmly and accurately with the inside of either foot, and control the rebound so you are ready to pass again.",
+      "steps": [
+        "Stand about 5 m from a solid wall with the ball at your feet.",
+        "Pass along the ground with the inside of your foot: standing foot beside the ball, pointing at the wall, and the passing ankle locked.",
+        "Stop the rebound with the inside of your foot, drawing it back as the ball arrives. Do 20 passes with each foot.",
+        "Then control with one foot and pass with the other, and finally pass back first time. Step back to 8 m as you improve."
+      ],
+      "tips": [
+        "Strike through the middle of the ball and follow through toward the wall, so the ball rolls flat instead of bouncing.",
+        "Keep your head steady and watch the ball onto your foot, both when you pass and when you control."
+      ],
+      "safety": "Use a solid wall away from windows, cars and people, and keep your passes on the ground."
+    },
+    "sources": [
+      "https://www.usyouthsoccer.org/wp-content/uploads/sites/160/2023/09/2017-Skills-School-Manual.pdf",
+      "https://static1.squarespace.com/static/5cad348a0b77bdfe29d6fa6e/t/5e796124346acd237f0792d9/1585013034943/Backyard+Games+PDF+for+F+downsized.pdf",
+      "https://www.soccercoachweekly.net/practice-plans/pass-and-control-with-both-feet/"
+    ],
+    "animation": {
+      "loopSeconds": 6,
+      "camera": "Side view. The player faces right toward a wall about 5 m away. Frame about 8 m wide, from 1.5 m behind the player to just past the wall, so the whole path of the ball is in view.",
+      "props": ["wall about 5 m to the right of the player, its face toward the player"],
+      "moments": [
+        "0.0 s: set position: the ball still just in front, the standing (far) foot planted beside it, pointing at the wall",
+        "0.4 s: the near leg swings back from the hip, short and compact, ankle locked with the toes slightly up",
+        "0.7 s: the near foot strikes through the middle of the ball and follows through a little toward the wall; the ball rolls along the ground",
+        "1.5 s: the ball hits the wall and rolls back; the player resets on the balls of the feet",
+        "2.5 s: the near foot meets the rebound in front and gives backward, stopping the ball in front of the body",
+        "3.0 s: the same pass and control with the far foot (the near foot now stands), ending in the start pose at 6.0 s"
+      ],
+      "mustShow": [
+        "standing foot planted beside the ball, pointing at the wall",
+        "a short swing from the hip, ankle locked with the toes slightly up, through the middle of the ball and on toward the wall",
+        "the receiving foot meets the rebound in front and gives backward to cushion it"
+      ]
+    }
+  },
+  {
+    "id": "fb-juggling",
+    "partner": false,
+    "level": "easy",
+    "minutes": 10,
+    "equipment": ["ball"],
+    "skill": "juggling",
+    "bg": {
+      "title": "Жонглиране с крака",
+      "goal": "Развий усет за топката: подбивай я с горната част на стъпалото, първо с отскок, после без.",
+      "steps": [
+        "Пусни топката от ръцете си и я остави да отскочи веднъж. Подбий я право нагоре до кръста с горната част на стъпалото и я хвани.",
+        "След това продължи, без да я хващаш: удар, отскок, удар. После по 2 удара на отскок, след това по 3.",
+        "Щом стигнеш 5 удара на отскок, жонглирай без отскок. Първо само с десния крак, после само с левия, накрая редувай краката.",
+        "Направи 4 кръга по 2 минути. Във всеки кръг запомни най-добрата си серия и се опитай да подобриш рекорда си."
+      ],
+      "tips": [
+        "Стегни глезена и дръж стъпалото хоризонтално под топката. Движението идва от коляното, без голям замах.",
+        "Тежестта ти е на предната част на стъпалата. Дръж топката ниско, между коляното и кръста."
+      ]
+    },
+    "en": {
+      "title": "Juggling with the laces",
+      "goal": "Build a soft, steady touch by keeping the ball up with your laces, first with a bounce between kicks, then without.",
+      "steps": [
+        "Drop the ball from your hands, let it bounce once, then kick it straight up to waist height with your laces and catch it.",
+        "Next, keep it going without catching: kick, bounce, kick. Then do two kicks for each bounce, then three.",
+        "When you manage five kicks per bounce, juggle with no bounce: right foot only, left foot only, then alternate feet.",
+        "Play 4 rounds of 2 minutes. Count your best run in each round and try to beat your record."
+      ],
+      "tips": [
+        "Lock your ankle with the foot level, so your laces make a flat surface under the ball; lift it from the knee, not with a big swing.",
+        "Stay on the balls of your feet and keep the ball low, between knee and waist height."
+      ]
+    },
+    "sources": [
+      "https://www.fifatrainingcentre.com/en/practice/grassroots/8-to-12/volley-technique.php",
+      "https://www.soccercoachweekly.net/coaching-advice/the-art-of-the-keepy-uppy"
+    ],
+    "animation": {
+      "loopSeconds": 4,
+      "camera": "Side view. The player faces right; the ball rises and falls straight up and down about 0.4 m in front of the body. Frame about 4.5 m wide, so the whole figure and the top of the ball's flight fit.",
+      "props": [],
+      "moments": [
+        "0.0 s: the ball rises off a bounce in front; weight on the far foot, the near knee lifting",
+        "0.1 s: the near foot meets the ball at shin height, foot level and ankle locked, laces under the ball",
+        "0.5 s: the ball at the top, about waist height; the near foot back on the ground",
+        "1.0 s: the ball bounces in front; the far knee lifts",
+        "1.1 s: the far foot kicks it up the same way",
+        "2.0 s: the ball bounces again; the two-kick cycle repeats once more to 4.0 s"
+      ],
+      "mustShow": [
+        "ankle locked with the foot level, so the laces form a flat surface under the ball",
+        "the kick comes from a lifting knee, not a big swing",
+        "the ball goes straight up to about waist height, with one bounce between kicks"
+      ]
+    }
+  },
+  {
+    "id": "fb-throw-in",
+    "partner": true,
+    "level": "easy",
+    "minutes": 8,
+    "equipment": ["ball", "cones"],
+    "skill": "throw-in",
+    "bg": {
+      "title": "Тъч към партньор",
+      "goal": "Изпълни тъч по правилата, с двете ръце иззад главата, точно в краката на партньора.",
+      "steps": [
+        "Отбележи линия с 2 конуса. Застани точно зад нея, срещу партньора на 6 м. Краката са разтворени или единият е малко напред.",
+        "Хвани топката с двете ръце, с разперени пръсти отзад. Изнеси я зад главата, свий колене и леко извий гърба.",
+        "Хвърли с двете ръце едновременно и пусни топката, когато е над главата. Ръцете продължават към краката на партньора. Двата крака остават на земята.",
+        "Партньорът следи краката ти, спира топката и ти я връща. След 10 тъча смени ролите. После опитай от 10 м или хвърляй по конус и брой попаденията."
+      ],
+      "tips": [
+        "Силата идва от краката и гърба, когато се изправяш. Ръцете само довършват хвърлянето.",
+        "Пусни топката от двете ръце едновременно. Така тя лети право и не завива встрани."
+      ],
+      "safety": "Първо загрей раменете и гърба. Цели се в краката на партньора, никога в главата."
+    },
+    "en": {
+      "title": "Throw-ins to a partner",
+      "goal": "Take a legal throw-in with both hands from behind your head, keeping both feet on the ground, and land it at your partner's feet.",
+      "steps": [
+        "Mark a line with two cones and stand just behind it, facing your partner 6 m away, feet apart or one foot a little in front.",
+        "Hold the ball with both hands, fingers spread behind it. Take it back behind your head, bend your knees and arch your back a little.",
+        "Throw with both arms at once and let go once the ball is over your head, following through to your partner's feet. Keep both feet down.",
+        "Your partner checks your feet, stops the ball and tosses it back. Swap after 10 throws; then try 10 m, or aim at a cone and count hits."
+      ],
+      "tips": [
+        "The power comes from your legs and back as you uncurl; your arms only finish the throw.",
+        "Let the ball leave both hands at the same time, so it flies straight without spinning to one side."
+      ],
+      "safety": "Warm up your shoulders and back first, and aim at your partner's feet, never at the head."
+    },
+    "sources": [
+      "https://www.usyouthsoccer.org/wp-content/uploads/sites/160/2023/09/2017-Skills-School-Manual.pdf",
+      "https://coachingamericansoccer.com/introductions-to-soccer-skills/soccer-throw-in/",
+      "https://www.theifab.com/laws/latest/the-throw-in/"
+    ],
+    "animation": {
+      "loopSeconds": 6,
+      "camera": "Side view. The player stands on the left facing right, just behind the line; the partner stands 6 m away on the right, facing left. Frame about 9 m wide, from 1.5 m behind the player to 1.5 m beyond the partner.",
+      "props": [
+        "cone about 0.3 m in front of the player's front foot, marking the line (the second cone hides behind it)"
+      ],
+      "moments": [
+        "0.0 s: the player holds the ball in both hands at chest height, knees soft, the near foot a little in front, both feet flat",
+        "0.5 s: both hands take the ball back behind the head, elbows bent, back arched a little, knees bent; the back heel lifts, its toes stay down",
+        "0.9 s: the legs straighten and the chest and both arms whip forward; the ball comes up over the top of the head",
+        "1.0 s: the ball leaves both hands just in front of and above the head; both feet still on the ground",
+        "1.2 s: the arms follow through toward the partner's feet; the ball flies in a low arc",
+        "1.9 s: the ball lands just in front of the partner, who stops it with the sole",
+        "3.0 s: the partner picks the ball up and tosses it back underarm; the player catches it at chest height at 4.0 s",
+        "6.0 s: both back in the start pose, the player holding the ball at chest height"
+      ],
+      "mustShow": [
+        "the ball starts from behind the head and is released over the head with both hands, never from in front",
+        "both feet stay on the ground until the ball has left the hands (the back toe may drag)",
+        "knees bend and the back arches, then legs and trunk drive forward and the arms follow through to the partner"
+      ]
+    }
+  },
+  {
+    "id": "fb-aerial-control",
+    "partner": false,
+    "level": "medium",
+    "minutes": 8,
+    "equipment": ["ball"],
+    "skill": "aerial control",
+    "bg": {
+      "title": "Спиране на топка от въздуха",
+      "goal": "Спирай падаща топка с бедрото или горната част на стъпалото точно в краката си.",
+      "steps": [
+        "Дръж топката пред гърдите и я пусни. Посрещни я с вдигнато бедро и го отпусни надолу, щом топката го докосне.",
+        "Направи по 10 с всяко бедро. После хвърли топката над главата си и я спри по същия начин.",
+        "След това опитай с горната част на стъпалото. Вдигни крака срещу топката, със стегнат глезен и хоризонтално стъпало. Свали го с топката, за да падне меко.",
+        "Хвърли 10 пъти и брой точки. Ако топката спре до 1 крачка от теб – 2 точки, до 2 крачки – 1 точка. Опитай се да подобриш резултата си."
+      ],
+      "tips": [
+        "Застани под топката навреме и се отпусни. При допира бедрото или стъпалото поддава и топката губи скорост.",
+        "Посрещай топката със средата на бедрото, не с коляното. Дръж главата неподвижна и гледай топката."
+      ]
+    },
+    "en": {
+      "title": "Control a dropping ball",
+      "goal": "Control a ball dropping from the air with your thigh or your laces, so it lands at your feet instead of bouncing away.",
+      "steps": [
+        "Hold the ball at chest height and drop it. Raise one thigh to meet it and let the thigh drop as the ball lands on it.",
+        "Do 10 with each thigh, then throw the ball above head height and control it the same way.",
+        "Next, use your laces: lift your foot to meet the ball, ankle firm and the top of the foot flat, and lower it with the ball so it lands softly.",
+        "Score 10 throws: 2 points if the ball stops within one step of you, 1 point within two steps. Try to beat your score."
+      ],
+      "tips": [
+        "Get under the ball early, then relax: the thigh or foot gives way on contact so the ball loses its speed.",
+        "Use the middle of the thigh, not the knee, and keep your head steady with your eyes on the ball."
+      ]
+    },
+    "sources": [
+      "https://www.soccercoachweekly.net/practice-plans/smart-sessions-core-skills/thigh-control",
+      "https://www.usyouthsoccer.org/wp-content/uploads/sites/160/2023/09/2017-Skills-School-Manual.pdf"
+    ],
+    "animation": {
+      "loopSeconds": 5,
+      "camera": "Side view. The player faces right and throws the ball straight up; it comes down just in front of the body. Frame about 7.5 m wide so the whole throw stays in view (the top of the frame is about 3.4 m up; the ball peaks near 3 m).",
+      "props": [],
+      "moments": [
+        "0.0 s: standing, holding the ball in both hands at chest height",
+        "0.4 s: throws the ball straight up, above head height",
+        "1.3 s: the ball dropping; weight on the bent standing leg, the receiving thigh rising toward horizontal",
+        "1.6 s: the ball lands on the middle of the thigh; the thigh starts to give downward",
+        "1.9 s: the thigh lowered; the ball drops softly in front of the feet",
+        "2.6 s: the ball still at the feet; the player bends and picks it up",
+        "5.0 s: back to standing with the ball held at chest height"
+      ],
+      "mustShow": [
+        "standing leg bent, the receiving thigh raised toward horizontal under the ball",
+        "the thigh gives downward on contact so the ball drops softly",
+        "the ball ends at the player's feet instead of bouncing away"
+      ]
+    }
+  },
+  {
+    "id": "fb-running-with-ball",
+    "partner": false,
+    "level": "medium",
+    "minutes": 10,
+    "equipment": ["ball", "cones"],
+    "skill": "dribbling",
+    "bg": {
+      "title": "Бързо водене на топката",
+      "goal": "Бутай топката напред с горната част на стъпалото и спринтирай след нея с вдигната глава.",
+      "steps": [
+        "Сложи 2 конуса на 20 м един от друг и застани с топката до единия.",
+        "Бутни топката няколко метра напред с горната част на стъпалото. Догони я със спринт и я бутни пак, без да губиш ритъм.",
+        "Близо до другия конус намали с по-малки докосвания. Заобиколи конуса с топката и се върни по същия начин.",
+        "Бягай 6 пъти до другия конус и обратно, с 30 секунди почивка след всеки път. Засичай времето си. На всяко второ бягане води с другия крак."
+      ],
+      "tips": [
+        "Докосвай топката в естествената си крачка. Не удължавай и не скъсявай крачките, за да я стигнеш.",
+        "Гледай топката, когато я докосваш. Докато се търкаля, вдигни глава, сякаш търсиш на кого да подадеш."
+      ],
+      "safety": "Загрей с леко тичане, преди да спринтираш. Спри, ако усетиш дърпане в задното бедро."
+    },
+    "en": {
+      "title": "Running with the ball",
+      "goal": "Cover ground fast with the ball by pushing it ahead with your laces and sprinting onto it, head up between touches.",
+      "steps": [
+        "Put two cones 20 m apart and start at one of them with the ball.",
+        "Push the ball a few metres ahead with the laces of your running foot, sprint onto it, and push it again in stride.",
+        "Near the far cone, slow down with smaller touches, take the ball round the cone and run back the same way.",
+        "Do 6 there-and-back runs with 30 seconds' rest after each. Time every run, and use your other foot on every second run."
+      ],
+      "tips": [
+        "Touch the ball in your natural running stride; don't stretch or chop your steps to reach it.",
+        "Look at the ball as you touch it, then look up while it rolls, as if searching for a pass."
+      ],
+      "safety": "Warm up with easy jogging before you sprint, and stop if you feel a pull in the back of your thigh."
+    },
+    "sources": [
+      "https://www.usyouthsoccer.org/wp-content/uploads/sites/160/2023/09/2017-Skills-School-Manual.pdf",
+      "https://static1.squarespace.com/static/5cad348a0b77bdfe29d6fa6e/t/5e796124346acd237f0792d9/1585013034943/Backyard+Games+PDF+for+F+downsized.pdf"
+    ],
+    "animation": {
+      "loopSeconds": 8,
+      "camera": "Side view. The player runs left to right between two cones, then back. The cones are about 12 m apart in the frame (closer than the 20 m in the text) so the figure stays large; frame about 15 m wide.",
+      "props": ["cone at the left end", "cone about 12 m to the right of it"],
+      "moments": [
+        "0.0 s: at the left cone facing right; first push with the laces of the near foot, toes down",
+        "0.6 s: the ball rolling 2-3 m ahead; the player sprinting after it, head up",
+        "1.4 s: second push in stride, toes pointed down, no break in the running rhythm",
+        "3.0 s: near the right cone, two short touches slow the ball down",
+        "3.4 s: the player curves round the cone with the ball, passing just beyond it and turning to face left (facing passes through 0)",
+        "4.0 s: first long push back toward the left cone; the run repeats to the left",
+        "7.0 s: short touches and the same turn round the left cone, back to facing right",
+        "8.0 s: back in the start pose"
+      ],
+      "mustShow": [
+        "long pushes with the laces, toes down, inside the natural running stride",
+        "the ball rolls several metres ahead while the head comes up",
+        "smaller touches to slow down and turn round the cone without stopping the ball"
+      ]
+    }
+  },
+  {
+    "id": "fb-drag-back",
+    "partner": false,
+    "level": "medium",
+    "minutes": 8,
+    "equipment": ["ball", "cones"],
+    "skill": "turning",
+    "bg": {
+      "title": "Обръщане с подметката",
+      "goal": "Обръщай се бързо, без да губиш топката: спри я с подметката и я дръпни назад.",
+      "steps": [
+        "Сложи 2 конуса на 8 м един от друг и води топката от единия към другия.",
+        "Точно преди конуса сложи подметката върху топката. Дръпни я към себе си, докато се завърташ на 180 градуса.",
+        "Бутни топката в новата посока и ускори към първия конус. Там се обърни по същия начин.",
+        "Направи по 10 обръщания с всеки крак, после увеличи темпото. Брой колко обръщания без грешка правиш за 1 минута."
+      ],
+      "tips": [
+        "Свий колене и се сниши, докато дърпаш топката. Така ще се оттласнеш бързо.",
+        "Обръщай се така, че тялото ти да е между топката и въображаем защитник."
+      ],
+      "safety": "Обръщай се на сух и равен терен. На мокра трева прави по-къси крачки, за да не се подхлъзне опорният крак."
+    },
+    "en": {
+      "title": "Drag-back turn",
+      "goal": "Change direction fast without losing the ball: stop it with your sole, pull it back and turn away in one movement.",
+      "steps": [
+        "Put two cones 8 m apart and dribble from one toward the other.",
+        "Just before the cone, put your sole on top of the ball and pull it back toward you as you turn your body 180 degrees.",
+        "Push the ball forward in the new direction and accelerate back to the first cone, then turn there the same way.",
+        "Do 10 turns with each foot, then speed up. Count how many clean turns you make in 1 minute."
+      ],
+      "tips": [
+        "Bend your knees and stay low as you pull the ball, so you can push off quickly.",
+        "Turn so your body stays between the ball and an imaginary defender."
+      ],
+      "safety": "Turn on dry, even ground; on wet grass take shorter steps so your standing foot does not slip."
+    },
+    "sources": [
+      "https://www.irishfa.com/media/28727/skills-development-programme-coaching-manual-7-9-years.pdf",
+      "https://www.irishfa.com/media/28723/skills-development-programme-coaching-manual-10-12-years.pdf",
+      "https://static1.squarespace.com/static/5cad348a0b77bdfe29d6fa6e/t/5e796124346acd237f0792d9/1585013034943/Backyard+Games+PDF+for+F+downsized.pdf"
+    ],
+    "animation": {
+      "loopSeconds": 6,
+      "camera": "Side view. The player dribbles right toward a cone, drags the ball back and turns to dribble left to a second cone, where the turn is repeated. The cones are about 6 m apart in the frame (closer than the 8 m in the text, so the feet and ball read large); frame about 8.5 m wide.",
+      "props": ["cone at the left", "cone about 6 m to the right of it"],
+      "moments": [
+        "0.0 s: just turned at the left cone; dribbling right with small touches, the ball close to the feet",
+        "2.0 s: just short of the right cone, the sole of the near foot lands on top of the ball",
+        "2.3 s: the near foot pulls the ball back under the body as the hips start to turn",
+        "2.6 s: facing left (facing passes through 0), knees bent, the ball in front",
+        "3.0 s: pushes the ball left and accelerates (the mirror of 0.0 s)",
+        "5.0 s: the same drag-back at the left cone, turning to face right",
+        "6.0 s: back in the start pose, dribbling right"
+      ],
+      "mustShow": [
+        "the sole of the foot on top of the ball to stop it",
+        "the ball pulled back while the body turns 180 degrees",
+        "knees bent and an immediate push away in the new direction"
+      ]
+    }
+  },
+  {
+    "id": "fb-laces-shot",
+    "partner": false,
+    "level": "medium",
+    "minutes": 12,
+    "equipment": ["ball", "goal"],
+    "skill": "shooting",
+    "bg": {
+      "title": "Удар с горната част на стъпалото",
+      "goal": "Удряй силно, ниско и точно с горната част на стъпалото, със стегнат глезен и тяло над топката.",
+      "steps": [
+        "Сложи няколко топки на около 14 м от врата. Избери си цел: един от долните ъгли.",
+        "Засили се с няколко крачки, леко отстрани. Стъпи с опорния крак до топката, с пръстите към целта.",
+        "Удари топката в средата с горната част на стъпалото. Пръстите сочат надолу, глезенът е стегнат, коляното е над топката. Приземи се на ударния крак.",
+        "Направи по 10 удара с всеки крак. Брой колко влизат ниско в избрания ъгъл. Щом вкараш 7 от 10, отдалечи се с 2 м."
+      ],
+      "tips": [
+        "Не вдигай глава и дръж гърдите над топката. Ако се наклониш назад, ударът отива високо.",
+        "Първо точност: удряй с около 3/4 от силата си, докато изчистиш техниката."
+      ],
+      "safety": "Първо загрей и увеличавай силата постепенно. Внимавай да няма никой зад вратата или до нея."
+    },
+    "en": {
+      "title": "Shooting with the laces",
+      "goal": "Strike the ball hard, low and on target with your laces, using a locked ankle and your body over the ball.",
+      "steps": [
+        "Place several balls about 14 m from a goal and pick a target: one of the bottom corners.",
+        "Take a short run-up from a slight angle and plant your standing foot beside the ball, pointing at the target.",
+        "Strike through the middle of the ball with your laces, toes down and ankle locked, knee over the ball; land on your kicking foot.",
+        "Take 10 shots with each foot and count those that go in low near your corner. Move back 2 m once you reach 7 of 10."
+      ],
+      "tips": [
+        "Keep your head down and your chest over the ball; leaning back sends the shot high.",
+        "Accuracy first: strike at about three-quarter power until your technique is clean."
+      ],
+      "safety": "Warm up first and build up power gradually; make sure nobody stands behind or beside the goal."
+    },
+    "sources": [
+      "https://www.irishfa.com/media/28727/skills-development-programme-coaching-manual-7-9-years.pdf",
+      "https://www.usyouthsoccer.org/wp-content/uploads/sites/160/2023/09/2017-Skills-School-Manual.pdf",
+      "https://static1.squarespace.com/static/5cad348a0b77bdfe29d6fa6e/t/5e796124346acd237f0792d9/1585013034943/Backyard+Games+PDF+for+F+downsized.pdf"
+    ],
+    "animation": {
+      "loopSeconds": 6,
+      "camera": "Side view. The player runs up from the left and shoots to the right at a goal about 8 m away (closer than in the text, to keep the figure large); the ball flies low into the net. Frame about 13 m wide, from 3 m behind the ball to past the back of the net.",
+      "props": ["goal about 8 m to the right of the ball, net on the far side"],
+      "moments": [
+        "0.0 s: two strides behind the ball, ready to run up",
+        "0.6 s: last long stride; the kicking leg swings back, heel toward the buttock",
+        "0.9 s: standing foot planted beside the ball; the kicking foot swings down, toes pointed, ankle locked",
+        "1.0 s: the laces strike through the middle of the ball, knee and chest over it",
+        "1.3 s: follow-through toward the goal, landing on the kicking foot; the ball flies low",
+        "1.5 s: the ball in the net, then hidden; a new ball appears on the spot",
+        "6.0 s: the player has walked back to the start pose"
+      ],
+      "mustShow": [
+        "standing foot planted beside the ball",
+        "toes pointed down and ankle locked, contact with the laces",
+        "knee and chest over the ball, landing on the kicking foot"
+      ]
+    }
+  },
+  {
+    "id": "fb-partner-volley",
+    "partner": true,
+    "level": "medium",
+    "minutes": 10,
+    "equipment": ["ball"],
+    "skill": "volleying",
+    "bg": {
+      "title": "Воле с партньор",
+      "goal": "Връщай топката от воле в ръцете на партньора, първо с вътрешната, после с горната част на стъпалото.",
+      "steps": [
+        "Партньорът е на 5 м от теб. Подхвърля топката отдолу с двете ръце, така че да стигне до теб малко под коляното.",
+        "Върни я от воле с вътрешната част на стъпалото. Застани на пътя на топката, стегни глезена и я удари в средата.",
+        "Връщай я до кръста на партньора, за да може да я хване. Направи по 10 с всеки крак, после смени ролите.",
+        "После удряй от воле с горната част на стъпалото. Коляното е над топката, пръстите сочат надолу, глезенът е стегнат. Замахвай леко, за да лети ниско."
+      ],
+      "tips": [
+        "Прави кратък замах и кратко движение след удара. Гледай топката до самия допир с крака.",
+        "Изчакай топката да падне и дръж тялото изправено. Ако се наклониш назад или удариш рано, тя излита високо."
+      ],
+      "safety": "Подхвърляй леко и удряй спокойно към ръцете. Никога не удряй силно в тялото или лицето на партньора."
+    },
+    "en": {
+      "title": "Volleys from a partner's throw",
+      "goal": "Volley a dropping ball accurately back to your partner's hands, first with the inside of the foot, then with the laces.",
+      "steps": [
+        "Stand 5 m apart. Your partner throws the ball underarm with both hands so it drops in front of you to just below knee height.",
+        "Volley it back with the inside of your foot: step into line with the ball, lock your ankle and strike through its middle.",
+        "Aim at your partner's waist so they can catch it. Do 10 with each foot, then swap roles.",
+        "Then volley with your laces: knee over the ball, toes pointed down, ankle locked, and a gentle swing so it stays low."
+      ],
+      "tips": [
+        "Use a short backswing and a short follow-through, and watch the ball all the way onto your foot.",
+        "Wait for the ball to drop and keep your body upright; leaning back or kicking too early sends it high."
+      ],
+      "safety": "Throw gently and volley with a controlled swing back to the hands, never hard at your partner's body or face."
+    },
+    "sources": [
+      "https://www.usyouthsoccer.org/wp-content/uploads/sites/160/2023/09/2017-Skills-School-Manual.pdf",
+      "https://coachingamericansoccer.com/intermediate-soccer-skills/soccer-volley/"
+    ],
+    "animation": {
+      "loopSeconds": 5,
+      "camera": "Side view. The player stands on the left facing right; the partner stands 5 m away on the right, facing left, and serves. Frame about 8 m wide. It shows the laces volley of the last step, the version a side view shows best.",
+      "props": [],
+      "moments": [
+        "0.0 s: the partner holds the ball at waist height in both hands; the player waits on the balls of the feet",
+        "0.4 s: the partner throws underarm with both hands; the ball loops gently toward the player",
+        "1.0 s: the player in line with the ball, standing foot planted, the kicking knee lifting toward the ball with a short backswing",
+        "1.2 s: laces contact just below knee height: knee over the ball, toes pointed down, ankle locked",
+        "1.4 s: a short follow-through toward the partner; the ball flies back low",
+        "1.9 s: the partner catches it at waist height",
+        "5.0 s: both back in the start pose, the partner holding the ball at waist height"
+      ],
+      "mustShow": [
+        "the player moves into line with the ball and lets it drop to just below knee height",
+        "knee over the ball, toes pointed down and ankle locked at contact",
+        "a short backswing and a short follow-through, the ball flying back low to the partner's waist"
+      ]
+    }
+  },
+  {
+    "id": "fb-half-volley",
+    "partner": false,
+    "level": "hard",
+    "minutes": 10,
+    "equipment": ["ball", "wall"],
+    "skill": "half-volley",
+    "bg": {
+      "title": "Полуволе към стена",
+      "goal": "Удряй топката с горната част на стъпалото веднага след отскока, ниско и силно.",
+      "steps": [
+        "Застани на 10 м от здрава стена. Дръж топката пред себе си на височината на кръста, малко откъм ударния крак.",
+        "Пусни я. Докато пада, стъпи с опорния крак до мястото на отскока. Замахни назад с ударния крак, с пръсти надолу и стегнат глезен.",
+        "Удари топката в средата с горната част на стъпалото, точно когато отскочи. Коляното и главата са над нея. Приземи се на ударния крак.",
+        "Спри топката, когато се върне, и повтори. Направи по 10 с всеки крак. Брой ударите, които улучват стената под нивото на кръста."
+      ],
+      "tips": [
+        "Ако топката излита високо, тялото ти е назад или удряш късно. Дръж коляното над топката.",
+        "Започни с половин сила. Удряй по-силно, чак когато уцелваш момента всеки път."
+      ],
+      "safety": "Избери здрава стена далеч от прозорци и хора. Стой достатъчно далеч, за да реагираш, когато топката се върне."
+    },
+    "en": {
+      "title": "Half-volleys at a wall",
+      "goal": "Strike a bouncing ball cleanly with your laces the moment it leaves the ground, so the shot stays low and hard.",
+      "steps": [
+        "Stand 10 m from a solid wall. Hold the ball at waist height, out in front of your kicking foot and a little to that side.",
+        "Drop it. As it falls, plant your standing foot beside where it will land and draw your kicking leg back, toes down, ankle locked.",
+        "Strike through the middle of the ball with your laces just as it leaves the ground, knee and head over it; land on your kicking foot.",
+        "Stop the rebound and go again. Do 10 with each foot and count the strikes that hit the wall below waist height."
+      ],
+      "tips": [
+        "If the ball flies high, you leaned back or struck too late: keep your knee over the ball.",
+        "Start at half power and add speed only when your timing is clean."
+      ],
+      "safety": "Use a solid wall away from windows and people, and stand far enough back to react to the rebound."
+    },
+    "sources": [
+      "https://www.usyouthsoccer.org/wp-content/uploads/sites/160/2023/09/2017-Skills-School-Manual.pdf",
+      "https://coachingamericansoccer.com/intermediate-soccer-skills/soccer-half-volley/"
+    ],
+    "animation": {
+      "loopSeconds": 7,
+      "camera": "Side view. The player faces right toward a wall 8 m away (closer than the 10 m in the text, so the figure stays large). Frame about 11 m wide, from 1.5 m behind the player to just past the wall.",
+      "props": ["wall about 8 m to the right of the ball, its face toward the player"],
+      "moments": [
+        "0.0 s: standing, holding the ball in both hands at waist height, out in front of the near (kicking) foot",
+        "0.3 s: the hands let go and the ball drops; the far foot steps up beside where it will land, the near leg swings back, heel toward the buttock",
+        "0.7 s: the ball bounces; the near foot is already swinging down, toes pointed, ankle locked",
+        "0.75 s: the laces strike the ball just off the ground, knee and head over it",
+        "1.0 s: a low follow-through toward the wall and a landing on the kicking foot; the ball flies low and fast",
+        "1.5 s: the ball hits the wall below waist height and comes back along the ground",
+        "3.0 s: the player stops the rebound with the sole, then bends and picks the ball up",
+        "7.0 s: back in the start pose, holding the ball at waist height"
+      ],
+      "mustShow": [
+        "the standing foot lands beside the ball as it bounces",
+        "contact just after the bounce, toes pointed down, ankle locked, knee and head over the ball",
+        "a low follow-through and a landing on the kicking foot, the ball flying low"
+      ]
+    }
+  },
+  {
+    "id": "fb-lofted-pass",
+    "partner": false,
+    "level": "hard",
+    "minutes": 12,
+    "equipment": ["ball", "cones"],
+    "skill": "long passing",
+    "bg": {
+      "title": "Висок пас към цел",
+      "goal": "Подавай високо и далеч, в зона на 20 м, например над защитник или към другия фланг.",
+      "steps": [
+        "Отбележи с 4 конуса квадрат 5 на 5 м, на около 20 м от теб. Вземи няколко топки, ако можеш.",
+        "Засили се леко отстрани. Стъпи с опорния крак до топката и малко зад нея. Наклони тялото леко назад.",
+        "Удари топката под средата с горната част на стъпалото, откъм палеца. Стегни глезена и довърши движението нагоре към целта.",
+        "Подай по 10 с всеки крак и брой колко падат в квадрата. Щом 5 от 10 паднат в него, премести квадрата с 5 м по-далеч."
+      ],
+      "tips": [
+        "Удряй ниско в топката, за да я вдигнеш. Довършвай движението дълго и високо, за да полети далеч.",
+        "Гледай топката при удара и вдигни глава чак след него."
+      ],
+      "safety": "Първо загрей и увеличавай разстоянието постепенно. Провери да няма никой в зоната на падане или до нея."
+    },
+    "en": {
+      "title": "Lofted pass to a target",
+      "goal": "Hit a long, high pass that lands in a target area 20 m away, as when you switch play or pass over a defender.",
+      "steps": [
+        "Mark a 5 m square with four cones about 20 m away. Bring several balls if you can.",
+        "Run up from a slight angle and plant your standing foot slightly behind and beside the ball, leaning back a little.",
+        "Strike below the middle of the ball with the inside of your laces, ankle locked, and follow through up toward the target.",
+        "Hit 10 with each foot and count how many land in the square. Move the square 5 m further once 5 of 10 land."
+      ],
+      "tips": [
+        "Contact low on the ball lifts it; a long, high follow-through carries it.",
+        "Watch the ball at contact and look up only after you have kicked it."
+      ],
+      "safety": "Warm up first, build up the distance gradually, and check that nobody is in or near the landing area."
+    },
+    "sources": [
+      "https://www.usyouthsoccer.org/wp-content/uploads/sites/160/2023/09/2017-Skills-School-Manual.pdf",
+      "https://www.soccercoachweekly.net/drills-and-games/drills/practice-the-lofted-pass"
+    ],
+    "animation": {
+      "loopSeconds": 7,
+      "camera": "Side view. The player strikes from the left of a tight frame, about 9 m wide; the ball climbs in a high arc and leaves the frame on the right, toward a target area about 20 m away off screen.",
+      "props": [],
+      "moments": [
+        "0.0 s: two strides behind and slightly to the side of the ball",
+        "0.6 s: long last stride; the standing foot lands slightly behind and beside the ball, body leaning back a little",
+        "0.8 s: the kicking leg swings from the hip, toes down, ankle locked",
+        "0.9 s: contact below the middle of the ball; it climbs at about 40 degrees",
+        "1.3 s: long, high follow-through toward the target; the ball climbing in a high arc",
+        "2.2 s: the ball leaves the frame high on the right (over the top or the right edge), then is hidden; a new ball appears on the spot",
+        "7.0 s: the player has walked back to the start pose"
+      ],
+      "mustShow": [
+        "standing foot slightly behind and beside the ball, body leaning back a little",
+        "contact below the middle of the ball with a locked ankle",
+        "a long follow-through rising toward the target"
+      ]
+    }
+  },
+  {
+    "id": "fb-receive-turn",
+    "partner": true,
+    "level": "hard",
+    "minutes": 10,
+    "equipment": ["ball", "cones"],
+    "skill": "receiving",
+    "bg": {
+      "title": "Поемане и обръщане",
+      "goal": "Обърни се с първото докосване: поеми паса странично и изнеси топката напред, далеч от партньора.",
+      "steps": [
+        "Застани на 10 м от партньора, който е с топката. Сложи конус на 5 м зад себе си.",
+        "Докато топката идва, обърни се настрани и я остави да мине пред теб. Поеми я с вътрешната част на задния крак.",
+        "С това първо докосване се обърни, заобиколи конуса с топката и подай обратно. Направи по 8 обръщания към всяка страна, после смени ролите.",
+        "Усложни задачата: искай по-силни пасове и прави по-малко докосвания между обръщането и паса обратно."
+      ],
+      "tips": [
+        "Погледни през рамо, преди топката да дойде. Така ще знаеш накъде да се обърнеш.",
+        "Остави топката да мине пред тялото към задния крак. После я изнеси напред, натам, накъдето се обръщаш."
+      ]
+    },
+    "en": {
+      "title": "Receive and turn",
+      "goal": "Receive a pass on the half-turn and take your first touch forward, so you turn away from the passer in one movement.",
+      "steps": [
+        "Stand 10 m from your partner, who has the ball, with a cone 5 m behind you.",
+        "As the pass comes, open your body sideways and let the ball run across you; take it with the inside of your back foot.",
+        "Turn with that first touch, dribble round the cone and pass back. Do 8 turns to each side, then swap roles.",
+        "Make it harder: ask for firmer passes, and use fewer touches between your turn and the pass back."
+      ],
+      "tips": [
+        "Look over your shoulder before the ball arrives, so you already know where you will turn.",
+        "Let the ball run across your body to your back foot, then touch it forward into the space you are turning into."
+      ]
+    },
+    "sources": [
+      "https://www.irishfa.com/media/28727/skills-development-programme-coaching-manual-7-9-years.pdf",
+      "https://www.usyouthsoccer.org/wp-content/uploads/sites/160/2023/09/2017-Skills-School-Manual.pdf",
+      "https://www.fifatrainingcentre.com/en/practice/talent-coach-programme/build-and-progress/passing-circuit-midfielders-receiving-on-the-half-turn.php"
+    ],
+    "animation": {
+      "loopSeconds": 8,
+      "camera": "Side view. The partner stands on the left facing right; the player is about 8 m to the right (closer than in the text), first facing the partner; a cone stands about 4 m beyond the player. Frame about 14.5 m wide.",
+      "props": ["cone about 4 m to the right of the player"],
+      "moments": [
+        "0.0 s: the partner passes along the ground; the player faces left, on the balls of the feet",
+        "1.0 s: the player opens up sideways (facing passes through 0) as the ball arrives",
+        "1.3 s: first touch with the inside of the back foot carries the ball forward to the right as the turn completes",
+        "1.7 s: the player faces right, dribbling toward the cone",
+        "3.0 s: turns around the cone with the ball to face left",
+        "4.4 s: passes back to the partner with the inside of the foot",
+        "5.6 s: the partner controls the ball; the player jogs back to the start spot, facing left",
+        "8.0 s: both back in the start pose; the partner about to pass again"
+      ],
+      "mustShow": [
+        "the body opens sideways before the ball arrives (the facing passes through 0)",
+        "the first touch with the back foot carries the ball forward past the body, away from the passer",
+        "the turn and the touch happen in one movement"
+      ]
+    }
+  }
+]

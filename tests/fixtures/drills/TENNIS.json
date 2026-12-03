@@ -1,0 +1,358 @@
+{
+  "sport": "TENNIS",
+  "drills": [
+    {
+      "id": "tn-fixture-rally",
+      "partner": true,
+      "level": "medium",
+      "minutes": 15,
+      "equipment": ["racket", "balls", "net"],
+      "bg": {
+        "title": "Разиграване с партньор",
+        "goal": "Удряй топката през мрежата към партньора си.",
+        "steps": [
+          "Застанете от двете страни на мрежата.",
+          "Удряйте топката един към друг, без да бързате."
+        ],
+        "tips": []
+      },
+      "en": {
+        "title": "Rally with a partner",
+        "goal": "Hit the ball over the net to your partner.",
+        "steps": [
+          "Stand on either side of the net.",
+          "Hit the ball to each other without rushing."
+        ],
+        "tips": []
+      },
+      "sources": ["https://example.org/drills/rally"],
+      "animation": {
+        "format": "playerz-figure/1",
+        "duration": 4,
+        "poster": 1,
+        "view": [-1, 7],
+        "surface": "clay",
+        "props": [
+          {
+            "kind": "net",
+            "x": 3
+          }
+        ],
+        "figures": [
+          {
+            "role": "player",
+            "racket": true,
+            "keys": [
+              {
+                "t": 0,
+                "x": 0,
+                "y": 0.91,
+                "facing": 1,
+                "torso": 0,
+                "head": 0,
+                "nearUpperArm": 20,
+                "nearForearm": 60,
+                "farUpperArm": 0,
+                "farForearm": 0,
+                "nearThigh": 0,
+                "nearShin": 0,
+                "nearFoot": 90,
+                "farThigh": 0,
+                "farShin": 0,
+                "farFoot": 90,
+                "racket": 90,
+                "ease": "inOut"
+              },
+              {
+                "t": 1.5,
+                "x": 0,
+                "y": 0.91,
+                "facing": 1,
+                "torso": 5,
+                "head": 0,
+                "nearUpperArm": 30,
+                "nearForearm": 60,
+                "farUpperArm": 0,
+                "farForearm": 0,
+                "nearThigh": 0,
+                "nearShin": 0,
+                "nearFoot": 90,
+                "farThigh": 0,
+                "farShin": 0,
+                "farFoot": 90,
+                "racket": 200,
+                "racketFront": false
+              },
+              {
+                "t": 2,
+                "x": 0,
+                "y": 0.91,
+                "facing": 1,
+                "torso": 0,
+                "head": 0,
+                "nearUpperArm": 20,
+                "nearForearm": 60,
+                "farUpperArm": 0,
+                "farForearm": 0,
+                "nearThigh": 0,
+                "nearShin": 0,
+                "nearFoot": 90,
+                "farThigh": 0,
+                "farShin": 0,
+                "farFoot": 90,
+                "racket": 120,
+                "racketFront": true
+              },
+              {
+                "t": 4,
+                "x": 0,
+                "y": 0.91,
+                "facing": 1,
+                "torso": 0,
+                "head": 0,
+                "nearUpperArm": 20,
+                "nearForearm": 60,
+                "farUpperArm": 0,
+                "farForearm": 0,
+                "nearThigh": 0,
+                "nearShin": 0,
+                "nearFoot": 90,
+                "farThigh": 0,
+                "farShin": 0,
+                "farFoot": 90,
+                "racket": 90
+              }
+            ]
+          },
+          {
+            "role": "partner",
+            "racket": true,
+            "racketHand": "far",
+            "keys": [
+              {
+                "t": 0,
+                "x": 6,
+                "y": 0.91,
+                "facing": -1,
+                "torso": 0,
+                "head": 0,
+                "nearUpperArm": 0,
+                "nearForearm": 0,
+                "farUpperArm": 20,
+                "farForearm": 60,
+                "nearThigh": 0,
+                "nearShin": 0,
+                "nearFoot": 90,
+                "farThigh": 0,
+                "farShin": 0,
+                "farFoot": 90,
+                "racket": 90,
+                "ease": "inOut"
+              },
+              {
+                "t": 2,
+                "x": 6,
+                "y": 0.91,
+                "facing": -1,
+                "torso": 0,
+                "head": 0,
+                "nearUpperArm": 0,
+                "nearForearm": 0,
+                "farUpperArm": 30,
+                "farForearm": 60,
+                "nearThigh": 0,
+                "nearShin": 0,
+                "nearFoot": 90,
+                "farThigh": 0,
+                "farShin": 0,
+                "farFoot": 90,
+                "racket": 150
+              },
+              {
+                "t": 4,
+                "x": 6,
+                "y": 0.91,
+                "facing": -1,
+                "torso": 0,
+                "head": 0,
+                "nearUpperArm": 0,
+                "nearForearm": 0,
+                "farUpperArm": 20,
+                "farForearm": 60,
+                "nearThigh": 0,
+                "nearShin": 0,
+                "nearFoot": 90,
+                "farThigh": 0,
+                "farShin": 0,
+                "farFoot": 90,
+                "racket": 90
+              }
+            ]
+          }
+        ],
+        "balls": [
+          {
+            "kind": "tennis",
+            "keys": [
+              {
+                "t": 0,
+                "x": 0.5,
+                "y": 1,
+                "arc": 1.2,
+                "ease": "out"
+              },
+              {
+                "t": 2,
+                "x": 5.5,
+                "y": 1,
+                "hidden": true
+              },
+              {
+                "t": 3,
+                "x": 3,
+                "y": 0.5
+              },
+              {
+                "t": 4,
+                "x": 0.5,
+                "y": 1
+              }
+            ]
+          }
+        ],
+        "cues": [
+          {
+            "t": 0,
+            "step": 0
+          },
+          {
+            "t": 2,
+            "step": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "tn-fixture-shadow",
+      "partner": false,
+      "level": "hard",
+      "minutes": 5,
+      "equipment": ["racket"],
+      "bg": {
+        "title": "Удар без топка",
+        "goal": "Упражнявай замаха на форхенда без топка.",
+        "steps": ["Застани в готова позиция.", "Замахни назад и напред бавно.", "Повтори 20 пъти."],
+        "tips": ["Дишай спокойно.", "Гледай напред."],
+        "safety": "Внимавай да няма хора около теб."
+      },
+      "en": {
+        "title": "Shadow swing",
+        "goal": "Practise the forehand swing without a ball.",
+        "steps": [
+          "Stand in the ready position.",
+          "Swing back and through slowly.",
+          "Repeat 20 times."
+        ],
+        "tips": ["Breathe calmly.", "Look ahead."],
+        "safety": "Make sure nobody is near you."
+      },
+      "sources": ["https://example.org/drills/shadow-swing"],
+      "animation": {
+        "format": "playerz-figure/1",
+        "duration": 3,
+        "view": [-1, 3],
+        "surface": "hard",
+        "props": [],
+        "figures": [
+          {
+            "role": "player",
+            "racket": true,
+            "keys": [
+              {
+                "t": 0,
+                "x": 0,
+                "y": 0.91,
+                "facing": 1,
+                "torso": 0,
+                "head": 0,
+                "nearUpperArm": 20,
+                "nearForearm": 60,
+                "farUpperArm": 0,
+                "farForearm": 0,
+                "nearThigh": 0,
+                "nearShin": 0,
+                "nearFoot": 90,
+                "farThigh": 0,
+                "farShin": 0,
+                "farFoot": 90,
+                "racket": 90,
+                "ease": "in"
+              },
+              {
+                "t": 1,
+                "x": 0,
+                "y": 0.91,
+                "facing": 1,
+                "torso": 8,
+                "head": 0,
+                "nearUpperArm": 20,
+                "nearForearm": 60,
+                "farUpperArm": 0,
+                "farForearm": 0,
+                "nearThigh": 0,
+                "nearShin": 0,
+                "nearFoot": 90,
+                "farThigh": 0,
+                "farShin": 0,
+                "farFoot": 90,
+                "racket": 200,
+                "racketFront": false,
+                "ease": "out"
+              },
+              {
+                "t": 2,
+                "x": 0,
+                "y": 0.91,
+                "facing": 1,
+                "torso": 0,
+                "head": 0,
+                "nearUpperArm": 20,
+                "nearForearm": 60,
+                "farUpperArm": 0,
+                "farForearm": 0,
+                "nearThigh": 0,
+                "nearShin": 0,
+                "nearFoot": 90,
+                "farThigh": 0,
+                "farShin": 0,
+                "farFoot": 90,
+                "racket": 330,
+                "racketFront": true
+              },
+              {
+                "t": 3,
+                "x": 0,
+                "y": 0.91,
+                "facing": 1,
+                "torso": 0,
+                "head": 0,
+                "nearUpperArm": 20,
+                "nearForearm": 60,
+                "farUpperArm": 0,
+                "farForearm": 0,
+                "nearThigh": 0,
+                "nearShin": 0,
+                "nearFoot": 90,
+                "farThigh": 0,
+                "farShin": 0,
+                "farFoot": 90,
+                "racket": 450
+              }
+            ]
+          }
+        ],
+        "balls": []
+      }
+    }
+  ]
+}

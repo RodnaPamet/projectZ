@@ -117,12 +117,13 @@ attempt — that is the whole point. A fresh key on retry creates a second
 booking and a second charge.
 
 **Open sets of values.** Some enums grow on the server: `SportType`,
-`ResourceType`, `ProfileSport`, `Notification.kind` and
-`ClubStatement.courtNouns` carry `x-open-enum: true`. The listed values are the
-ones a REQUEST may send; a RESPONSE may carry a value added later. A generated
-client must decode them as strings, or the first new sport fails a whole venue
-list: the iPhone app's `scripts/spec_for_swift.py` turns every
-`x-open-enum` schema into a plain string before generating (#633).
+`ResourceType`, `ProfileSport`, `Notification.kind`,
+`ClubStatement.courtNouns` and `DrillEquipment` carry `x-open-enum: true`.
+The listed values are the ones a REQUEST may send; a RESPONSE may carry a
+value added later. A generated client must decode them as strings, or the
+first new sport fails a whole venue list: the iPhone app's
+`scripts/spec_for_swift.py` turns every `x-open-enum` schema into a plain
+string before generating (#633).
 
 ## Keeping it honest
 
@@ -134,3 +135,8 @@ caught too.
 It does **not** verify that the schemas match the DTOs. That would require the
 DTOs to be runtime values rather than TypeScript interfaces. Saying so plainly
 is better than implying a guarantee that is not there.
+
+Where a route serves files as they are, a test can check the whole answer:
+`tests/guardrails/drills.test.ts` holds every drill file, as
+`GET /sports/{sport}/drills` serves it, to the schemas the app decodes it with
+(`tests/helpers/spec-conformance.ts`).
