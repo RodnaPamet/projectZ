@@ -5,7 +5,8 @@ after «Прогрес» and «Мачове». It shows «Упражнения»
 the header pill: 12 for football and 12 for tennis to start. Mostly solo, a few
 marked «с партньор». Each drill has a short looping animation of a figure seen
 from the side, showing the technique. The owner reviews every drill on a
-preview page before release. Phone first; the web follows.
+preview page before release. App only: the owner decided (2026-12-03)
+there is no web version.
 
 ## Where things live
 
