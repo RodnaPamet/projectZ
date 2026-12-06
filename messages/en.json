@@ -855,6 +855,16 @@
       "venue": "{venue}",
       "coach": "coach {coach}",
       "coachUnnamed": "a coach"
+    },
+    "circle": {
+      "requested": {
+        "title": "{name} wants you in their close circle",
+        "body": "Accept or decline in Profile → Close circle."
+      },
+      "accepted": {
+        "title": "{name} accepted your request",
+        "body": "You are now in each other’s close circle."
+      }
     }
   },
   "notFound": {

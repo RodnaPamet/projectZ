@@ -246,6 +246,30 @@ docker exec -i playerz-db psql -U playerz -d playerz_production -v ON_ERROR_STOP
 A conversation a moderator closed (`blockedSide` PLATFORM) needs nothing: the
 column is text, and the previous image reads it as blocked by the other side.
 
+### Rolling back past p96
+
+`20261206120000_p96_close_circle` («Близък кръг», owner 2026-12-06) adds
+`CIRCLE_REQUESTED`, `CIRCLE_ACCEPTED` and `GAME_INVITED` to `NotificationKind`:
+a close-circle request, its acceptance, and an invitation to a game. They are
+bell rows (and, for an invitation, an `account` email). The bell reads a
+person's notifications on every page, so one circle request would break the
+previous image's bell for the person asked. Park those rows before starting the
+previous image:
+
+```bash
+docker exec -i playerz-db psql -U playerz -d playerz_production -v ON_ERROR_STOP=1 \
+  < /opt/playerz/repo/deploy/rollback/p96-park.sql
+```
+
+and give them back after rolling forward again, with the p96 image serving:
+
+```bash
+docker exec -i playerz-db psql -U playerz -d playerz_production -v ON_ERROR_STOP=1 \
+  < /opt/playerz/repo/deploy/rollback/p96-unpark.sql
+```
+
+The `circle_link` table stays: the previous image never names it.
+
 ### Rolling back past p91
 
 `20261126120000_p91_review_refusals` (#714) adds `REVIEW_REFUSED` to

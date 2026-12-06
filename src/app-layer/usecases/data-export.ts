@@ -42,6 +42,8 @@ import { decryptField } from '@/lib/security/encryption';
  *                  tag, the club, and when it was added (from the club's
  *                  history, while it still holds that)
  *   favouriteVenues (#710) the venues they marked, and when
+ *   closeCircle    («Близък кръг», P96, version 15) the people they are
+ *                  connected to and the requests either way, with when
  *   reportsFiled   (#710) what they reported (the kind of thing), their own
  *                  reason, when, and how it ended. Never the reported content
  *                  or who wrote it: that is somebody else's
@@ -136,7 +138,7 @@ export interface ContactGivenToClub {
 
 export interface PersonalDataExport {
   format: 'playerz.bg personal data';
-  version: 14;
+  version: 15;
   exportedAt: string;
   profile: {
     id: string;
@@ -389,6 +391,16 @@ export interface PersonalDataExport {
   }>;
   /** The venues the person marked as favourites (#672, #710; version 12). */
   favouriteVenues: Array<{ venue: string; city: string; club: string; addedAt: string }>;
+  /**
+   * «Близък кръг» (P96; version 15): the people the person is connected to,
+   * and the requests still waiting, either way. A deleted account's name is
+   * left empty.
+   */
+  closeCircle: {
+    members: Array<{ name: string; since: string }>;
+    requestsReceived: Array<{ from: string; at: string }>;
+    requestsSent: Array<{ to: string; at: string }>;
+  };
   /**
    * What the person reported (#710; version 12): the kind of thing, their own
    * reason, when, and the outcome. Never the reported content or its author.
@@ -953,7 +965,7 @@ export async function readPersonalData(
 
   return {
     format: 'playerz.bg personal data',
-    version: 14,
+    version: 15,
     exportedAt: now.toISOString(),
     profile: {
       id: user.id,
@@ -1148,12 +1160,58 @@ export async function readPersonalData(
       club: f.tenantId ? clubOf(f.tenantId) : '',
       addedAt: f.addedAt.toISOString(),
     })),
+    closeCircle: await readCloseCircle(db, userId),
     reportsFiled: fromClubs.reports,
     ranking,
     tournaments,
     coach,
     assistant: await readAssistant(db, userId),
   };
+}
+
+/** The person's close circle (P96), both ways, with the other people's names. */
+async function readCloseCircle(
+  db: PrismaClient,
+  userId: string,
+): Promise<PersonalDataExport['closeCircle']> {
+  // guardrail-allow: cross-tenant — the person's own connections, by their id.
+  const links = await db.circleLink.findMany({
+    where: { OR: [{ requesterId: userId }, { addresseeId: userId }] },
+    select: { requesterId: true, addresseeId: true, status: true, createdAt: true, acceptedAt: true },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    take: EXPORT_ROW_CAP,
+  });
+  const otherOf = (l: (typeof links)[number]) =>
+    l.requesterId === userId ? l.addresseeId : l.requesterId;
+  const ids = [...new Set(links.map(otherOf))];
+  const names = new Map(
+    ids.length === 0
+      ? []
+      : (
+          await db.user.findMany({
+            where: { id: { in: ids }, deletedAt: null },
+            select: { id: true, name: true },
+            take: ids.length,
+          })
+        ).map((u) => [u.id, u.name ?? '']),
+  );
+  const nameOf = (id: string) => names.get(id) ?? '';
+  const out: PersonalDataExport['closeCircle'] = {
+    members: [],
+    requestsReceived: [],
+    requestsSent: [],
+  };
+  for (const l of links) {
+    const other = nameOf(otherOf(l));
+    if (l.status === 'ACCEPTED') {
+      out.members.push({ name: other, since: (l.acceptedAt ?? l.createdAt).toISOString() });
+    } else if (l.addresseeId === userId) {
+      out.requestsReceived.push({ from: other, at: l.createdAt.toISOString() });
+    } else {
+      out.requestsSent.push({ to: other, at: l.createdAt.toISOString() });
+    }
+  }
+  return out;
 }
 
 /** The person's «Асистент» rows (#704), each table by their own id. */

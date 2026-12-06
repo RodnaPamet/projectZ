@@ -64,7 +64,8 @@ const fields = parseFields();
 const models = new Set(fields.map((f) => f.model));
 
 /** A scalar column that names a user by id. */
-const USER_ID_COLUMN = /^(userId|[A-Za-z]+UserId|[A-Za-z]+ById|senderId|blockerId|blockedId)$/;
+const USER_ID_COLUMN =
+  /^(userId|[A-Za-z]+UserId|[A-Za-z]+ById|senderId|blockerId|blockedId|requesterId|addresseeId)$/;
 
 /** A column whose name says it can hold personal data. */
 const PERSONAL_COLUMN =

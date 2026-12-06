@@ -1,0 +1,30 @@
+/// Where a close-circle connection stands (P96).
+enum CircleLinkStatus {
+  /// Asked by the requester, not yet answered by the addressee.
+  PENDING
+  /// Accepted: the two are in each other's circle.
+  ACCEPTED
+}
+
+/// «Близък кръг» (owner decisions 2026-12-06): two players who agreed to be
+/// connected. A request is PENDING until the addressee accepts; declining,
+/// cancelling and removing a member all delete the row.
+///
+/// GLOBAL, like UserBlock: a connection follows the two people to every club.
+/// One row per pair, whichever way it was asked: a unique index on the ordered
+/// pair, in the migration. Readable by the two people it names; only the
+/// requester writes a request, only the addressee accepts it, and either may
+/// delete it (RLS since P96).
+model CircleLink {
+  id          String           @id @default(cuid())
+  requesterId String
+  addresseeId String
+  status      CircleLinkStatus @default(PENDING)
+  createdAt   DateTime         @default(now())
+  /// Set when accepted, and only then (a CHECK in the migration).
+  acceptedAt  DateTime?
+
+  @@unique([requesterId, addresseeId])
+  @@index([addresseeId, status])
+  @@map("circle_link")
+}

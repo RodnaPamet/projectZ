@@ -5,13 +5,14 @@ import type { PrismaClient, SportType } from '@prisma/client';
 
 import { readBookingPlayers, type BookingPlayer } from '@/app-layer/repositories/booking';
 import { notifyBookingPlayersChanged } from '@/app-layer/usecases/booking-notifications';
+import { circleMemberIds } from '@/app-layer/usecases/close-circle';
 import { syncGameChatOfBooking } from '@/app-layer/usecases/open-play-chat';
 import { releaseOpenPlayPlace } from '@/app-layer/usecases/open-play-roster';
 import { assertPhoneConfirmed } from '@/app-layer/usecases/phone-verification';
 import { appendAuditEntry, AUDIT_ACTIONS } from '@/lib/audit';
 import { lessonFeeCents } from '@/lib/coaches/lessons';
 import { isUniqueViolation } from '@/lib/db/pg-errors';
-import { runAsSuperuser, runInTenantContext } from '@/lib/db/rls-middleware';
+import { runAsSuperuser, runAsUserOnly, runInTenantContext } from '@/lib/db/rls-middleware';
 import { avatarUrlOf } from '@/lib/media/avatar-url';
 import { logger } from '@/lib/observability/logger';
 import { hashForLookup } from '@/lib/security/encryption';
@@ -1048,9 +1049,11 @@ async function readCoPlayers(
 }
 
 /**
- * The booker adds somebody they have played with. Only a co-player (see
- * `listCoPlayers`) can be added this way, so a user id from anywhere else is
- * refused as "not found": nobody can be put on a stranger's booking by id.
+ * The booker adds somebody they have played with, or a member of their close
+ * circle (owner 2026-12-06: they agreed to be connected, so they go on the
+ * booking at once). Only those two can be added this way, so a user id from
+ * anywhere else is refused as "not found": nobody can be put on a stranger's
+ * booking by id. A stranger gets an invitation they accept instead.
  */
 export async function addCoPlayer(input: {
   userId: string;
@@ -1064,7 +1067,11 @@ export async function addCoPlayer(input: {
   const known = await runAsSuperuser((db) => readCoPlayers(db, input.userId, input.bookingId));
   // Already on this booking is not a co-player to offer, but adding them again
   // is a no-op rather than a 404, and the locked read below answers it.
-  const isKnown = known.some((c) => c.userId === input.playerUserId);
+  const isKnown =
+    known.some((c) => c.userId === input.playerUserId) ||
+    (await runAsUserOnly(input.userId, (db) => circleMemberIds(db, input.userId))).includes(
+      input.playerUserId,
+    );
 
   const result = await runInTenantContext(tenantId, async (tx) => {
     const b = await lockBooking(tx, tenantId, input.bookingId);

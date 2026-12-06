@@ -543,6 +543,13 @@ export const DOMAIN_ERROR_MAP: Readonly<Record<string, ErrorMapping>> = {
   // ── «Асистент» (owner 2026-11-14, #704) ──────────────────────────
   // Off on this deployment (ASSISTANT_ENABLED): the app hides the launcher.
   AssistantDisabledError: { status: 404, code: 'ASSISTANT_DISABLED' },
+  // «Близък кръг» (P96). Not a playing account, deleted, a block either way,
+  // or the caller: one answer, as for an unknown id, so a block is never
+  // learned by asking.
+  CirclePlayerNotFoundError: { status: 404, code: 'PLAYER_NOT_FOUND' },
+  // Not a request to the caller (or gone: declined, cancelled).
+  CircleRequestNotFoundError: { status: 404, code: 'CIRCLE_REQUEST_NOT_FOUND' },
+  CircleFullError: { status: 409, code: 'CIRCLE_FULL' },
   // A club account, or one that has not chosen its kind: the assistant plays.
   AssistantPlayersOnlyError: { status: 403, code: 'ASSISTANT_PLAYERS_ONLY' },
   MemoryPointNotFoundError: { status: 404, code: 'MEMORY_POINT_NOT_FOUND' },

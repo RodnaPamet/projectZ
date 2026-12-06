@@ -904,6 +904,12 @@ export const DELETION_PLAN: readonly DeletionPlanEntry[] = [
     reason: 'Blocks by and of the account.',
   },
   {
+    model: 'CircleLink',
+    action: 'delete',
+    reason:
+      '«Близък кръг» (P96): the account’s connections and requests, both ways. The other person’s circle simply no longer has them.',
+  },
+  {
     model: 'TournamentEntry',
     field: 'playerUserId',
     action: 'keep',
@@ -1121,6 +1127,8 @@ export const NEW_ROWS: Readonly<Record<string, NewRowsRule>> = {
   'ChatMessage.senderId': TRIGGER,
   'UserBlock.blockerId': TRIGGER,
   'UserBlock.blockedId': TRIGGER,
+  'CircleLink.requesterId': TRIGGER,
+  'CircleLink.addresseeId': TRIGGER,
 
   // ── Reviews and reports ─────────────────────────────────────────────────
   'Review.authorUserId': TRIGGER,

@@ -136,6 +136,10 @@ const ALLOWED: Record<string, string> = {
   'src/app-layer/usecases/assistant-memory-sweep.ts':
     '«Асистент» memory sweep (#704): a timer behind CRON_SECRET finds the conversations due by ids and ' +
     'times alone; everything after runs as each person (runAsUserOnly).',
+  'src/app-layer/usecases/close-circle.ts':
+    '«Близък кръг» (P96): whether the other person is a playing account and not in a block, and the ' +
+    'name and picture of the people the caller is connected to; every circle row is read and written ' +
+    'as the person (runAsUserOnly).',
   'src/app-layer/usecases/favourites.ts':
     'favourite clubs (#672): public venue cards for the ids the person chose, through publicVenueFilter',
   'src/app/api/v1/venues/facets/route.ts':
