@@ -13,6 +13,7 @@ import { KIND_CHOOSER_PATH } from '@/lib/auth/landing';
 import { requireSignedIn } from '@/lib/auth/page-context';
 import { ViewerScope } from '@/lib/data/provider';
 
+import { InvitationsSection } from './InvitationsSection';
 import { MyBookingsTabs } from './MyBookingsTabs';
 import { bookingTabFrom } from './tabs';
 
@@ -121,6 +122,8 @@ export default async function MyBookingsPage({
         ) : null}
 
         <ViewerScope viewerId={userId}>
+          {/* #743: invitations to games waiting for an answer, on top. */}
+          <InvitationsSection />
           <MyBookingsTabs initialTab={tab} seed={seed} reviewMaxLength={REVIEW_MAX_LENGTH} />
         </ViewerScope>
       </div>

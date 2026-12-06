@@ -265,6 +265,10 @@ export const KEYS = {
     `${BASE}/t/${seg(slug)}/admin/tournaments/${seg(id)}/draw`,
   /** The caller's own ratings, points and all (#576). */
   myRatings: () => `${BASE}/me/ratings`,
+  /** «Близък кръг» (P96): members, requests to the caller, the caller's requests. */
+  myCircle: () => `${BASE}/me/circle`,
+  /** Invitations to games waiting for the caller's answer (#742). */
+  myInvitations: () => `${BASE}/me/invitations`,
   /** A booking's result for the caller (#575): it, and whether they may report or answer it. */
   meBookingResult: (bookingId: string) => `${BASE}/me/bookings/${seg(bookingId)}/result`,
   /** The club's results (#575); `REJECTED` is the ones that wait for it. */
@@ -336,6 +340,14 @@ export const V1 = {
   markNotificationsRead: () => `${BASE}/me/notifications/read`,
   /** `PUT` / `DELETE`: the heart on a venue (#672). */
   favouriteVenue: (venueId: string) => `${BASE}/me/favourites/venues/${seg(venueId)}`,
+  /** `POST { userId }`: ask a player into the caller's close circle (P96). */
+  circleRequests: () => `${BASE}/me/circle/requests`,
+  /** `DELETE`: decline a request to the caller, or cancel theirs. */
+  circleRequest: (id: string) => `${BASE}/me/circle/requests/${seg(id)}`,
+  /** `POST`: accept a request to the caller. */
+  circleAccept: (id: string) => `${BASE}/me/circle/requests/${seg(id)}/accept`,
+  /** `DELETE`: take a player out of the circle, both ways. */
+  circleMember: (userId: string) => `${BASE}/me/circle/members/${seg(userId)}`,
   /** `POST { client }` → `{ authorizeUrl }`: the Google Calendar switch on (owner 2026-11-14). */
   connectGoogleCalendar: () => `${BASE}/me/calendar/google/connect`,
   /** `POST`: «Синхронизирай сега». */
@@ -409,6 +421,15 @@ export const V1 = {
     `${BASE}/t/${seg(slug)}/admin/bookings/${seg(bookingId)}/result`,
   /** `POST { userId }`: the booker adds a co-player (#358). */
   addBookingPlayer: (bookingId: string) => `${BASE}/me/bookings/${seg(bookingId)}/participants`,
+  /** `POST { userId }`: the booker invites a player found by name; the place is held (#742). */
+  bookingInvitations: (bookingId: string) => `${BASE}/me/bookings/${seg(bookingId)}/invitations`,
+  /** `DELETE`: the booker takes an invitation back. */
+  bookingInvitation: (bookingId: string, invitationId: string) =>
+    `${BASE}/me/bookings/${seg(bookingId)}/invitations/${seg(invitationId)}`,
+  /** `POST`: the invited player says yes. */
+  invitationAccept: (id: string) => `${BASE}/me/invitations/${seg(id)}/accept`,
+  /** `POST`: the invited player says no. */
+  invitationDecline: (id: string) => `${BASE}/me/invitations/${seg(id)}/decline`,
   /** `DELETE`: the booker removes a player (#358). */
   removeBookingPlayer: (bookingId: string, participantId: string) =>
     `${BASE}/me/bookings/${seg(bookingId)}/participants/${seg(participantId)}`,
