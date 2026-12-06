@@ -1,6 +1,10 @@
 import type { Locale, NotificationKind, OpenGameRequestStatus, Prisma } from '@prisma/client';
 
-import { deliver, type EmailCategory } from '@/app-layer/usecases/notification-outbox';
+import {
+  deliver,
+  type EmailCategory,
+  type PushKind,
+} from '@/app-layer/usecases/notification-outbox';
 import { bookingCutoffHours } from '@/lib/booking/cutoff';
 import { COACH_PROFILE_HREF } from '@/lib/coaches/hrefs';
 import { runAsSuperuser } from '@/lib/db/rls-middleware';
@@ -263,9 +267,14 @@ interface Send {
   facts: BookingFacts;
   name?: string | null;
   date?: string;
-  /** Where the bell row points and what it is about; the booking by default. */
-  href?: string;
+  /**
+   * Where the bell row points and what it is about; the booking by default.
+   * Null: no web page (an invitation, #742, is answered in the app).
+   */
+  href?: string | null;
   ref?: { type: string; id: string };
+  /** The push switch, when it is not the email's category (`deliver`). */
+  push?: PushKind | null;
   email?: {
     category: EmailCategory;
     render: () => Promise<{ subject: string; text: string }>;
@@ -291,10 +300,11 @@ async function send(s: Send): Promise<void> {
     dedupeKey: s.key,
     title: copy.title,
     body: copy.body,
-    href: s.href ?? bookingHref(s.facts.bookingId),
+    href: s.href === undefined ? bookingHref(s.facts.bookingId) : s.href,
     refType: s.ref?.type ?? 'booking',
     refId: s.ref?.id ?? s.facts.bookingId,
     email,
+    ...(s.push !== undefined ? { push: s.push } : {}),
   });
 }
 
@@ -570,7 +580,8 @@ export type PlayersEvent =
       bookingId: string;
       userId: string;
       participantId: string;
-      via: 'link' | 'booker';
+      /** `invitation`: the player accepted the booker's invitation (#742). */
+      via: 'link' | 'booker' | 'invitation';
     }
   | { type: 'left'; tenantId: string; bookingId: string; userId: string; participantId: string }
   | {
@@ -583,8 +594,9 @@ export type PlayersEvent =
     };
 
 /**
- * Bell only. A player who joins by link, or leaves, is news to the booker;
- * a player the booker adds or removes is news to that player.
+ * Bell only. A player who joins by link or by accepting an invitation, or
+ * leaves, is news to the booker; a player the booker adds or removes is news
+ * to that player.
  */
 export async function notifyBookingPlayersChanged(event: PlayersEvent): Promise<void> {
   await guarded(`players-${event.type}`, event.bookingId, async () => {
@@ -595,7 +607,7 @@ export async function notifyBookingPlayersChanged(event: PlayersEvent): Promise<
     let about: string;
     let bell: BookingBellEvent;
     let kind: NotificationKind;
-    if (event.type === 'joined' && event.via === 'link') {
+    if (event.type === 'joined' && event.via !== 'booker') {
       [to, about, bell, kind] = [
         b.bookedByUserId,
         event.userId,
@@ -677,6 +689,52 @@ const OPEN_PLAY_STATE: Record<OpenPlayEvent, OpenGameRequestStatus> = {
  * open_game_request), which is how deleting the asker's account finds the
  * rows that name them. Never throws.
  */
+/**
+ * An invitation by name (#742): GAME_INVITED to the player invited, bell and
+ * push under «Игри» (`openPlay`), never email. No web link: it is answered in
+ * the app, from `refType: 'game_invitation'`. One notice per sending: asking
+ * again after a decline rings again (owner 2026-12-06). Never throws.
+ */
+export async function notifyGameInvited(input: {
+  tenantId: string;
+  invitationId: string;
+}): Promise<void> {
+  await guarded('game-invited', input.invitationId, async () => {
+    // guardrail-allow: cross-tenant — one invitation by id, at its own club.
+    const inv = await runAsSuperuser((db) =>
+      db.gameInvitation.findFirst({
+        where: { id: input.invitationId, tenantId: input.tenantId },
+        select: {
+          id: true,
+          bookingId: true,
+          inviterId: true,
+          inviteeId: true,
+          status: true,
+          invitedAt: true,
+        },
+      }),
+    );
+    if (!inv || inv.status !== 'PENDING') return;
+    const [b] = await readBookings(input.tenantId, [inv.bookingId]);
+    if (!b) return;
+    const people = await readRecipients([inv.inviteeId, inv.inviterId]);
+    const recipient = people.get(inv.inviteeId);
+    if (!recipient) return;
+    await send({
+      recipient,
+      tenantId: b.tenantId,
+      kind: 'GAME_INVITED',
+      key: dedupeKey('invitation', inv.id, 'invited', inv.invitedAt.getTime()),
+      bell: 'gameInvited',
+      facts: factsOf(b),
+      name: people.get(inv.inviterId)?.name ?? null,
+      href: null,
+      ref: { type: 'game_invitation', id: inv.id },
+      push: 'openPlay',
+    });
+  });
+}
+
 export async function notifyOpenPlay(input: {
   tenantId: string;
   requestId: string;

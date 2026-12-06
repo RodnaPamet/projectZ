@@ -10,6 +10,7 @@ import { syncGameChatOfBooking } from '@/app-layer/usecases/open-play-chat';
 import { releaseOpenPlayPlace } from '@/app-layer/usecases/open-play-roster';
 import { assertPhoneConfirmed } from '@/app-layer/usecases/phone-verification';
 import { appendAuditEntry, AUDIT_ACTIONS } from '@/lib/audit';
+import { playerMayCancel } from '@/lib/booking/cutoff';
 import { lessonFeeCents } from '@/lib/coaches/lessons';
 import { isUniqueViolation } from '@/lib/db/pg-errors';
 import { runAsSuperuser, runAsUserOnly, runInTenantContext } from '@/lib/db/rls-middleware';
@@ -175,7 +176,8 @@ export type BookingPlayersEvent =
       bookingId: string;
       userId: string;
       participantId: string;
-      via: 'link' | 'booker';
+      /** `invitation`: the player accepted the booker's invitation (#742). */
+      via: 'link' | 'booker' | 'invitation';
     }
   | { type: 'left'; tenantId: string; bookingId: string; userId: string; participantId: string }
   | {
@@ -268,6 +270,17 @@ export interface LockedBooking {
   /** A lesson with a coach is on this booking (#548). */
   lesson: boolean;
   participants: Array<{ id: string; userId: string | null; position: number }>;
+  /**
+   * The places waiting invitations hold (#742): taken, as a player's are, so
+   * nobody else gets them. Only before the club's cutoff: past it an
+   * unanswered invitation has lapsed, whether or not the sweep has run.
+   */
+  held: Array<{ id: string; userId: string; position: number }>;
+}
+
+/** Places taken beside the booker's: the players added, and the held ones. */
+export function takenPlaces(b: Pick<LockedBooking, 'participants' | 'held'>): number {
+  return b.participants.length + b.held.length;
 }
 
 /**
@@ -307,9 +320,15 @@ export async function lockBooking(
         orderBy: { position: 'asc' },
       },
       lesson: { select: { id: true } },
+      gameInvitations: {
+        where: { status: 'PENDING' },
+        select: { id: true, inviteeId: true, position: true },
+      },
     },
   });
   if (!b) return null;
+  const cutoffHours = b.resource.venue.cancellationCutoffHours;
+  const holding = playerMayCancel(b.startTs, cutoffHours, new Date());
   return {
     id: b.id,
     tenantId: b.tenantId,
@@ -318,9 +337,14 @@ export async function lockBooking(
     bookedByUserId: b.bookedByUserId,
     capacity: b.resource.capacity,
     sport: b.resource.sport,
-    cutoffHours: b.resource.venue.cancellationCutoffHours,
+    cutoffHours,
     lesson: b.lesson !== null,
     participants: b.participants,
+    held: holding
+      ? b.gameInvitations.flatMap((i) =>
+          i.position === null ? [] : [{ id: i.id, userId: i.inviteeId, position: i.position }],
+        )
+      : [],
   };
 }
 
@@ -401,8 +425,10 @@ async function syncLessonFee(
 }
 
 /** The lowest free position from 2 up, or null when the court is full. */
-function freePosition(b: Pick<LockedBooking, 'participants' | 'capacity'>): number | null {
-  const taken = new Set(b.participants.map((p) => p.position));
+export function freePosition(
+  b: Pick<LockedBooking, 'participants' | 'held' | 'capacity'>,
+): number | null {
+  const taken = new Set([...b.participants, ...b.held].map((p) => p.position));
   for (let p = 2; p <= b.capacity; p++) if (!taken.has(p)) return p;
   return null;
 }
@@ -417,6 +443,10 @@ export async function requirePlayerAccount(db: PrismaClient, userId: string): Pr
 /**
  * Add `userId` at the lowest free position, inside a tenant transaction that
  * already holds the booking's lock. The unique indexes are the backstop.
+ *
+ * A player whose invitation holds a place (#742) takes that place, however
+ * they come on (accepting it, or added by the booker meanwhile), and the
+ * invitation is answered ACCEPTED.
  */
 export async function insertParticipant(
   tx: PrismaClient,
@@ -427,7 +457,8 @@ export async function insertParticipant(
   const mine = b.participants.find((p) => p.userId === userId);
   if (mine) return { joined: false, participantId: mine.id };
 
-  const position = freePosition(b);
+  const invited = b.held.find((h) => h.userId === userId);
+  const position = invited?.position ?? freePosition(b);
   if (position === null) throw new BookingFullError(b.capacity);
 
   try {
@@ -435,6 +466,13 @@ export async function insertParticipant(
       data: { tenantId: b.tenantId, bookingId: b.id, userId, position },
       select: { id: true },
     });
+    if (invited) {
+      // The player has the place now; the invitation lets go of it.
+      await tx.gameInvitation.update({
+        where: { id: invited.id },
+        data: { status: 'ACCEPTED', position: null, answeredAt: new Date(), participantId: row.id },
+      });
+    }
     return { joined: true, participantId: row.id };
   } catch (err) {
     // Unreachable while the lock holds; if it ever does not, the index answers.
@@ -468,6 +506,53 @@ export interface BookingPlayers {
   /** Live invite links, for the booker; null for a participant, who cannot see them. */
   liveInviteLinks: number | null;
   players: BookingPlayer[];
+  /**
+   * The players invited by name, waiting to answer (#742), each holding a
+   * place. The booker's; null for a participant.
+   */
+  invited: InvitedPlayer[] | null;
+}
+
+export interface InvitedPlayer {
+  invitationId: string;
+  userId: string;
+  name: string | null;
+  avatarUrl: string | null;
+  /** The court position the invitation holds. */
+  position: number;
+  invitedAt: Date;
+}
+
+/** The players a booker invited, with their public names and pictures. */
+async function invitedPlayers(
+  held: Array<{ id: string; inviteeId: string; position: number | null; invitedAt: Date }>,
+): Promise<InvitedPlayer[]> {
+  if (held.length === 0) return [];
+  const ids = held.map((h) => h.inviteeId);
+  // guardrail-allow: cross-tenant — the public name and picture of the people
+  // the booker invited to this booking.
+  const users = await runAsSuperuser((db) =>
+    db.user.findMany({
+      where: { id: { in: ids }, deletedAt: null },
+      select: { id: true, name: true, avatarUrl: true },
+      take: ids.length,
+    }),
+  );
+  const byId = new Map(users.map((u) => [u.id, u]));
+  return held.flatMap((h) => {
+    const u = byId.get(h.inviteeId);
+    if (!u || h.position === null) return [];
+    return [
+      {
+        invitationId: h.id,
+        userId: u.id,
+        name: u.name,
+        avatarUrl: avatarUrlOf(u.avatarUrl),
+        position: h.position,
+        invitedAt: h.invitedAt,
+      },
+    ];
+  });
 }
 
 /**
@@ -491,7 +576,9 @@ export async function listBookingPlayers(input: {
         status: true,
         startTs: true,
         bookedByUserId: true,
-        resource: { select: { capacity: true } },
+        resource: {
+          select: { capacity: true, venue: { select: { cancellationCutoffHours: true } } },
+        },
         participants: {
           select: { id: true, userId: true, guestName: true, position: true },
           orderBy: { position: 'asc' },
@@ -500,8 +587,18 @@ export async function listBookingPlayers(input: {
       },
     });
     if (!b) return null;
+    // Past the cutoff an unanswered invitation has lapsed and holds nothing.
+    const held = playerMayCancel(b.startTs, b.resource.venue.cancellationCutoffHours, now)
+      ? await tx.gameInvitation.findMany({
+          where: { tenantId: at.tenantId, bookingId: input.bookingId, status: 'PENDING' },
+          // One per held place: never more than the court holds.
+          take: b.resource.capacity,
+          select: { id: true, inviteeId: true, position: true, invitedAt: true },
+          orderBy: { position: 'asc' },
+        })
+      : [];
 
-    const [players, liveLinks] = await Promise.all([
+    const [players, liveLinks, invited] = await Promise.all([
       readBookingPlayers(tx, b, input.userId),
       at.role === 'BOOKER'
         ? tx.bookingInviteLink.count({
@@ -513,15 +610,17 @@ export async function listBookingPlayers(input: {
             },
           })
         : Promise.resolve(null),
+      at.role === 'BOOKER' ? invitedPlayers(held) : Promise.resolve(null),
     ]);
 
     return {
       viewerRole: at.role,
       capacity: b.resource.capacity,
-      spotsLeft: Math.max(0, b.resource.capacity - 1 - b.participants.length),
+      spotsLeft: Math.max(0, b.resource.capacity - 1 - b.participants.length - held.length),
       open: isOpenForPlayers(b, now),
       liveInviteLinks: liveLinks,
       players,
+      invited,
     };
   });
 }
@@ -715,9 +814,17 @@ export async function previewBookingInvite(
         startTs: true,
         endTs: true,
         bookedByUserId: true,
-        _count: { select: { participants: true } },
+        _count: {
+          select: {
+            participants: true,
+            // Places held by invitations by name (#742).
+            gameInvitations: { where: { status: 'PENDING' } },
+          },
+        },
         // Only the viewer's own row, if any: whether they are on it already.
-        participants: viewerId ? { where: { userId: viewerId }, select: { id: true }, take: 1 } : false,
+        participants: viewerId
+          ? { where: { userId: viewerId }, select: { id: true }, take: 1 }
+          : false,
         lesson: { select: { coachUserId: true } },
         resource: {
           select: {
@@ -755,7 +862,10 @@ export async function previewBookingInvite(
       timezone: b.resource.venue.timezone,
       bookerFirstName: firstName(booker?.name),
       capacity: b.resource.capacity,
-      spotsLeft: Math.max(0, b.resource.capacity - 1 - b._count.participants),
+      spotsLeft: Math.max(
+        0,
+        b.resource.capacity - 1 - b._count.participants - b._count.gameInvitations,
+      ),
       lesson: b.lesson ? { coachName: coach?.name ?? null } : null,
       viewer: viewerId
         ? {

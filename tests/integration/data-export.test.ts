@@ -456,13 +456,14 @@ describe('GET /api/v1/me/export (#370)', () => {
       'clubTags',
       'favouriteVenues',
       'closeCircle',
+      'gameInvitations',
       'reportsFiled',
       'ranking',
       'tournaments',
       'coach',
       'assistant',
     ]);
-    expect(json.version).toBe(15);
+    expect(json.version).toBe(16);
     expect(json.profile).toMatchObject({
       id: player.userId,
       name: 'Мария Иванова',

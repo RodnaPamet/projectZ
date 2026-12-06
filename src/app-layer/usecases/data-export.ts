@@ -44,6 +44,8 @@ import { decryptField } from '@/lib/security/encryption';
  *   favouriteVenues (#710) the venues they marked, and when
  *   closeCircle    («Близък кръг», P96, version 15) the people they are
  *                  connected to and the requests either way, with when
+ *   gameInvitations (#742, version 16) invitations to games they sent or
+ *                  received: the game, the other person, where it stands
  *   reportsFiled   (#710) what they reported (the kind of thing), their own
  *                  reason, when, and how it ended. Never the reported content
  *                  or who wrote it: that is somebody else's
@@ -138,7 +140,7 @@ export interface ContactGivenToClub {
 
 export interface PersonalDataExport {
   format: 'playerz.bg personal data';
-  version: 15;
+  version: 16;
   exportedAt: string;
   profile: {
     id: string;
@@ -401,6 +403,20 @@ export interface PersonalDataExport {
     requestsReceived: Array<{ from: string; at: string }>;
     requestsSent: Array<{ to: string; at: string }>;
   };
+  /**
+   * Invitations to games (#742; version 16), sent and received: the venue and
+   * time, the other person's name (empty once their account is deleted), and
+   * where each stands.
+   */
+  gameInvitations: Array<{
+    direction: 'sent' | 'received';
+    other: string;
+    venue: string;
+    start: string;
+    status: string;
+    invitedAt: string;
+    answeredAt: string | null;
+  }>;
   /**
    * What the person reported (#710; version 12): the kind of thing, their own
    * reason, when, and the outcome. Never the reported content or its author.
@@ -965,7 +981,7 @@ export async function readPersonalData(
 
   return {
     format: 'playerz.bg personal data',
-    version: 15,
+    version: 16,
     exportedAt: now.toISOString(),
     profile: {
       id: user.id,
@@ -1161,12 +1177,59 @@ export async function readPersonalData(
       addedAt: f.addedAt.toISOString(),
     })),
     closeCircle: await readCloseCircle(db, userId),
+    gameInvitations: await readGameInvitations(db, userId),
     reportsFiled: fromClubs.reports,
     ranking,
     tournaments,
     coach,
     assistant: await readAssistant(db, userId),
   };
+}
+
+/** Invitations to games (#742) the person sent or received, at every club. */
+async function readGameInvitations(
+  db: PrismaClient,
+  userId: string,
+): Promise<PersonalDataExport['gameInvitations']> {
+  // guardrail-allow: cross-tenant — the person's own invitations, by their id.
+  const rows = await db.gameInvitation.findMany({
+    where: { OR: [{ inviterId: userId }, { inviteeId: userId }] },
+    select: {
+      inviterId: true,
+      inviteeId: true,
+      status: true,
+      invitedAt: true,
+      answeredAt: true,
+      booking: {
+        select: { startTs: true, resource: { select: { venue: { select: { name: true } } } } },
+      },
+    },
+    orderBy: [{ invitedAt: 'asc' }, { id: 'asc' }],
+    take: EXPORT_ROW_CAP,
+  });
+  const otherOf = (r: (typeof rows)[number]) =>
+    r.inviterId === userId ? r.inviteeId : r.inviterId;
+  const ids = [...new Set(rows.map(otherOf))];
+  const names = new Map(
+    ids.length === 0
+      ? []
+      : (
+          await db.user.findMany({
+            where: { id: { in: ids }, deletedAt: null },
+            select: { id: true, name: true },
+            take: ids.length,
+          })
+        ).map((u) => [u.id, u.name ?? '']),
+  );
+  return rows.map((r) => ({
+    direction: r.inviterId === userId ? ('sent' as const) : ('received' as const),
+    other: names.get(otherOf(r)) ?? '',
+    venue: r.booking.resource.venue.name,
+    start: r.booking.startTs.toISOString(),
+    status: r.status,
+    invitedAt: r.invitedAt.toISOString(),
+    answeredAt: r.answeredAt?.toISOString() ?? null,
+  }));
 }
 
 /** The person's close circle (P96), both ways, with the other people's names. */
@@ -1177,7 +1240,13 @@ async function readCloseCircle(
   // guardrail-allow: cross-tenant — the person's own connections, by their id.
   const links = await db.circleLink.findMany({
     where: { OR: [{ requesterId: userId }, { addresseeId: userId }] },
-    select: { requesterId: true, addresseeId: true, status: true, createdAt: true, acceptedAt: true },
+    select: {
+      requesterId: true,
+      addresseeId: true,
+      status: true,
+      createdAt: true,
+      acceptedAt: true,
+    },
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     take: EXPORT_ROW_CAP,
   });

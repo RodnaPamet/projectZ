@@ -136,6 +136,11 @@ export const AUDIT_ACTIONS = {
   BOOKING_PLAYER_LEFT: 'BOOKING_PLAYER_LEFT',
   /// The booker took a player off; actor: the booker.
   BOOKING_PLAYER_REMOVED: 'BOOKING_PLAYER_REMOVED',
+  /// The booker invited a player found by name, holding a place (#742), or
+  /// took the invitation back; actor: the booker. An accepted one is recorded
+  /// as BOOKING_PLAYER_JOINED (via `invitation`, actor: the player).
+  GAME_INVITATION_SENT: 'GAME_INVITATION_SENT',
+  GAME_INVITATION_CANCELLED: 'GAME_INVITATION_CANCELLED',
   /// Open play (#376). The booker opened their booking to other players, or
   /// changed how many they want, the level wish or the note; actor: the booker.
   OPEN_GAME_OPENED: 'OPEN_GAME_OPENED',

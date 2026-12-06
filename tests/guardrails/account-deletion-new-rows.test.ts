@@ -79,7 +79,7 @@ const fields = parseFields();
 
 /** The same net as the plan's guardrail: a relation to User, or a user id by name. */
 const USER_ID_COLUMN =
-  /^(userId|[A-Za-z]+UserId|[A-Za-z]+ById|senderId|blockerId|blockedId|requesterId|addresseeId)$/;
+  /^(userId|[A-Za-z]+UserId|[A-Za-z]+ById|senderId|blockerId|blockedId|requesterId|addresseeId|inviterId|inviteeId)$/;
 
 function userColumns(): string[] {
   const out = new Set<string>();

@@ -15,6 +15,7 @@ import {
   locate,
   locateAsBooker,
   requirePlayerAccount,
+  takenPlaces,
   type LockedBooking,
 } from '@/app-layer/usecases/booking-players';
 import { assertMayBookOnline } from '@/app-layer/usecases/booking-rules';
@@ -247,6 +248,8 @@ const GAME_SELECT = {
         select: { id: true, userId: true, guestName: true, position: true },
         orderBy: { position: 'asc' as const },
       },
+      // Places held by invitations (#742): not free, though nobody plays them yet.
+      _count: { select: { gameInvitations: { where: { status: 'PENDING' as const } } } },
       resource: {
         select: {
           name: true,
@@ -290,7 +293,7 @@ function spotsOf(g: GameRow): number {
     spotsWanted: g.spotsWanted,
     accepted: g._count.requests,
     capacity: g.booking.resource.capacity,
-    participants: g.booking.participants.length,
+    participants: g.booking.participants.length + g.booking._count.gameInvitations,
   });
 }
 
@@ -544,8 +547,11 @@ export async function listOpenGames(
       Prisma.sql`b."startTs" - make_interval(hours => v."cancellationCutoffHours") >= ${now}`,
       Prisma.sql`g."spotsWanted" > (SELECT count(*) FROM "open_game_request" q
                                      WHERE q."gameId" = g.id AND q.status = 'ACCEPTED')`,
+      // Held places (#742) are not free: an invitation waiting holds one.
       Prisma.sql`r.capacity - 1 > (SELECT count(*) FROM "booking_participant" p
-                                    WHERE p."bookingId" = b.id)`,
+                                    WHERE p."bookingId" = b.id)
+                                + (SELECT count(*) FROM "game_invitation" i
+                                    WHERE i."bookingId" = b.id AND i.status = 'PENDING')`,
       pub.sql('v'),
     ];
     if (filter.sport) where.push(Prisma.sql`r.sport::text = ${filter.sport}`);
@@ -733,6 +739,7 @@ export async function getBookingGame(input: {
         startTs: true,
         participants: { select: { id: true, userId: true } },
         lesson: { select: { id: true } },
+        _count: { select: { gameInvitations: { where: { status: 'PENDING' } } } },
         resource: {
           select: {
             sport: true,
@@ -772,7 +779,8 @@ export async function getBookingGame(input: {
 
   const cutoffHours = read.resource.venue.cancellationCutoffHours;
   const beforeCutoff = playerMayCancel(read.startTs, cutoffHours, now);
-  const free = Math.max(0, read.resource.capacity - 1 - read.participants.length);
+  const taken = read.participants.length + read._count.gameInvitations;
+  const free = Math.max(0, read.resource.capacity - 1 - taken);
   const g = read.openGame;
   const accepted = g ? g.requests.filter((r) => r.status === 'ACCEPTED').length : 0;
   const spotsLeft = g
@@ -780,7 +788,7 @@ export async function getBookingGame(input: {
         spotsWanted: g.spotsWanted,
         accepted,
         capacity: read.resource.capacity,
-        participants: read.participants.length,
+        participants: taken,
       })
     : 0;
 
@@ -913,7 +921,7 @@ export async function openGame(input: {
       throw new OpenPlayError('GAME_NOT_OPENABLE', 409, 'A lesson does not look for players.');
     }
 
-    const free = b.capacity - 1 - b.participants.length;
+    const free = b.capacity - 1 - takenPlaces(b);
     if (free <= 0) throw new BookingFullError(b.capacity);
     if (input.spots > free) {
       throw new OpenPlayError(
@@ -1134,7 +1142,7 @@ async function acceptInto(
     spotsWanted: game.spotsWanted,
     accepted,
     capacity: b.capacity,
-    participants: b.participants.length,
+    participants: takenPlaces(b),
   });
   const alreadyOn = b.participants.find((p) => p.userId === r.userId);
   if (left <= 0 && !alreadyOn) throw gameFull();
@@ -1245,7 +1253,7 @@ export async function askToJoin(input: {
       spotsWanted: game.spotsWanted,
       accepted,
       capacity: b.capacity,
-      participants: b.participants.length,
+      participants: takenPlaces(b),
     });
     if (left <= 0) throw gameFull();
     await assertMayBookOnline(tx, where.tenantId, input.userId, now);

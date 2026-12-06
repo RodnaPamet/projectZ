@@ -20159,6 +20159,414 @@
           }
         }
       }
+    },
+    "/me/bookings/{id}/invitations": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "The booking's id.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "inviteToGame",
+        "summary": "Invite a player found by name",
+        "description": "The booker invites a player they found by name (#742, «Близък кръг»): the player's place is held until they answer, and they get a `GAME_INVITED` notification (bell and push under «Игри»; `refType: 'game_invitation'`). Idempotent while it waits. A player declined before may be invited again. Circle members and co-players are added straight away instead (`POST …/participants`). Audited (`GAME_INVITATION_SENT`).",
+        "tags": ["Bookings"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteToGameRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The invitation, or `ON_BOOKING` when the player is on the booking already.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SentInvitation"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`BAD_REQUEST` — the body is not JSON, or fails the `.strict()` schema.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` — no token, or a revoked or superseded session. The edge lets this path through, because it names no club, and the handler refuses it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND` — not your booking (you are not its booker). `PLAYER_NOT_FOUND` — nobody who can be invited: not a player or coach, a deleted account, a block either way, or the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`BOOKING_FULL` — every place is taken or held. `BOOKING_PLAYERS_CLOSED` — the booking has started or been cancelled. `INVITATION_TOO_LATE` — past the club's cancellation cutoff, when an invitation could not hold the place: add a co-player or circle member instead.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL`. The message is generic; the detail is in the server log under `x-request-id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/bookings/{id}/invitations/{invitationId}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "The booking's id.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "invitationId",
+          "in": "path",
+          "required": true,
+          "description": "As `InvitedPlayer.invitationId`.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "delete": {
+        "operationId": "cancelGameInvitation",
+        "summary": "Take an invitation back",
+        "description": "The booker takes a waiting invitation back (#742): its place is free. Idempotent; the player is not told. Audited (`GAME_INVITATION_CANCELLED`).",
+        "tags": ["Bookings"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": ["cancelled"],
+                      "properties": {
+                        "cancelled": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` — no token, or a revoked or superseded session. The edge lets this path through, because it names no club, and the handler refuses it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND` — not your booking (you are not its booker).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL`. The message is generic; the detail is in the server log under `x-request-id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/invitations": {
+      "get": {
+        "operationId": "listMyGameInvitations",
+        "summary": "Invitations to games waiting for me",
+        "description": "The invitations waiting for the caller's answer (#742), across every club, soonest game first. Only the ones still answerable: before the club's cancellation cutoff (`answerBy`), on a booking that still takes players. At most 100.",
+        "tags": ["Me"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MyGameInvitation"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` — no token, or a revoked or superseded session. The edge lets this path through, because it names no club, and the handler refuses it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL`. The message is generic; the detail is in the server log under `x-request-id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/invitations/{id}/accept": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "As `MyGameInvitation.invitationId`.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "acceptGameInvitation",
+        "summary": "Accept an invitation",
+        "description": "The invited player says yes (#742): they take the held place, and the booker gets `BOOKING_PLAYER_JOINED`. Idempotent. Joining a game asks what joining by link asks: a player account, a confirmed phone where the rule is on (`PHONE_REQUIRED`), and no no-show block at the club.",
+        "tags": ["Me"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/GameInvitationAnswer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` — no token, or a revoked or superseded session. The edge lets this path through, because it names no club, and the handler refuses it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`INVITATION_NOT_FOUND` — no invitation to the caller with that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`INVITATION_CLOSED` — it was taken back, lapsed at the cutoff, or answered the other way, or the booking no longer takes players. `BOOKING_FULL` should not happen: the place is held.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL`. The message is generic; the detail is in the server log under `x-request-id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/invitations/{id}/decline": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "As `MyGameInvitation.invitationId`.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "declineGameInvitation",
+        "summary": "Decline an invitation",
+        "description": "The invited player says no (#742): the place is free again. Idempotent. The booker may invite them again.",
+        "tags": ["Me"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/GameInvitationAnswer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` — no token, or a revoked or superseded session. The edge lets this path through, because it names no club, and the handler refuses it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`INVITATION_NOT_FOUND` — no invitation to the caller with that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`INVITATION_CLOSED` — it was taken back, lapsed at the cutoff, or answered the other way, or the booking no longer takes players.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL`. The message is generic; the detail is in the server log under `x-request-id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -23502,7 +23910,8 @@
           "spotsLeft",
           "playersOpen",
           "liveInviteLinks",
-          "players"
+          "players",
+          "invited"
         ],
         "properties": {
           "viewerRole": {
@@ -23516,7 +23925,7 @@
           },
           "spotsLeft": {
             "type": "integer",
-            "description": "Places left for added players; 0 when full."
+            "description": "Places left for added players; 0 when full. Places held by invitations (`invited`) are not left."
           },
           "playersOpen": {
             "type": "boolean",
@@ -23531,6 +23940,20 @@
             "items": {
               "$ref": "#/components/schemas/BookingPlayer"
             }
+          },
+          "invited": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/InvitedPlayer"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Players invited by name who have not answered (#742), each holding a place. The booker's; null for a participant."
           }
         }
       },
@@ -23891,7 +24314,7 @@
           },
           "refType": {
             "type": ["string", "null"],
-            "description": "What it is about: `booking`, `conversation`, `sport`, or `circle` (a close-circle request or acceptance; `refId` is the request's id). Treat an unknown value as no link."
+            "description": "What it is about: `booking`, `conversation`, `sport`, `circle` (a close-circle request or acceptance; `refId` is the request's id), or `game_invitation` (an invitation to a game; `refId` is the invitation's id, answered through `/me/invitations`). Treat an unknown value as no link."
           },
           "refId": {
             "type": ["string", "null"]
@@ -32884,6 +33307,160 @@
           },
           "requestId": {
             "type": "string"
+          }
+        }
+      },
+      "InviteToGameRequest": {
+        "type": "object",
+        "title": "InviteToGameRequest",
+        "additionalProperties": false,
+        "required": ["userId"],
+        "properties": {
+          "userId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The player's id, as `PlayerCard.userId` from the name search."
+          }
+        }
+      },
+      "SentInvitation": {
+        "type": "object",
+        "title": "SentInvitation",
+        "required": ["invitationId", "state", "position"],
+        "properties": {
+          "invitationId": {
+            "type": "string",
+            "description": "Empty for `ON_BOOKING`."
+          },
+          "state": {
+            "type": "string",
+            "enum": ["PENDING", "ON_BOOKING"],
+            "x-open-enum": true
+          },
+          "position": {
+            "type": ["integer", "null"],
+            "description": "The court position held while `PENDING`."
+          }
+        }
+      },
+      "InvitedPlayer": {
+        "type": "object",
+        "title": "InvitedPlayer",
+        "description": "A player the booker invited by name who has not answered (#742). They hold a place. No user id, as for `BookingPlayer`.",
+        "required": ["invitationId", "name", "avatarUrl", "position", "invitedAt"],
+        "properties": {
+          "invitationId": {
+            "type": "string"
+          },
+          "name": {
+            "type": ["string", "null"]
+          },
+          "avatarUrl": {
+            "type": ["string", "null"]
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 2
+          },
+          "invitedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MyGameInvitation": {
+        "type": "object",
+        "title": "MyGameInvitation",
+        "required": [
+          "invitationId",
+          "bookingId",
+          "invitedAt",
+          "answerBy",
+          "inviter",
+          "sport",
+          "venueName",
+          "venueCity",
+          "courtName",
+          "startTs",
+          "endTs",
+          "timezone",
+          "capacity",
+          "playersCount"
+        ],
+        "properties": {
+          "invitationId": {
+            "type": "string"
+          },
+          "bookingId": {
+            "type": "string",
+            "description": "Readable once accepted (`GET /me/bookings/{id}`)."
+          },
+          "invitedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "answerBy": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The club's cancellation cutoff: it lapses then."
+          },
+          "inviter": {
+            "type": "object",
+            "required": ["name", "avatarUrl"],
+            "properties": {
+              "name": {
+                "type": ["string", "null"]
+              },
+              "avatarUrl": {
+                "type": ["string", "null"]
+              }
+            }
+          },
+          "sport": {
+            "$ref": "#/components/schemas/SportType"
+          },
+          "venueName": {
+            "type": "string"
+          },
+          "venueCity": {
+            "type": "string"
+          },
+          "courtName": {
+            "type": "string"
+          },
+          "startTs": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endTs": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "capacity": {
+            "type": "integer"
+          },
+          "playersCount": {
+            "type": "integer",
+            "description": "Who plays so far, the booker included."
+          }
+        }
+      },
+      "GameInvitationAnswer": {
+        "type": "object",
+        "title": "GameInvitationAnswer",
+        "required": ["bookingId", "status"],
+        "properties": {
+          "bookingId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["ACCEPTED", "DECLINED"],
+            "x-open-enum": true
           }
         }
       }

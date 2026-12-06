@@ -550,6 +550,15 @@ export const DOMAIN_ERROR_MAP: Readonly<Record<string, ErrorMapping>> = {
   // Not a request to the caller (or gone: declined, cancelled).
   CircleRequestNotFoundError: { status: 404, code: 'CIRCLE_REQUEST_NOT_FOUND' },
   CircleFullError: { status: 409, code: 'CIRCLE_FULL' },
+  // Invitations by name (#742). Who cannot be invited reads as unknown, as
+  // in the circle.
+  GameInvitationPlayerNotFoundError: { status: 404, code: 'PLAYER_NOT_FOUND' },
+  // Not an invitation to the caller.
+  GameInvitationNotFoundError: { status: 404, code: 'INVITATION_NOT_FOUND' },
+  // Answered, taken back, lapsed, or the booking no longer takes players.
+  GameInvitationClosedError: { status: 409, code: 'INVITATION_CLOSED' },
+  // Past the club's cutoff: a co-player or circle member can still be added.
+  GameInvitationTooLateError: { status: 409, code: 'INVITATION_TOO_LATE' },
   // A club account, or one that has not chosen its kind: the assistant plays.
   AssistantPlayersOnlyError: { status: 403, code: 'ASSISTANT_PLAYERS_ONLY' },
   MemoryPointNotFoundError: { status: 404, code: 'MEMORY_POINT_NOT_FOUND' },

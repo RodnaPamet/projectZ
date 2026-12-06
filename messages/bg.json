@@ -717,6 +717,10 @@
       "coachLessonReminder": {
         "title": "Водите урок след 3 часа",
         "body": "{venue}, {court} · {when} · {player}"
+      },
+      "gameInvited": {
+        "title": "{name} ви кани да играете",
+        "body": "{venue} · {when}. Приемете или откажете."
       }
     },
     "message": {
