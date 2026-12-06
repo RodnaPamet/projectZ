@@ -717,6 +717,10 @@
       "coachLessonReminder": {
         "title": "You teach in 3 hours",
         "body": "{venue}, {court} · {when} · {player}"
+      },
+      "gameInvited": {
+        "title": "{name} invited you to play",
+        "body": "{venue} · {when}. Accept or decline."
       }
     },
     "message": {

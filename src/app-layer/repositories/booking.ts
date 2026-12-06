@@ -389,6 +389,8 @@ export async function getBookingForUserAcrossClubs(
         select: { id: true, userId: true, guestName: true, position: true },
         orderBy: { position: 'asc' },
       },
+      // Places held by invitations by name (#742): not free.
+      _count: { select: { gameInvitations: { where: { status: 'PENDING' } } } },
     },
   });
 }

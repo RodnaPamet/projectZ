@@ -140,6 +140,10 @@ const ALLOWED: Record<string, string> = {
     '«Близък кръг» (P96): whether the other person is a playing account and not in a block, and the ' +
     'name and picture of the people the caller is connected to; every circle row is read and written ' +
     'as the person (runAsUserOnly).',
+  'src/app-layer/usecases/game-invitations.ts':
+    'invitations to games (#742): who may be invited (account kind, blocks), the invitee’s own ' +
+    'invitations across clubs by their id, one invitation’s club before binding it, and the lapse ' +
+    'sweep over every club; every write runs in the booking’s club (runInTenantContext).',
   'src/app-layer/usecases/favourites.ts':
     'favourite clubs (#672): public venue cards for the ids the person chose, through publicVenueFilter',
   'src/app/api/v1/venues/facets/route.ts':

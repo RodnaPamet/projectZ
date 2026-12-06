@@ -813,6 +813,21 @@ export interface BookingParticipantsDto {
   /** How many invite links are live. The booker's; null for a participant. */
   liveInviteLinks: number | null;
   players: BookingPlayerDto[];
+  /**
+   * Players invited by name who have not answered (#742), each holding a
+   * place. The booker's; null for a participant. No user ids, as `players`.
+   */
+  invited: InvitedPlayerDto[] | null;
+}
+
+export interface InvitedPlayerDto {
+  /** Cancels it: `DELETE /me/bookings/{id}/invitations/{invitationId}`. */
+  invitationId: string;
+  name: string | null;
+  avatarUrl: string | null;
+  /** The court position it holds (2..capacity). */
+  position: number;
+  invitedAt: string;
 }
 
 export function toBookingParticipantsDto(p: {
@@ -822,6 +837,13 @@ export function toBookingParticipantsDto(p: {
   open: boolean;
   liveInviteLinks: number | null;
   players: BookingPlayerDto[];
+  invited: Array<{
+    invitationId: string;
+    name: string | null;
+    avatarUrl: string | null;
+    position: number;
+    invitedAt: Date;
+  }> | null;
 }): BookingParticipantsDto {
   return {
     viewerRole: p.viewerRole,
@@ -830,6 +852,14 @@ export function toBookingParticipantsDto(p: {
     playersOpen: p.open,
     liveInviteLinks: p.liveInviteLinks,
     players: p.players.map(toBookingPlayerDto),
+    invited:
+      p.invited?.map((i) => ({
+        invitationId: i.invitationId,
+        name: i.name,
+        avatarUrl: i.avatarUrl,
+        position: i.position,
+        invitedAt: i.invitedAt.toISOString(),
+      })) ?? null,
   };
 }
 

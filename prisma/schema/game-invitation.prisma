@@ -1,0 +1,61 @@
+/// Where an invitation to a game stands (#742, P97).
+enum GameInvitationStatus {
+  /// Sent; the place at `position` is held until the player answers.
+  PENDING
+  /// The player said yes: they are on the booking (`participantId`).
+  ACCEPTED
+  /// The player said no. The booker may invite them again (owner 2026-12-06).
+  DECLINED
+  /// The booker took it back before an answer.
+  CANCELLED
+  /// Nobody answered before the club's cancellation cutoff: the place is free.
+  LAPSED
+}
+
+/// «Близък кръг», part B (#742, owner decisions 2026-12-06): a booker invites
+/// a player they found by name (not in their circle, never played with), and
+/// the player's place is held until they accept or decline. A circle member or
+/// a co-player is added straight away instead (`addCoPlayer`).
+///
+/// One row per (booking, player). Asking again after a decline, a cancel or a
+/// lapse puts the same row back to PENDING with a new `invitedAt`.
+///
+/// A PENDING row holds `position` on the court: the booking's lock counts it
+/// as taken (`LockedBooking.held`), so nobody else can take the place, and
+/// accepting puts the player there. Past the club's cutoff it holds nothing,
+/// whether or not the lapse sweep has run.
+///
+/// Tenant-scoped like `open_game_request`: the club's rows. The invitee's own
+/// list across clubs is read by their id under BYPASSRLS, as "my requests" is.
+model GameInvitation {
+  id        String @id @default(cuid())
+  tenantId  String
+  bookingId String
+  /// The booker who sent it.
+  inviterId String
+  inviteeId String
+
+  status GameInvitationStatus @default(PENDING)
+  /// The court position it holds while PENDING (2..capacity); null otherwise.
+  position Int?
+
+  /// The `booking_participant` row it put on the booking, while ACCEPTED. No
+  /// foreign key, as for open play: leaving deletes that row.
+  participantId String? @unique
+
+  invitedAt  DateTime  @default(now()) @db.Timestamptz(3)
+  answeredAt DateTime? @db.Timestamptz(3)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@unique([bookingId, inviteeId])
+  @@index([tenantId])
+  /// "My invitations", across every club.
+  @@index([inviteeId, status])
+  /// The lapse sweep: PENDING invitations across every club.
+  @@index([status])
+  @@map("game_invitation")
+}

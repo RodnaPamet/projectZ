@@ -910,6 +910,12 @@ export const DELETION_PLAN: readonly DeletionPlanEntry[] = [
       '«Близък кръг» (P96): the account’s connections and requests, both ways. The other person’s circle simply no longer has them.',
   },
   {
+    model: 'GameInvitation',
+    action: 'delete',
+    reason:
+      'Invitations to games (#742, P97) the account sent or received. A waiting one frees its place; an accepted one is history, and the player stays on the booking as its own row.',
+  },
+  {
     model: 'TournamentEntry',
     field: 'playerUserId',
     action: 'keep',
@@ -1129,6 +1135,8 @@ export const NEW_ROWS: Readonly<Record<string, NewRowsRule>> = {
   'UserBlock.blockedId': TRIGGER,
   'CircleLink.requesterId': TRIGGER,
   'CircleLink.addresseeId': TRIGGER,
+  'GameInvitation.inviterId': TRIGGER,
+  'GameInvitation.inviteeId': TRIGGER,
 
   // ── Reviews and reports ─────────────────────────────────────────────────
   'Review.authorUserId': TRIGGER,

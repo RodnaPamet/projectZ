@@ -122,7 +122,9 @@ export type BookingBellEvent =
   | 'openPlayDeclined'
   | 'openPlayLapsed'
   | 'openPlayClosed'
-  | 'openPlayCancelled';
+  | 'openPlayCancelled'
+  // An invitation by name (#742), to the player invited.
+  | 'gameInvited';
 
 /** The bell's title and body. `name` is the other player, where there is one. */
 export async function bellCopy(

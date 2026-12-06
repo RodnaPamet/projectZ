@@ -3,6 +3,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { type NextRequest, NextResponse } from 'next/server';
 
 import { sendBookingReminders } from '@/app-layer/usecases/booking-notifications';
+import { lapseGameInvitations } from '@/app-layer/usecases/game-invitations';
 import { confirmDueResults } from '@/app-layer/usecases/match-results';
 import { drainEmailOutbox } from '@/app-layer/usecases/notification-outbox';
 import { lapseOpenPlayRequests } from '@/app-layer/usecases/open-play';
@@ -64,6 +65,9 @@ export async function POST(req: NextRequest) {
   // lapse here, and their askers are told. Every read already shows them as
   // lapsed; this is what tells the player, within the run's five minutes.
   const openPlay = await lapseOpenPlayRequests();
+  // Invitations by name (#742) unanswered at the cutoff let go of their
+  // place. Nobody is told; every read already treats them as lapsed.
+  const invitations = await lapseGameInvitations();
   // Results (#575, Q23): one still waiting 48 hours after it was reported
   // confirms itself and counts. Its own index; nothing is emailed for it.
   const confirmedResults = await confirmDueResults();
@@ -78,12 +82,14 @@ export async function POST(req: NextRequest) {
       claimed: reminders.claimed,
       notified: reminders.notified,
       lapsedRequests: openPlay.lapsed,
+      lapsedInvitations: invitations.lapsed,
       sent: drained?.sent ?? 0,
     });
   }
   return NextResponse.json({
     ...reminders,
     lapsedRequests: openPlay.lapsed,
+    lapsedInvitations: invitations.lapsed,
     confirmedResults,
     tournamentPayments,
     drained,

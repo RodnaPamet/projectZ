@@ -799,6 +799,16 @@ export async function deleteAccount(
     ).count,
   );
   count(
+    // guardrail-allow: cross-tenant — invitations to games (#742) the person
+    // sent or received, at every club.
+    'GameInvitation',
+    (
+      await db.gameInvitation.deleteMany({
+        where: { OR: [{ inviterId: userId }, { inviteeId: userId }] },
+      })
+    ).count,
+  );
+  count(
     // guardrail-allow: cross-tenant — the person's own connections (P96), both ways.
     'CircleLink',
     (

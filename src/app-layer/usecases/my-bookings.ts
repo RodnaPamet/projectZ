@@ -290,7 +290,7 @@ export async function getMyBooking(input: { userId: string; bookingId: string })
       players,
       capacity,
       // Places left for added players: the booker holds position 1.
-      spotsLeft: Math.max(0, capacity - 1 - b.participants.length),
+      spotsLeft: Math.max(0, capacity - 1 - b.participants.length - b._count.gameInvitations),
       // Players may be added, leave or be removed until the game starts, while
       // the booking holds its court (`booking-players`'s own rule).
       // The rule the writes apply (`isOpenForPlayers`), so the page offers
