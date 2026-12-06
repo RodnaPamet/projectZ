@@ -75,6 +75,14 @@ enum NotificationKind {
   /// published, or was removed, with the reason and how to object (DSA
   /// Art. 17). Bell and email under `account`: no switch turns it off.
   REVIEW_REFUSED
+  /// «Близък кръг» (P96, owner 2026-12-06), to the addressee: a player asks
+  /// to join their close circle. Bell and push (`account`: no switch).
+  CIRCLE_REQUESTED
+  /// …to the requester: the addressee accepted, and they are connected.
+  CIRCLE_ACCEPTED
+  /// …to a player the host found by name: they are invited to a game and
+  /// their place is held until they accept or decline.
+  GAME_INVITED
 }
 
 /// Where an email stands in the outbox (#367).

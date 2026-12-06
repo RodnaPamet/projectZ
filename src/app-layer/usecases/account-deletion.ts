@@ -799,6 +799,15 @@ export async function deleteAccount(
     ).count,
   );
   count(
+    // guardrail-allow: cross-tenant — the person's own connections (P96), both ways.
+    'CircleLink',
+    (
+      await db.circleLink.deleteMany({
+        where: { OR: [{ requesterId: userId }, { addresseeId: userId }] },
+      })
+    ).count,
+  );
+  count(
     'WearableConnection',
     // guardrail-allow: cross-tenant — the person's own links.
     (await db.wearableConnection.deleteMany({ where: { userId } })).count,

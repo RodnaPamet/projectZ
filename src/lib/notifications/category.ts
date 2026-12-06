@@ -58,6 +58,11 @@ export const CATEGORY_OF: Record<NotificationKind, NotificationCategory> = {
   SPORT_FACT: 'other',
   // A refused review (#714): about one's own account, not a booking or game.
   REVIEW_REFUSED: 'other',
+  // «Близък кръг» (P96): a request and its acceptance.
+  CIRCLE_REQUESTED: 'other',
+  CIRCLE_ACCEPTED: 'other',
+  // An invitation to a game from a host who found the player by name.
+  GAME_INVITED: 'games',
 };
 
 /** The kinds of one group, for a `kind IN (…)` filter. */

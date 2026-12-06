@@ -19807,6 +19807,358 @@
           }
         }
       }
+    },
+    "/me/circle": {
+      "get": {
+        "operationId": "getMyCircle",
+        "summary": "My close circle",
+        "description": "«Близък кръг» (owner 2026-12-06): the people the caller is connected to, most recently connected first, and the requests waiting either way. At most 500 in all, so not paged. A member can be added to a booking straight away (`POST /me/bookings/{id}/participants` accepts them, as it accepts co-players).",
+        "tags": ["Me"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MyCircle"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` — no token, or a revoked or superseded session. The edge lets this path through, because it names no club, and the handler refuses it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL`. The message is generic; the detail is in the server log under `x-request-id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/circle/requests": {
+      "post": {
+        "operationId": "requestCircle",
+        "summary": "Ask a player into my circle",
+        "description": "Sends a close-circle request; the player gets a `CIRCLE_REQUESTED` notification (bell and push). Idempotent: asking again while it waits, or once connected, answers the same. When the other player's own request to the caller is waiting, it is accepted instead and the answer is `MEMBER`.",
+        "tags": ["Me"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CircleRequestBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Where the two now stand: `REQUESTED` or `MEMBER`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CircleState"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`BAD_REQUEST` — the body is not JSON, or fails the `.strict()` schema; `details.field` names the property at fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` — no token, or a revoked or superseded session. The edge lets this path through, because it names no club, and the handler refuses it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`PLAYER_NOT_FOUND`: nobody who can be asked: not a player or coach, a deleted account, a block either way, or the caller. The same answer as for an unknown id, so a block is never learned by asking.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`CIRCLE_FULL`: already 500 connections and requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL`. The message is generic; the detail is in the server log under `x-request-id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/circle/requests/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "The request's id, as `CircleRequest.requestId`.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "delete": {
+        "operationId": "endCircleRequest",
+        "summary": "Decline or cancel a request",
+        "description": "The addressee declines a request, or the requester cancels it. Idempotent; the other player is not told. The same id ends an accepted connection too, though `DELETE /me/circle/members/{userId}` is the way to name it.",
+        "tags": ["Me"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": ["ended"],
+                      "properties": {
+                        "ended": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` — no token, or a revoked or superseded session. The edge lets this path through, because it names no club, and the handler refuses it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL`. The message is generic; the detail is in the server log under `x-request-id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/circle/requests/{id}/accept": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "The request's id, as `CircleRequest.requestId`.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "acceptCircleRequest",
+        "summary": "Accept a request",
+        "description": "The addressee accepts: the two are in each other's circle, and the requester gets a `CIRCLE_ACCEPTED` notification. Idempotent.",
+        "tags": ["Me"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`MEMBER`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CircleState"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` — no token, or a revoked or superseded session. The edge lets this path through, because it names no club, and the handler refuses it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`CIRCLE_REQUEST_NOT_FOUND`: no request to the caller with that id (it was cancelled, or is somebody else's).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL`. The message is generic; the detail is in the server log under `x-request-id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/circle/members/{userId}": {
+      "parameters": [
+        {
+          "name": "userId",
+          "in": "path",
+          "required": true,
+          "description": "The member's id, as `CircleMember.userId`.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "delete": {
+        "operationId": "removeCircleMember",
+        "summary": "Remove from my circle",
+        "description": "Ends the connection both ways, whoever asked. Idempotent; the other player is not told. A pending request between the two is ended too.",
+        "tags": ["Me"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": ["removed"],
+                      "properties": {
+                        "removed": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` — no token, or a revoked or superseded session. The edge lets this path through, because it names no club, and the handler refuses it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL`. The message is generic; the detail is in the server log under `x-request-id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -23514,7 +23866,10 @@
               "TOURNAMENT_ENTRY_DECIDED",
               "TOURNAMENT_ENTRY_WITHDRAWN",
               "SPORT_FACT",
-              "REVIEW_REFUSED"
+              "REVIEW_REFUSED",
+              "CIRCLE_REQUESTED",
+              "CIRCLE_ACCEPTED",
+              "GAME_INVITED"
             ],
             "description": "Treat an unknown value as a generic notification: kinds are added over time.",
             "x-open-enum": true
@@ -23536,7 +23891,7 @@
           },
           "refType": {
             "type": ["string", "null"],
-            "description": "What it is about: `booking` today."
+            "description": "What it is about: `booking`, `conversation`, `sport`, or `circle` (a close-circle request or acceptance; `refId` is the request's id). Treat an unknown value as no link."
           },
           "refId": {
             "type": ["string", "null"]
@@ -25717,6 +26072,10 @@
                 }
               }
             }
+          },
+          "circle": {
+            "$ref": "#/components/schemas/CircleState",
+            "description": "Where the caller stands with this player (P96). Only on `GET /players/{id}`; lists leave it out."
           }
         }
       },
@@ -32424,6 +32783,107 @@
             "type": "string",
             "format": "date-time",
             "description": "RFC 3339 UTC, no fractional seconds."
+          }
+        }
+      },
+      "CircleRequestBody": {
+        "type": "object",
+        "title": "CircleRequestBody",
+        "additionalProperties": false,
+        "required": ["userId"],
+        "properties": {
+          "userId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The player's id, as `PlayerCard.userId`."
+          }
+        }
+      },
+      "CircleMember": {
+        "type": "object",
+        "title": "CircleMember",
+        "required": ["userId", "name", "avatarUrl", "since"],
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "name": {
+            "type": ["string", "null"]
+          },
+          "avatarUrl": {
+            "type": ["string", "null"]
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the request was accepted."
+          }
+        }
+      },
+      "CircleRequest": {
+        "type": "object",
+        "title": "CircleRequest",
+        "required": ["requestId", "userId", "name", "avatarUrl", "createdAt"],
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "name": {
+            "type": ["string", "null"]
+          },
+          "avatarUrl": {
+            "type": ["string", "null"]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MyCircle": {
+        "type": "object",
+        "title": "MyCircle",
+        "required": ["members", "incoming", "outgoing"],
+        "properties": {
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CircleMember"
+            }
+          },
+          "incoming": {
+            "type": "array",
+            "description": "Requests to the caller, waiting for their answer (accept, or decline with DELETE).",
+            "items": {
+              "$ref": "#/components/schemas/CircleRequest"
+            }
+          },
+          "outgoing": {
+            "type": "array",
+            "description": "The caller's requests, waiting for the other's answer (cancel with DELETE).",
+            "items": {
+              "$ref": "#/components/schemas/CircleRequest"
+            }
+          }
+        }
+      },
+      "CircleState": {
+        "type": "object",
+        "title": "CircleState",
+        "description": "Where the caller stands with one player in «Близък кръг». `requestId` is present for `REQUESTED` (the caller asked; cancel with it) and `INCOMING` (they asked; accept or decline with it).",
+        "required": ["state"],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": ["NONE", "MEMBER", "REQUESTED", "INCOMING"],
+            "x-open-enum": true
+          },
+          "requestId": {
+            "type": "string"
           }
         }
       }
