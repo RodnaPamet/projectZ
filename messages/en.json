@@ -2224,7 +2224,9 @@
         "CLOSED": "The game has started or was cancelled.",
         "TOO_MANY": "There are too many live links. Stop the old ones and try again.",
         "CUTOFF": "The club's deadline has passed: a player who joined through Games is in the game.",
-        "FAILED": "That did not work. Try again."
+        "FAILED": "That did not work. Try again.",
+        "TOO_LATE": "Too late to invite. Add someone from your circle or recent players.",
+        "NOT_FOUND": "This player can’t be invited."
       },
       "lesson": {
         "groupNext": "With a second player this becomes a group lesson: {fee} for the coach for the whole group, {total} in all with the rental.",
@@ -2239,7 +2241,15 @@
       },
       "route": {
         "full": "Every place on the route is taken."
-      }
+      },
+      "circle": "Close circle",
+      "invited": "Invited",
+      "invitedWaiting": "Their place is kept until they answer.",
+      "cancelInvite": "Take back",
+      "searchTitle": "Search by name",
+      "searchPlaceholder": "Player's name",
+      "inviteNote": "Circle and recent players are added at once. Others get an invitation. Their place is kept until they answer.",
+      "inviteOne": "Invite"
     },
     "game": {
       "heading": "Looking for players",
@@ -2326,6 +2336,20 @@
       "rejectSend": "Send to the club",
       "back": "Back",
       "pointsTotal": "A match to {total} points: the two numbers add up to {total}."
+    },
+    "invitations": {
+      "title": "Game invitations",
+      "from": "{name} invites you",
+      "someone": "A player",
+      "players": "{count} of {capacity} players",
+      "answerBy": "Answer by {when}",
+      "accept": "Accept",
+      "decline": "Decline",
+      "error": {
+        "closed": "That invitation is no longer open.",
+        "phone": "Confirm your phone to join.",
+        "other": "That didn’t work. Try again."
+      }
     }
   },
   "platform": {
@@ -4457,6 +4481,36 @@
       "lesson": "Lesson · {venue}",
       "lessonTaught": "Lesson you teach · {venue}",
       "tournament": "{tournament} · {venue}"
+    }
+  },
+  "circle": {
+    "title": "Close circle",
+    "failed": "Your circle didn’t load.",
+    "unnamed": "A player",
+    "accept": "Accept",
+    "decline": "Decline",
+    "remove": "Remove",
+    "removeConfirm": "Yes, remove",
+    "keep": "Keep",
+    "sent": "Waiting for an answer",
+    "cancel": "Cancel",
+    "emptyHint": "Add the people you often play with. They get a request and accept it. Then you add them to a game straight away.",
+    "searchPlaceholder": "Add a player by name",
+    "searchHint": "Type at least {min} letters.",
+    "searchNone": "No such player.",
+    "ask": "Add to close circle",
+    "cancelRequest": "Cancel the request",
+    "removeFromCircle": "Remove from circle",
+    "standing": {
+      "member": "In your circle",
+      "sent": "Asked",
+      "incoming": "Asked you"
+    },
+    "error": {
+      "PLAYER_NOT_FOUND": "This player can’t be asked.",
+      "CIRCLE_FULL": "Your circle is full. 500 people at most.",
+      "CIRCLE_REQUEST_NOT_FOUND": "That request is no longer open.",
+      "other": "That didn’t work. Try again."
     }
   }
 }

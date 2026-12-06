@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { SWRConfig } from 'swr';
 
 import type { NotificationDto } from '@/app/api/v1/_lib/dto';
-import { badgeLabel, NotificationBell } from '@/components/layout/notification-bell';
+import { badgeLabel, NotificationBell, webHref } from '@/components/layout/notification-bell';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { __resetSessionExpiryForTests } from '@/lib/auth/session-expiry';
 import { DataProvider, ViewerScope } from '@/lib/data/provider';
@@ -185,5 +185,12 @@ describe('the bell', () => {
     expect(await screen.findByTestId('notifications-count')).toHaveTextContent('9+');
     expect(bell()).toHaveAccessibleName(n.notificationsUnread.replace('{count}', '12'));
     expect([badgeLabel(1), badgeLabel(9), badgeLabel(10)]).toEqual(['1', '9', '9+']);
+  });
+
+  it('opens the app-only notices on their web pages (#743)', () => {
+    expect(webHref({ href: '/me/bookings/b1', refType: 'booking' })).toBe('/me/bookings/b1');
+    expect(webHref({ href: null, refType: 'circle' })).toBe('/me/profile#circle');
+    expect(webHref({ href: null, refType: 'game_invitation' })).toBe('/me/bookings#invitations');
+    expect(webHref({ href: null, refType: 'sport' })).toBeNull();
   });
 });

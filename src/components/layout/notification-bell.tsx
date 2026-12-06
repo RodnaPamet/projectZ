@@ -28,6 +28,18 @@ export function badgeLabel(count: number): string {
   return count > 9 ? '9+' : String(count);
 }
 
+/**
+ * Where a row goes on the web. The server writes no web link for what the
+ * app answers on its own screens (#743): a close-circle notice opens the
+ * circle on the profile, an invitation to a game the bookings page.
+ */
+export function webHref(n: Pick<NotificationDto, 'href' | 'refType'>): string | null {
+  if (n.href) return n.href;
+  if (n.refType === 'circle') return '/me/profile#circle';
+  if (n.refType === 'game_invitation') return '/me/bookings#invitations';
+  return null;
+}
+
 /** The count is re-read this often while the tab is visible. */
 export const BELL_POLL_MS = 60_000;
 
@@ -165,8 +177,8 @@ export function NotificationBell() {
             (isFresh ? ' bg-bg-subtle' : '');
           return (
             <li key={n.id} data-testid="notification-item" data-unread={isFresh || undefined}>
-              {n.href ? (
-                <Link href={n.href} className={cls} onClick={() => setOpen(false)}>
+              {webHref(n) ? (
+                <Link href={webHref(n)!} className={cls} onClick={() => setOpen(false)}>
                   {row}
                 </Link>
               ) : (

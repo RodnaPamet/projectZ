@@ -28,7 +28,8 @@ const InvitePlayersSheet = dynamic(() =>
 );
 
 /** A refusal from a players route, as a catalogue key under `myBookings.players.error`. */
-export type PlayersErrorKey = 'FULL' | 'CLOSED' | 'TOO_MANY' | 'CUTOFF' | 'FAILED';
+export type PlayersErrorKey =
+  'FULL' | 'CLOSED' | 'TOO_MANY' | 'CUTOFF' | 'TOO_LATE' | 'NOT_FOUND' | 'FAILED';
 
 export function playersErrorKey(e: unknown): PlayersErrorKey {
   if (!isApiClientError(e)) return 'FAILED';
@@ -37,6 +38,9 @@ export function playersErrorKey(e: unknown): PlayersErrorKey {
   if (e.code === 'TOO_MANY_INVITE_LINKS') return 'TOO_MANY';
   // A player who joined through Игри (#376) stays after the club's cutoff.
   if (e.code === 'OPEN_PLAY_CUTOFF_PASSED') return 'CUTOFF';
+  // An invitation by name (#742): past the cutoff, or nobody who can be asked.
+  if (e.code === 'INVITATION_TOO_LATE') return 'TOO_LATE';
+  if (e.code === 'PLAYER_NOT_FOUND') return 'NOT_FOUND';
   return 'FAILED';
 }
 

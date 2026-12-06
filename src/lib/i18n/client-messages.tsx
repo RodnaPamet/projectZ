@@ -48,6 +48,7 @@ export const CLIENT_NAMESPACES = {
   /** `(public)`: the venues, sign-in, and a player's own pages. */
   public: [
     'bookingInvite',
+    'circle',
     'cities',
     'club',
     'coachLessons',

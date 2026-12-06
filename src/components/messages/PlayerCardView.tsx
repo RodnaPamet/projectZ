@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import type { PlayerCardDto as PlayerCard } from '@/app/api/v1/_lib/messaging';
+import { CircleButton } from '@/components/circle/CircleButton';
 import { Card } from '@/components/ui/card';
 import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { StatusBadge } from '@/components/ui/status-badge';
@@ -15,7 +16,8 @@ import { StartConversationButton } from './StartConversationButton';
  * A player's public card (#375): the name, the picture, and the sports they
  * play with the level they gave each — and nothing else. Never an email, a
  * phone or a booking: the API does not send them, and this has no place for
- * them. "Пиши" opens the conversation.
+ * them. "Пиши" opens the conversation, and the circle button (#743) where the
+ * caller stands with them in «Близък кръг».
  */
 export function PlayerCardView({ card }: { card: PlayerCard }) {
   const t = useTranslations('messaging.card');
@@ -50,6 +52,7 @@ export function PlayerCardView({ card }: { card: PlayerCard }) {
         className="self-start"
         testId="player-card-write"
       />
+      <CircleButton userId={card.userId} />
     </Card>
   );
 }
