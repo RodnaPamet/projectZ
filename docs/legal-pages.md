@@ -134,9 +134,9 @@ the cookie policy's text with the owner.
 | `venues.radiusKm` (with #707, the web clubs map)                                     | localStorage | choosing a distance for clubs nearby                                                             | the distance the person chose                   |
 
 Nothing is kept in sessionStorage, IndexedDB or Cache Storage; the service
-worker is never registered. Inter is self-hosted, Sentry is never initialised
-(`initSentry()` has no caller, #711; if it is turned on it runs on the server only, and the privacy
-policy's provider list must name it first), and there are no analytics or ads. The only other origin a page loads from is
+worker is never registered. Inter is self-hosted, Sentry runs on the server only
+(#711, started in `src/instrumentation-node.ts`, scrubbed by `scrubEvent`, named in the privacy
+policy's providers since version 2026-12-07), and there are no analytics or ads. The only other origin a page loads from is
 Cloud Storage, for images: venue photos and our own copies of profile pictures
 (#458: sign-in copies a Google or Facebook picture into the bucket, so no page
 loads one from Google or Meta). It sets no cookies, though it sees the viewer's

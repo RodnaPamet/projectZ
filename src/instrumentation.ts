@@ -1,3 +1,5 @@
+import type { Instrumentation } from 'next';
+
 /**
  * Runs once per server instance, before the first request is served.
  *
@@ -13,3 +15,15 @@ export async function register() {
     await import('./instrumentation-node');
   }
 }
+
+/**
+ * A server error Next caught (#711): a page, a server action, the proxy. The
+ * v1 API answers its own errors and reports a 5xx itself (`toApiErrorResponse`),
+ * so those never reach here twice. Only the route's FILE path goes with it,
+ * never the request path, whose query may carry what the scrubber strips.
+ */
+export const onRequestError: Instrumentation.onRequestError = async (error, request, context) => {
+  if (process.env.NEXT_RUNTIME !== 'nodejs') return;
+  const { captureError } = await import('./lib/observability/sentry');
+  captureError(error, { route: context.routePath, method: request.method, status: 500 });
+};
