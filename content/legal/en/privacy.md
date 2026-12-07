@@ -151,19 +151,20 @@ If you disagree with such a decision, write to us. A person from our team will l
 
 ## 7. Providers who process data on our behalf (processors)
 
-| Provider        | For what                                                                 | What data                                                                                      |
-| --------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| Google Cloud    | Server, database, backups, photos                                        | All the data in the service. Stored in the EU, in region europe-west1 (Belgium).               |
-| Google          | Sign-in with Google; Google Calendar, if you connect it (when available) | See section 8.                                                                                 |
-| Apple           | Notifications on iPhone                                                  | The device key, the notification's title and text, a link to the screen in the app.            |
-| Resend          | Sending emails                                                           | The email address, the email's subject and text. Also the enquiries from the "For clubs" form. |
-| Infobip         | SMS code to confirm your phone                                           | Your phone number and language.                                                                |
-| Anthropic       | Checking reviews; the assistant (when available)                         | The review's text; for the assistant, see sections 8 and 9.                                    |
-| Meta (Facebook) | Sign-in with Facebook, once it is offered                                | Your name, email address and picture from Facebook.                                            |
+| Provider        | For what                                                                 | What data                                                                                                                                                                                                         |
+| --------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Google Cloud    | Server, database, backups, photos                                        | All the data in the service. Stored in the EU, in region europe-west1 (Belgium).                                                                                                                                  |
+| Google          | Sign-in with Google; Google Calendar, if you connect it (when available) | See section 8.                                                                                                                                                                                                    |
+| Apple           | Notifications on iPhone; Sign in with Apple in the app                   | The device key, the notification's title and text, a link to the screen in the app. With Sign in with Apple: your name and email. If Apple hides your email, we ask for your real one and confirm it with a code. |
+| Resend          | Sending emails                                                           | The email address, the email's subject and text. Also the enquiries from the "For clubs" form.                                                                                                                    |
+| Infobip         | SMS code to confirm your phone                                           | Your phone number and language.                                                                                                                                                                                   |
+| Anthropic       | Checking reviews; the assistant (when available)                         | The review's text; for the assistant, see sections 8 and 9.                                                                                                                                                       |
+| Meta (Facebook) | Sign-in with Facebook, once it is offered                                | Your name, email address and picture from Facebook.                                                                                                                                                               |
+| Sentry          | Reports of server errors, so we can fix them                             | The error, the page's address without sensitive parameters, the request number and your account's internal number. No email, IP address, cookies or form contents. Stored in the EU (Germany).                    |
 
 Every provider in this table is bound by contract to protect your data at least as well as this policy does.
 
-**Transfers outside the EU.** Google, Apple, Meta, Resend and Anthropic are US companies or have US parents. We transfer data to them under the EU-US Data Privacy Framework (Decision (EU) 2023/1795) where the company is certified. Otherwise, including for Anthropic, we rely on the European Commission's Standard Contractual Clauses (Decision (EU) 2021/914) in our agreement with that company. Infobip is in the EU (Croatia). You can ask us for a copy of these safeguards.
+**Transfers outside the EU.** Google, Apple, Meta, Resend, Sentry and Anthropic are US companies or have US parents. We transfer data to them under the EU-US Data Privacy Framework (Decision (EU) 2023/1795) where the company is certified. Otherwise, including for Anthropic, we rely on the European Commission's Standard Contractual Clauses (Decision (EU) 2021/914) in our agreement with that company. Infobip is in the EU (Croatia). You can ask us for a copy of these safeguards.
 
 **Others who may see your IP address.** The clubs map loads its images from OpenFreeMap (tiles.openfreemap.org). The "Directions" button opens Google Maps. They are not our providers, and their own rules apply.
 
@@ -275,6 +276,7 @@ We do not send your coordinates. Distances to clubs can, however, show roughly w
 - **Accepted texts after an account is deleted:** 5 years.
 - **A coach's certificate:** while you are an active coach. It is deleted when we stop your coach profile or you delete your account. If a coach profile is a draft or was declined and has not changed for 30 days, the certificate is deleted.
 - **IP address for limiting requests:** 2 hours at most in the server's memory. It may remain in the server's backups for up to 14 days. If a request is stopped for too many attempts, its IP address also goes into the server logs (see below).
+- **Error reports in Sentry:** up to 90 days. Deleting your account does not delete them at once, but they hold neither your name nor your email.
 - **Server logs:** the oldest entries are deleted when the logs pass 30 MB per service. There is no fixed number of days.
 - **Enquiries from the "For clubs" form:** 2 years after the last contact, or sooner if you ask us to delete them.
 - **Backups:** the database copy is kept for 30 days, plus 7 more days in which it can be recovered. The copy of the whole disk is kept for 14 days. Deleted data is gone from the backups no later than 37 days after the deletion.
