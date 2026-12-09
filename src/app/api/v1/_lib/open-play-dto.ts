@@ -42,7 +42,10 @@ export interface OpenGameDto {
   startTs: string;
   endTs: string;
   timezone: string;
+  /** The club's cancellation cutoff: a player who joins after it cannot leave. */
   cutoffAt: string;
+  /** Asking to join closes then: an hour before the start (owner 2026-12-09). */
+  playersUntil: string;
   capacity: number;
   playersCount: number;
   spotsLeft: number;
@@ -75,6 +78,7 @@ export function toOpenGameDto(g: OpenGameSummary): OpenGameDto {
     endTs: g.endTs.toISOString(),
     timezone: g.timezone,
     cutoffAt: g.cutoffAt.toISOString(),
+    playersUntil: g.playersUntil.toISOString(),
     capacity: g.capacity,
     playersCount: g.playersCount,
     spotsLeft: g.spotsLeft,
@@ -126,7 +130,13 @@ export interface BookingGameDto {
   bookingId: string;
   sport: SportType;
   cutoffAt: string;
+  /** Looking for players closes then: an hour before the start (owner 2026-12-09). */
+  playersUntil: string;
   canOpen: boolean;
+  /** Why not, when `canOpen` is false. */
+  closedReason: 'NOT_BOOKER' | 'LESSON' | 'NOT_CONFIRMED' | 'DEADLINE_PASSED' | 'FULL' | null;
+  /** The booker may still add players they know (circle, played with): until the start. */
+  canAddPlayers: boolean;
   maxSpots: number;
   game: {
     id: string;
@@ -150,7 +160,10 @@ export function toBookingGameDto(v: BookingGameView): BookingGameDto {
     bookingId: v.bookingId,
     sport: v.sport,
     cutoffAt: v.cutoffAt.toISOString(),
+    playersUntil: v.playersUntil.toISOString(),
     canOpen: v.canOpen,
+    closedReason: v.closedReason,
+    canAddPlayers: v.canAddPlayers,
     maxSpots: v.maxSpots,
     game: v.game
       ? {

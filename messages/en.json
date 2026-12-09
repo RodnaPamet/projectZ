@@ -2315,7 +2315,12 @@
         "NOTE_TOO_LONG": "The note is too long.",
         "FAILED": "That didn't work. Try again."
       },
-      "waiting": "{count, plural, one {# waiting} other {# waiting}}"
+      "waiting": "{count, plural, one {# waiting} other {# waiting}}",
+      "closedReason": {
+        "DEADLINE_PASSED": "Looking for players stopped at {deadline}, an hour before the game. You can still add friends from “Invite players”.",
+        "FULL": "Every place is taken. If someone drops out, you can look for players again.",
+        "NOT_CONFIRMED": "You can look for players once the club confirms the booking."
+      }
     },
     "lesson": {
       "with": "Lesson with {coach}",
@@ -3846,7 +3851,8 @@
       "notePlaceholder": "For example, the level you play at",
       "noteHint": "Up to {max} characters.",
       "cancel": "Back",
-      "submit": "Send request"
+      "submit": "Send request",
+      "late": "The club's free-cancellation deadline has passed. If you are accepted, you can't drop out, and a no-show counts."
     },
     "mine": {
       "signInTitle": "Sign in to see your requests",

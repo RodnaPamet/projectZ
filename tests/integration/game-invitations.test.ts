@@ -269,18 +269,25 @@ describe('invitations to a game (#742)', () => {
     expect(await mine(ana)).toEqual([]);
   });
 
-  it('nothing waits past the cutoff: no new invitation, and an old one lets go', async () => {
-    const soon = await book(5); // inside the 24-hour cutoff
+  it('nothing waits into the last hour: no new invitation, and an old one lets go', async () => {
+    // Inside the club's 24-hour cutoff but hours away: inviting is open (owner 2026-12-09).
+    const today = await book(5);
+    expect((await invite(today, ana)).body.data.state).toBe('PENDING');
+    await asAppSuperuser(db, (tx) => tx.booking.delete({ where: { id: today } }));
+    const soon = await book(0.5); // within the last hour
     expect((await invite(soon, ana)).body.error.code).toBe('INVITATION_TOO_LATE');
+    await asAppSuperuser(db, (tx) => tx.booking.delete({ where: { id: soon } }));
 
     const bookingId = await book(48);
     const id = (await invite(bookingId, ana)).body.data.invitationId;
-    // The game moves inside the cutoff: the place is free at once.
+    // The game moves into its last hour: the place is free at once.
     await asAppSuperuser(db, (tx) =>
       tx.booking.update({
         where: { id: bookingId },
-        // After the other booking: one court, no overlap.
-        data: { startTs: new Date(Date.now() + 7 * HOUR), endTs: new Date(Date.now() + 8 * HOUR) },
+        data: {
+          startTs: new Date(Date.now() + 0.5 * HOUR),
+          endTs: new Date(Date.now() + 1.5 * HOUR),
+        },
       }),
     );
     expect((await players(bookingId)).invited).toEqual([]);

@@ -26895,7 +26895,8 @@
           "levelMax",
           "note",
           "booker",
-          "viewer"
+          "viewer",
+          "playersUntil"
         ],
         "properties": {
           "id": {
@@ -26979,7 +26980,7 @@
           "cutoffAt": {
             "type": "string",
             "format": "date-time",
-            "description": "The club's cancellation cutoff: asking is possible until then, an unanswered request lapses at it, and a joiner can pull out until it."
+            "description": "The club's cancellation cutoff: a joiner can pull out until then. Somebody who joins after it cannot leave; say so before they ask."
           },
           "capacity": {
             "type": "integer"
@@ -27053,6 +27054,11 @@
                 "description": "Whether the game's level wish fits the caller (#576, decision 36), from their own rating, which they see even when they hide it from others: «За вашето ниво». Null when the game wishes no level, the caller has none in its sport, or ranking is off."
               }
             }
+          },
+          "playersUntil": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Asking to join closes then, and an unanswered request lapses: an hour before the start (owner 2026-12-09)."
           }
         }
       },
@@ -27181,7 +27187,10 @@
           "game",
           "requests",
           "myRequest",
-          "chatId"
+          "chatId",
+          "playersUntil",
+          "closedReason",
+          "canAddPlayers"
         ],
         "properties": {
           "viewerRole": {
@@ -27196,7 +27205,8 @@
           },
           "cutoffAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "description": "The club's cancellation cutoff: a joiner can pull out until then."
           },
           "canOpen": {
             "type": "boolean",
@@ -27275,6 +27285,21 @@
           "chatId": {
             "type": ["string", "null"],
             "description": "The game chat (a conversation id), for the booker and an accepted player while they are in it; null until the first player is accepted."
+          },
+          "playersUntil": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Looking for players (listing, answering requests, inviting) closes then: an hour before the start (owner 2026-12-09)."
+          },
+          "closedReason": {
+            "type": ["string", "null"],
+            "enum": ["NOT_BOOKER", "LESSON", "NOT_CONFIRMED", "DEADLINE_PASSED", "FULL", null],
+            "x-open-enum": true,
+            "description": "Why `canOpen` is false; null when it is true. Show it rather than an empty form."
+          },
+          "canAddPlayers": {
+            "type": "boolean",
+            "description": "The booker may still add players they know (circle, played with) until the start, whatever `canOpen` says."
           }
         }
       },

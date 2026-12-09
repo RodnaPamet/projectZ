@@ -27,13 +27,18 @@ import {
 } from '@/app-layer/usecases/messaging-directory';
 import { notifyOpenPlay, type OpenPlayEvent } from '@/app-layer/usecases/booking-notifications';
 import { syncGameChat } from '@/app-layer/usecases/open-play-chat';
-import { cutoffPassed, OpenPlayError } from '@/app-layer/usecases/open-play-roster';
+import { OpenPlayError, playersClosed } from '@/app-layer/usecases/open-play-roster';
 import { assertPhoneConfirmed } from '@/app-layer/usecases/phone-verification';
 import { publicVenueFilter } from '@/app-layer/repositories/public-venue';
 import { listVenueFacets, type VenueFacets } from '@/app-layer/repositories/venue';
 import { ratingIn, shownRatings, type ShownRating } from '@/app-layer/usecases/shown-ratings';
 import { appendAuditEntry, AUDIT_ACTIONS } from '@/lib/audit';
-import { playerCancellableUntil, playerMayCancel } from '@/lib/booking/cutoff';
+import {
+  playerCancellableUntil,
+  PLAYERS_CLOSE_BEFORE_MINUTES,
+  playersOpen,
+  playersUntil,
+} from '@/lib/booking/cutoff';
 import { runAsSuperuser, runInTenantContext } from '@/lib/db/rls-middleware';
 import { RateLimitedError } from '@/lib/errors/types';
 import { citySpellings } from '@/lib/geo/cities';
@@ -58,10 +63,14 @@ import { sanitizePlainText } from '@/lib/security/sanitize';
  *   - A joiner leaves until the club's cancellation cutoff, and the booker
  *     takes one off until then (rule 2; `open-play-roster.ts`). After it they
  *     are on the booking and the no-show rule applies (`markPlayerNoShow`).
- *   - A request nobody answered lapses at the cutoff and the player is told
- *     (rule 4): `lapseOpenPlayRequests`, run by the reminders cron, and every
- *     read and write here treats a PENDING request past the cutoff as lapsed,
- *     so nothing waits for the sweep to be right.
+ *   - Looking for players (listing, asking, answering) closes an HOUR before
+ *     the start (owner 2026-12-09, `playersOpen`), not at the club's cutoff,
+ *     which shut most games for today or tomorrow. A request nobody answered
+ *     by then lapses and the player is told (rule 4): `lapseOpenPlayRequests`,
+ *     run by the reminders cron, and every read and write here treats a
+ *     PENDING request past it as lapsed, so nothing waits for the sweep. A
+ *     player who joins after the club's cutoff is on the booking at once, and
+ *     cannot leave: the join screens say so.
  *   - Payment stays at the club. Nothing here moves money.
  *
  * ═══ TWO PHASES, AS booking-players.ts ═══
@@ -106,14 +115,13 @@ const gameFull = () =>
 
 // ─── Shared reads ───────────────────────────────────────────────────────
 
-/** A PENDING request past the club's cutoff has lapsed, whether or not the sweep ran. */
+/** A PENDING request an hour before the start has lapsed, whether or not the sweep ran. */
 export function effectiveStatus(
   status: OpenGameRequestStatus,
   startTs: Date,
-  cutoffHours: number,
   now: Date,
 ): OpenGameRequestStatus {
-  return status === 'PENDING' && !playerMayCancel(startTs, cutoffHours, now) ? 'LAPSED' : status;
+  return status === 'PENDING' && !playersOpen(startTs, now) ? 'LAPSED' : status;
 }
 
 /** How many more players the game takes now: the booker's wish, and the court's room. */
@@ -198,8 +206,10 @@ export interface OpenGameSummary {
   startTs: Date;
   endTs: Date;
   timezone: string;
-  /** Asking is possible until then; an unanswered request lapses at it. */
+  /** The club's cancellation cutoff: a player who joins after it cannot leave. */
   cutoffAt: Date;
+  /** Asking to join closes then: an hour before the start (owner 2026-12-09). */
+  playersUntil: Date;
   capacity: number;
   /** On the booking now, the booker included. */
   playersCount: number;
@@ -281,10 +291,7 @@ type GameRow = Prisma.OpenGameGetPayload<{ select: typeof GAME_SELECT }>;
 function isListable(g: GameRow, now: Date): boolean {
   const b = g.booking;
   return (
-    g.closedAt === null &&
-    b.status === 'CONFIRMED' &&
-    playerMayCancel(b.startTs, b.resource.venue.cancellationCutoffHours, now) &&
-    spotsOf(g) > 0
+    g.closedAt === null && b.status === 'CONFIRMED' && playersOpen(b.startTs, now) && spotsOf(g) > 0
   );
 }
 
@@ -365,12 +372,7 @@ async function summarise(
     }
     const r = myRequest.get(g.id);
     if (!r) return false;
-    const status = effectiveStatus(
-      r.status,
-      b.startTs,
-      b.resource.venue.cancellationCutoffHours,
-      now,
-    );
+    const status = effectiveStatus(r.status, b.startTs, now);
     return status === 'PENDING' || status === 'ACCEPTED';
   };
   const visible = rows.filter(seesPlayers);
@@ -447,6 +449,7 @@ async function summarise(
       endTs: b.endTs,
       timezone: v.timezone,
       cutoffAt: playerCancellableUntil(b.startTs, v.cancellationCutoffHours),
+      playersUntil: playersUntil(b.startTs),
       capacity: b.resource.capacity,
       playersCount: (b.bookedByUserId ? 1 : 0) + b.participants.length,
       spotsLeft: spotsOf(g),
@@ -466,12 +469,7 @@ async function summarise(
             request: request
               ? {
                   id: request.id,
-                  status: effectiveStatus(
-                    request.status,
-                    b.startTs,
-                    v.cancellationCutoffHours,
-                    now,
-                  ),
+                  status: effectiveStatus(request.status, b.startTs, now),
                 }
               : null,
             levelFits: fits(g),
@@ -509,8 +507,8 @@ export interface OpenGamesPage {
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
- * Open games, soonest first: open, CONFIRMED, before the club's cutoff (an
- * ask after it could only lapse), within `GAMES_HORIZON_DAYS`, with a spot
+ * Open games, soonest first: open, CONFIRMED, more than an hour before the
+ * start (an ask after that could only lapse), within `GAMES_HORIZON_DAYS`, with a spot
  * left, at a public venue. Anyone may read it. A signed-in viewer does not see
  * a game whose booker they are in a block with, either way round (#375): the
  * two would otherwise end up in one chat.
@@ -543,8 +541,8 @@ export async function listOpenGames(
       Prisma.sql`b.status = 'CONFIRMED'`,
       Prisma.sql`b."startTs" > ${now}`,
       Prisma.sql`b."startTs" <= ${horizon}`,
-      // playerMayCancel: now <= start - cutoff.
-      Prisma.sql`b."startTs" - make_interval(hours => v."cancellationCutoffHours") >= ${now}`,
+      // playersOpen: now < start - an hour (owner 2026-12-09).
+      Prisma.sql`b."startTs" - make_interval(mins => ${PLAYERS_CLOSE_BEFORE_MINUTES}) > ${now}`,
       Prisma.sql`g."spotsWanted" > (SELECT count(*) FROM "open_game_request" q
                                      WHERE q."gameId" = g.id AND q.status = 'ACCEPTED')`,
       // Held places (#742) are not free: an invitation waiting holds one.
@@ -674,14 +672,24 @@ export interface RequestCard {
   };
 }
 
+/** Why a booker cannot look for players now. */
+export type BookingGameClosedReason =
+  'NOT_BOOKER' | 'LESSON' | 'NOT_CONFIRMED' | 'DEADLINE_PASSED' | 'FULL';
+
 export interface BookingGameView {
   viewerRole: 'BOOKER' | 'PARTICIPANT';
   bookingId: string;
   sport: SportType;
   /** The club's cancellation cutoff for this booking. */
   cutoffAt: Date;
+  /** When looking for players closes: an hour before the start (owner 2026-12-09). */
+  playersUntil: Date;
   /** The booker may open (or reopen, or change) the game now. */
   canOpen: boolean;
+  /** Why not, when `canOpen` is false; null when it is true. */
+  closedReason: BookingGameClosedReason | null;
+  /** The booker may still add players they know (circle, played with): until the start. */
+  canAddPlayers: boolean;
   /** At most this many more players can be asked for now: the court's free places. */
   maxSpots: number;
   game: {
@@ -778,7 +786,7 @@ export async function getBookingGame(input: {
   if (!read) return null;
 
   const cutoffHours = read.resource.venue.cancellationCutoffHours;
-  const beforeCutoff = playerMayCancel(read.startTs, cutoffHours, now);
+  const lookingOpen = playersOpen(read.startTs, now);
   const taken = read.participants.length + read._count.gameInvitations;
   const free = Math.max(0, read.resource.capacity - 1 - taken);
   const g = read.openGame;
@@ -792,24 +800,42 @@ export async function getBookingGame(input: {
       })
     : 0;
 
+  // Why the booker cannot look for players now; null when they can (owner
+  // 2026-12-09: the page says why instead of a form with nothing in it).
+  const closedReason: BookingGameClosedReason | null =
+    at.role !== 'BOOKER'
+      ? 'NOT_BOOKER'
+      : read.lesson !== null
+        ? 'LESSON'
+        : read.status !== 'CONFIRMED'
+          ? 'NOT_CONFIRMED'
+          : !lookingOpen
+            ? 'DEADLINE_PASSED'
+            : free <= 0
+              ? 'FULL'
+              : null;
+
   const base = {
     viewerRole: at.role,
     bookingId: input.bookingId,
     sport: read.resource.sport,
     cutoffAt: playerCancellableUntil(read.startTs, cutoffHours),
+    playersUntil: playersUntil(read.startTs),
     // A lesson takes the players its booker invites and is never listed in
     // «Игри» (owner decision 20): `openGame` refuses it too.
-    canOpen:
+    canOpen: closedReason === null,
+    closedReason,
+    // Friends from the circle or played with go on until the start, whatever
+    // Игри says (owner 2026-12-09: the court stays when looking has closed).
+    canAddPlayers:
       at.role === 'BOOKER' &&
-      read.status === 'CONFIRMED' &&
-      beforeCutoff &&
-      free > 0 &&
-      read.lesson === null,
+      (read.status === 'PENDING' || read.status === 'CONFIRMED') &&
+      read.startTs.getTime() > now.getTime(),
     maxSpots: free,
     game: g
       ? {
           id: g.id,
-          open: g.closedAt === null && read.status === 'CONFIRMED' && beforeCutoff && spotsLeft > 0,
+          open: g.closedAt === null && read.status === 'CONFIRMED' && lookingOpen && spotsLeft > 0,
           closedAt: g.closedAt,
           spotsLeft,
           accepted,
@@ -826,7 +852,7 @@ export async function getBookingGame(input: {
       ...base,
       requests: [],
       myRequest: mine
-        ? { id: mine.id, status: effectiveStatus(mine.status, read.startTs, cutoffHours, now) }
+        ? { id: mine.id, status: effectiveStatus(mine.status, read.startTs, now) }
         : null,
       chatId: mine?.status === 'ACCEPTED' ? (g?.conversationId ?? null) : null,
     };
@@ -855,7 +881,7 @@ export async function getBookingGame(input: {
       const gone = !u || !!u.deletedAt;
       return {
         id: r.id,
-        status: effectiveStatus(r.status, read.startTs, cutoffHours, now),
+        status: effectiveStatus(r.status, read.startTs, now),
         note: r.note,
         askedAt: r.askedAt,
         decidedAt: r.decidedAt,
@@ -915,7 +941,7 @@ export async function openGame(input: {
         'Only a confirmed booking that has not started can look for players.',
       );
     }
-    if (!playerMayCancel(b.startTs, b.cutoffHours, now)) throw cutoffPassed();
+    if (!playersOpen(b.startTs, now)) throw playersClosed();
     // Owner decision 20: a lesson is for the people its booker invites.
     if (b.lesson) {
       throw new OpenPlayError('GAME_NOT_OPENABLE', 409, 'A lesson does not look for players.');
@@ -1085,7 +1111,7 @@ export async function answerRequest(input: {
     if (r.status !== 'PENDING') {
       throw new OpenPlayError('REQUEST_NOT_PENDING', 409, 'That request is no longer waiting.');
     }
-    if (!playerMayCancel(b.startTs, b.cutoffHours, now)) throw cutoffPassed();
+    if (!playersOpen(b.startTs, now)) throw playersClosed();
 
     if (input.decision === 'decline') {
       await tx.openGameRequest.updateMany({
@@ -1235,7 +1261,7 @@ export async function askToJoin(input: {
       throw new OpenPlayError('ALREADY_PLAYING', 409, 'You are already playing in this game.');
     }
     if (game.closedAt || b.status !== 'CONFIRMED') throw gameClosed();
-    if (!playerMayCancel(b.startTs, b.cutoffHours, now)) throw cutoffPassed();
+    if (!playersOpen(b.startTs, now)) throw playersClosed();
 
     const prior = await tx.openGameRequest.findUnique({
       where: { gameId_userId: { gameId: game.id, userId: input.userId } },
@@ -1393,12 +1419,7 @@ export async function listMyGameRequests(input: {
     return rows.flatMap((r, i): MyGameRequest[] => {
       const game = games[i];
       if (!game) return [];
-      const status = effectiveStatus(
-        r.status,
-        r.game.booking.startTs,
-        r.game.booking.resource.venue.cancellationCutoffHours,
-        now,
-      );
+      const status = effectiveStatus(r.status, r.game.booking.startTs, now);
       return [
         {
           id: r.id,
@@ -1419,8 +1440,8 @@ export async function listMyGameRequests(input: {
 export const LAPSE_BATCH = 500;
 
 /**
- * Every request still waiting at its club's cutoff lapses, and its asker is
- * told. Claimed by one UPDATE … RETURNING over `FOR UPDATE SKIP LOCKED`, so
+ * Every request still waiting an hour before the start lapses, and its asker
+ * is told. Claimed by one UPDATE … RETURNING over `FOR UPDATE SKIP LOCKED`, so
  * two overlapping runs never lapse (or tell) one request twice, and a booker's
  * answer that committed first wins: the UPDATE requires PENDING still.
  *
@@ -1445,7 +1466,7 @@ export async function lapseOpenPlayRequests(
            JOIN "court" r ON r.id = b."resourceId"
            JOIN "venue" v ON v.id = r."venueId"
           WHERE q.status = 'PENDING'
-            AND b."startTs" - make_interval(hours => v."cancellationCutoffHours") < ${now}
+            AND b."startTs" - make_interval(mins => ${PLAYERS_CLOSE_BEFORE_MINUTES}) <= ${now}
           ORDER BY q."askedAt"
           LIMIT ${LAPSE_BATCH}
           FOR UPDATE OF q SKIP LOCKED

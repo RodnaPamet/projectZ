@@ -58,3 +58,23 @@ export function playerMayCancel(startTs: Date, cutoffHours: number, now: Date): 
     now.getTime() < startTs.getTime()
   );
 }
+
+/**
+ * LOOKING FOR PLAYERS closes an hour before the start (owner 2026-12-09):
+ * listing a game in Игри, asking to join, accepting, inviting by name and the
+ * places invitations hold. Not the club's cancellation cutoff, which with its
+ * default 24 hours shut most games for today or tomorrow before anybody could
+ * join. Leaving keeps the club's cutoff (`playerMayCancel`): somebody who joins
+ * after it is told they cannot cancel freely.
+ */
+export const PLAYERS_CLOSE_BEFORE_MINUTES = 60;
+
+/** When looking for players closes for a booking starting at `startTs`. */
+export function playersUntil(startTs: Date): Date {
+  return new Date(startTs.getTime() - PLAYERS_CLOSE_BEFORE_MINUTES * 60_000);
+}
+
+/** Whether a booking may still look for players at `now`. */
+export function playersOpen(startTs: Date, now: Date): boolean {
+  return now.getTime() < playersUntil(startTs).getTime();
+}

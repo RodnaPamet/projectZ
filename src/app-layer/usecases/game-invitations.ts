@@ -18,7 +18,7 @@ import { blockedEitherWay } from '@/app-layer/usecases/messaging-directory';
 import { assertPhoneConfirmed } from '@/app-layer/usecases/phone-verification';
 import { appendAuditEntry, AUDIT_ACTIONS } from '@/lib/audit';
 import { PLAYING_KINDS } from '@/lib/auth/account-kind';
-import { playerCancellableUntil, playerMayCancel } from '@/lib/booking/cutoff';
+import { PLAYERS_CLOSE_BEFORE_MINUTES, playersOpen, playersUntil } from '@/lib/booking/cutoff';
 import { runAsSuperuser, runInTenantContext } from '@/lib/db/rls-middleware';
 import { avatarUrlOf } from '@/lib/media/avatar-url';
 
@@ -43,10 +43,10 @@ import { avatarUrlOf } from '@/lib/media/avatar-url';
  * - Declined: the place is free again. The booker may invite them again
  *   later (owner 2026-12-06); the same row goes back to PENDING.
  * - Cancelled by the booker: the place is free; the player is not told.
- * - Lapsed: nobody answered before the club's cancellation cutoff, like an
+ * - Lapsed: nobody answered by an hour before the start (owner 2026-12-09), like an
  *   open-play request. From then on it holds nothing, whether or not the
  *   sweep (`lapseGameInvitations`, every 5 minutes) has written LAPSED yet.
- *   Inviting is closed from the cutoff on too: a late answer could not keep
+ *   Inviting is closed from then on too: a late answer could not keep
  *   the place.
  *
  * ═══ WHO MAY BE INVITED ═══
@@ -78,7 +78,7 @@ export class GameInvitationClosedError extends Error {
   }
 }
 
-/** Past the club's cancellation cutoff: an invitation could not hold the place. */
+/** Within an hour of the start: an invitation could not hold the place. */
 export class GameInvitationTooLateError extends Error {
   constructor() {
     super('Too close to the start to invite: add a player you know instead.');
@@ -117,7 +117,7 @@ export async function inviteToGame(input: {
     if (on)
       return { sent: null, answer: { invitationId: '', state: 'ON_BOOKING', position: null } };
     if (!isOpenForPlayers(b, now)) throw new BookingPlayersClosedError();
-    if (!playerMayCancel(b.startTs, b.cutoffHours, now)) throw new GameInvitationTooLateError();
+    if (!playersOpen(b.startTs, now)) throw new GameInvitationTooLateError();
 
     const waiting = b.held.find((h) => h.userId === input.inviteeId);
     if (waiting) {
@@ -137,7 +137,7 @@ export async function inviteToGame(input: {
       answeredAt: null,
       participantId: null,
     };
-    // One row per (booking, player): a lapsed one past the cutoff is still
+    // One row per (booking, player): a lapsed one past the deadline is still
     // PENDING until the sweep, and is sent anew here like any other.
     const row = await tx.gameInvitation.upsert({
       where: { bookingId_inviteeId: { bookingId: b.id, inviteeId: input.inviteeId } },
@@ -196,7 +196,7 @@ export interface MyInvitation {
   invitationId: string;
   bookingId: string;
   invitedAt: Date;
-  /** Answer by then: the club's cancellation cutoff. */
+  /** Answer by then: an hour before the start. */
   answerBy: Date;
   inviter: { name: string | null; avatarUrl: string | null };
   sport: string;
@@ -213,7 +213,7 @@ export interface MyInvitation {
 
 /**
  * The invitations waiting for the caller's answer, across every club, soonest
- * game first. Only the ones still answerable: before the cutoff, on a booking
+ * game first. Only the ones still answerable: up to an hour before the start, on a booking
  * that still takes players.
  */
 export async function myGameInvitations(
@@ -258,9 +258,7 @@ export async function myGameInvitations(
       orderBy: { booking: { startTs: 'asc' } },
     }),
   );
-  const open = rows.filter((r) =>
-    playerMayCancel(r.booking.startTs, r.booking.resource.venue.cancellationCutoffHours, now),
-  );
+  const open = rows.filter((r) => playersOpen(r.booking.startTs, now));
   if (open.length === 0) return [];
 
   const inviterIds = [...new Set(open.map((r) => r.inviterId))];
@@ -280,7 +278,7 @@ export async function myGameInvitations(
       invitationId: r.id,
       bookingId: r.booking.id,
       invitedAt: r.invitedAt,
-      answerBy: playerCancellableUntil(r.booking.startTs, v.cancellationCutoffHours),
+      answerBy: playersUntil(r.booking.startTs),
       inviter: { name: inviter?.name ?? null, avatarUrl: avatarUrlOf(inviter?.avatarUrl) },
       sport: r.booking.resource.sport,
       venueName: v.name,
@@ -388,7 +386,7 @@ export async function answerGameInvitation(input: {
 export const INVITATION_LAPSE_BATCH = 500;
 
 /**
- * Every invitation still waiting at its club's cutoff lapses, and lets go of
+ * Every invitation still waiting an hour before the start lapses, and lets go of
  * its place. Nobody is told: the booker sees the place free, and the player's
  * list no longer shows it. Run with the open-play sweep, every 5 minutes.
  */
@@ -408,7 +406,7 @@ export async function lapseGameInvitations(opts: { now?: Date } = {}): Promise<{
            JOIN "court" r ON r.id = b."resourceId"
            JOIN "venue" v ON v.id = r."venueId"
           WHERE i.status = 'PENDING'
-            AND b."startTs" - make_interval(hours => v."cancellationCutoffHours") < ${now}
+            AND b."startTs" - make_interval(mins => ${PLAYERS_CLOSE_BEFORE_MINUTES}) <= ${now}
           ORDER BY i."invitedAt"
           LIMIT ${INVITATION_LAPSE_BATCH}
           FOR UPDATE OF i SKIP LOCKED
