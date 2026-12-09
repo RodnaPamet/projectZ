@@ -26895,8 +26895,7 @@
           "levelMax",
           "note",
           "booker",
-          "viewer",
-          "playersUntil"
+          "viewer"
         ],
         "properties": {
           "id": {
@@ -27058,7 +27057,7 @@
           "playersUntil": {
             "type": "string",
             "format": "date-time",
-            "description": "Asking to join closes then, and an unanswered request lapses: an hour before the start (owner 2026-12-09)."
+            "description": "Asking to join closes then, and an unanswered request lapses: an hour before the start (owner 2026-12-09). Optional for clients: a server before 2026-12-09 does not send it (use `cutoffAt`)."
           }
         }
       },
@@ -27187,10 +27186,7 @@
           "game",
           "requests",
           "myRequest",
-          "chatId",
-          "playersUntil",
-          "closedReason",
-          "canAddPlayers"
+          "chatId"
         ],
         "properties": {
           "viewerRole": {
@@ -27289,7 +27285,7 @@
           "playersUntil": {
             "type": "string",
             "format": "date-time",
-            "description": "Looking for players (listing, answering requests, inviting) closes then: an hour before the start (owner 2026-12-09)."
+            "description": "Looking for players (listing, answering requests, inviting) closes then: an hour before the start (owner 2026-12-09). Optional for clients: a server before 2026-12-09 does not send it."
           },
           "closedReason": {
             "type": ["string", "null"],
