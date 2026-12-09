@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useNow, useTranslations } from 'next-intl';
 import { useId, useState, type Dispatch, type SetStateAction } from 'react';
 
 import type { OpenGameDto } from '@/app/api/v1/_lib/open-play-dto';
@@ -41,6 +41,7 @@ export function AskDialog({
   const tGames = useTranslations('games');
   const ids = useId();
   const [note, setNote] = useState('');
+  const now = useNow({ updateInterval: 60_000 });
   const [error, setError] = useState<OpenPlayErrorKey | null>(null);
 
   const ask = useV1Mutation<{ note: string }, OpenGameDto>({
@@ -90,6 +91,13 @@ export function AskDialog({
             />
             <Caption>{t('noteHint', { max: OPEN_PLAY_NOTE_MAX })}</Caption>
           </div>
+          {/* Past the club's cutoff a player who is accepted cannot leave
+              (owner 2026-12-09): said before they ask, not after. */}
+          {new Date(game.cutoffAt).getTime() < now.getTime() ? (
+            <InlineNotice variant="warning" data-testid="ask-late">
+              {t('late')}
+            </InlineNotice>
+          ) : null}
           {error === 'PHONE_REQUIRED' ? (
             <PhoneRequiredNotice />
           ) : error ? (

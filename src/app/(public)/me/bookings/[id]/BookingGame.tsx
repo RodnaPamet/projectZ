@@ -43,7 +43,7 @@ export function BookingGame({ bookingId, seed }: { bookingId: string; seed: Book
   const tCard = useTranslations('games.card');
   const levelWish = useLevelWish();
   const format = useFormatter();
-  // Re-read each minute: the answer buttons go when the club's cutoff passes.
+  // Re-read each minute: the answer buttons go an hour before the start.
   const now = useNow({ updateInterval: 60_000 });
   const [editing, setEditing] = useState(false);
   const [stopping, setStopping] = useState(false);
@@ -64,14 +64,20 @@ export function BookingGame({ bookingId, seed }: { bookingId: string; seed: Book
     method: 'DELETE',
   });
 
-  const deadline = format.dateTime(new Date(view.cutoffAt), {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  const when = (iso: string) =>
+    format.dateTime(new Date(iso), {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  // A joiner may leave until the club's cutoff (rule 2)…
+  const deadline = when(view.cutoffAt);
   const beforeCutoff = new Date(view.cutoffAt).getTime() > now.getTime();
+  // …while looking for players runs until an hour before the start (owner 2026-12-09).
+  const until = when(view.playersUntil);
+  const lookingOpen = new Date(view.playersUntil).getTime() > now.getTime();
 
   async function respond(r: OpenGameRequestDto, verb: 'accept' | 'decline') {
     setError(null);
@@ -118,7 +124,22 @@ export function BookingGame({ bookingId, seed }: { bookingId: string; seed: Book
   }
 
   const g = view.game;
-  if (!g && !view.canOpen) return null;
+  // No game, and none can be opened: say why rather than show nothing (owner
+  // 2026-12-09). A lesson and somebody else's booking have nothing to say here.
+  if (!g && !view.canOpen) {
+    const reason = view.closedReason;
+    if (reason !== 'DEADLINE_PASSED' && reason !== 'FULL' && reason !== 'NOT_CONFIRMED')
+      return null;
+    return (
+      <InlineNotice variant="info" data-testid="booking-game-closed">
+        {reason === 'DEADLINE_PASSED'
+          ? t('closedReason.DEADLINE_PASSED', { deadline: until })
+          : reason === 'FULL'
+            ? t('closedReason.FULL')
+            : t('closedReason.NOT_CONFIRMED')}
+      </InlineNotice>
+    );
+  }
   const pending = view.requests.filter((r) => r.status === 'PENDING');
   const others = view.requests.filter((r) => r.status !== 'PENDING');
 
@@ -158,7 +179,7 @@ export function BookingGame({ bookingId, seed }: { bookingId: string; seed: Book
                 {g.note}
               </p>
             ) : null}
-            {beforeCutoff ? <Caption>{t('answerUntil', { deadline })}</Caption> : null}
+            {lookingOpen ? <Caption>{t('answerUntil', { deadline: until })}</Caption> : null}
             <div className="flex flex-wrap gap-2">
               {chat}
               {view.canOpen ? (
@@ -171,7 +192,7 @@ export function BookingGame({ bookingId, seed }: { bookingId: string; seed: Book
                   {g.closedAt ? t('reopen') : t('edit')}
                 </Button>
               ) : null}
-              {!g.closedAt && beforeCutoff ? (
+              {!g.closedAt && lookingOpen ? (
                 <Button
                   type="button"
                   variant="ghost"

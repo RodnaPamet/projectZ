@@ -28,6 +28,18 @@ export class OpenPlayError extends AppError {
   }
 }
 
+/**
+ * Looking for players has closed: an hour before the start (owner
+ * 2026-12-09). The same code as the cutoff, which clients already word as "too
+ * late"; the message says which deadline it was.
+ */
+export const playersClosed = () =>
+  new OpenPlayError(
+    'OPEN_PLAY_CUTOFF_PASSED',
+    409,
+    'Looking for players closes an hour before the start.',
+  );
+
 export const cutoffPassed = () =>
   new OpenPlayError(
     'OPEN_PLAY_CUTOFF_PASSED',

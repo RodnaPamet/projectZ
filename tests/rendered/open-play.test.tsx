@@ -41,6 +41,7 @@ const GAME: OpenGameDto = {
   endTs: '2026-10-20T17:30:00.000Z',
   timezone: 'Europe/Sofia',
   cutoffAt: '2026-10-19T16:00:00.000Z',
+  playersUntil: '2026-10-20T17:00:00.000Z',
   capacity: 4,
   playersCount: 2,
   spotsLeft: 2,
@@ -218,6 +219,9 @@ describe('the booker’s requests', () => {
     bookingId: 'b1',
     sport: 'PADEL',
     cutoffAt: '2099-01-01T00:00:00.000Z',
+    playersUntil: '2099-01-02T00:00:00.000Z',
+    closedReason: null,
+    canAddPlayers: true,
     canOpen: true,
     maxSpots: 2,
     game: {

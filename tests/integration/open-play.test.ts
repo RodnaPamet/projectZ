@@ -336,18 +336,30 @@ describe('open play (#376)', () => {
       expect(mine.body.data.items[0]!.viewer).toMatchObject({ isBooker: true, isPlaying: true });
     });
 
-    it('asks for at most the free places, the booker only, before the cutoff', async () => {
+    it('asks for at most the free places, the booker only, until an hour before', async () => {
       const id = await book(booker, 72);
       expect((await open(booker, id, { spots: 4 })).body.error.code).toBe('SPOTS_UNAVAILABLE');
       expect((await open(asker, id, { spots: 1 })).res.status).toBe(404);
       expect((await open(booker, id, { spots: 1, levelMin: 5, levelMax: 2 })).res.status).toBe(400);
 
-      const late = await book(booker, 10);
+      // Inside the club's 24-hour cutoff, but more than an hour before the
+      // start: looking for players is open (owner 2026-12-09).
+      const today = await book(booker, 10);
+      expect((await open(booker, today, { spots: 1 })).res.status).toBe(200);
+
+      // Within the last hour it is not…
+      const late = await book(booker, 0.5);
       const refused = await open(booker, late, { spots: 1 });
       expect(refused.res.status).toBe(409);
       expect(refused.body.error.code).toBe('OPEN_PLAY_CUTOFF_PASSED');
-      // …and a game past its cutoff is not listed.
-      expect((await games(null)).body.data.items).toHaveLength(0);
+      const closed = (await bookingGame(booker, late)).body.data;
+      expect(closed).toMatchObject({
+        canOpen: false,
+        closedReason: 'DEADLINE_PASSED',
+        canAddPlayers: true,
+      });
+      // …and only the game still open is listed.
+      expect((await games(null)).body.data.items).toHaveLength(1);
     });
 
     it('a player added to the booking cannot open it', async () => {
@@ -575,11 +587,21 @@ describe('open play (#376)', () => {
       expect((await ask(asker, gameId)).body.error.code).toBe('ASK_DECLINED');
     });
 
-    it('an unanswered request lapses at the cutoff and the player is told', async () => {
+    it('an unanswered request lapses an hour before the start and the player is told', async () => {
       const { id, gameId } = await opened(2);
       await ask(asker, gameId);
       const req = (await bookingGame(booker, id)).body.data.requests[0]!;
+      // The club's cutoff alone no longer ends it (owner 2026-12-09)…
       await setCutoffHours(100);
+      expect((await bookingGame(booker, id)).body.data.requests[0]!.status).toBe('PENDING');
+      // …the last hour does.
+      const start = new Date(Date.now() + 0.5 * HOUR);
+      await asAppSuperuser(db, (tx) =>
+        tx.booking.update({
+          where: { id },
+          data: { startTs: start, endTs: new Date(start.getTime() + HOUR) },
+        }),
+      );
 
       // Every read shows it lapsed before the sweep runs, and it cannot be accepted.
       expect((await bookingGame(booker, id)).body.data.requests[0]!.status).toBe('LAPSED');

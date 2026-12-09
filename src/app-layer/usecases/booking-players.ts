@@ -10,7 +10,7 @@ import { syncGameChatOfBooking } from '@/app-layer/usecases/open-play-chat';
 import { releaseOpenPlayPlace } from '@/app-layer/usecases/open-play-roster';
 import { assertPhoneConfirmed } from '@/app-layer/usecases/phone-verification';
 import { appendAuditEntry, AUDIT_ACTIONS } from '@/lib/audit';
-import { playerMayCancel } from '@/lib/booking/cutoff';
+import { playersOpen } from '@/lib/booking/cutoff';
 import { lessonFeeCents } from '@/lib/coaches/lessons';
 import { isUniqueViolation } from '@/lib/db/pg-errors';
 import { runAsSuperuser, runAsUserOnly, runInTenantContext } from '@/lib/db/rls-middleware';
@@ -272,8 +272,9 @@ export interface LockedBooking {
   participants: Array<{ id: string; userId: string | null; position: number }>;
   /**
    * The places waiting invitations hold (#742): taken, as a player's are, so
-   * nobody else gets them. Only before the club's cutoff: past it an
-   * unanswered invitation has lapsed, whether or not the sweep has run.
+   * nobody else gets them. Only until an hour before the start (owner
+   * 2026-12-09): after that an unanswered invitation has lapsed, whether or
+   * not the sweep has run.
    */
   held: Array<{ id: string; userId: string; position: number }>;
 }
@@ -328,7 +329,8 @@ export async function lockBooking(
   });
   if (!b) return null;
   const cutoffHours = b.resource.venue.cancellationCutoffHours;
-  const holding = playerMayCancel(b.startTs, cutoffHours, new Date());
+  // An invitation holds its place until an hour before the start (owner 2026-12-09).
+  const holding = playersOpen(b.startTs, new Date());
   return {
     id: b.id,
     tenantId: b.tenantId,
@@ -587,8 +589,8 @@ export async function listBookingPlayers(input: {
       },
     });
     if (!b) return null;
-    // Past the cutoff an unanswered invitation has lapsed and holds nothing.
-    const held = playerMayCancel(b.startTs, b.resource.venue.cancellationCutoffHours, now)
+    // An hour before the start an unanswered invitation has lapsed and holds nothing.
+    const held = playersOpen(b.startTs, now)
       ? await tx.gameInvitation.findMany({
           where: { tenantId: at.tenantId, bookingId: input.bookingId, status: 'PENDING' },
           // One per held place: never more than the court holds.
