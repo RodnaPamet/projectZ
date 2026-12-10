@@ -42,7 +42,9 @@ async function handler(req: NextRequest) {
 
   const when = bookingWhenSchema.safeParse(sp.get('when') ?? undefined);
   if (!when.success) {
-    throw new ValidationError('`when` must be "upcoming", "past" or "cancelled"', { field: 'when' });
+    throw new ValidationError('`when` must be "upcoming", "past" or "cancelled"', {
+      field: 'when',
+    });
   }
 
   const { items, nextCursor } = await listMyBookings({

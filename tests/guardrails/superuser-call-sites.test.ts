@@ -144,6 +144,10 @@ const ALLOWED: Record<string, string> = {
     'invitations to games (#742): who may be invited (account kind, blocks), the invitee’s own ' +
     'invitations across clubs by their id, one invitation’s club before binding it, and the lapse ' +
     'sweep over every club; every write runs in the booking’s club (runInTenantContext).',
+  'src/app-layer/usecases/lineup.ts':
+    'the football lineup (#750): which club a public game id is at and whether a block stands ' +
+    'between viewer and booker, and the public names and pictures of the people on the booking ' +
+    '(shown only to them); every lineup row is read and written in the booking’s club.',
   'src/app-layer/usecases/favourites.ts':
     'favourite clubs (#672): public venue cards for the ids the person chose, through publicVenueFilter',
   'src/app/api/v1/venues/facets/route.ts':

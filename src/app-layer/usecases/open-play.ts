@@ -27,6 +27,7 @@ import {
 } from '@/app-layer/usecases/messaging-directory';
 import { notifyOpenPlay, type OpenPlayEvent } from '@/app-layer/usecases/booking-notifications';
 import { syncGameChat } from '@/app-layer/usecases/open-play-chat';
+import { placeAccepted, slotForAsk } from '@/app-layer/usecases/lineup';
 import { OpenPlayError, playersClosed } from '@/app-layer/usecases/open-play-roster';
 import { assertPhoneConfirmed } from '@/app-layer/usecases/phone-verification';
 import { publicVenueFilter } from '@/app-layer/repositories/public-venue';
@@ -1101,7 +1102,7 @@ export async function answerRequest(input: {
     if (!b || b.bookedByUserId !== input.userId) throw new BookingNotFoundForPlayersError();
     const r = await tx.openGameRequest.findFirst({
       where: { id: input.requestId, tenantId, game: { bookingId: b.id } },
-      select: { id: true, userId: true, status: true, gameId: true },
+      select: { id: true, userId: true, status: true, gameId: true, slotId: true },
     });
     if (!r) throw requestNotFound();
 
@@ -1153,7 +1154,7 @@ export async function answerRequest(input: {
 async function acceptInto(
   tx: PrismaClient,
   b: LockedBooking,
-  r: { id: string; userId: string; gameId: string },
+  r: { id: string; userId: string; gameId: string; slotId?: string | null },
   opts: { actorUserId: string; now: Date },
 ): Promise<void> {
   const game = await tx.openGame.findFirst({
@@ -1185,6 +1186,8 @@ async function acceptInto(
     where: { id: r.id, tenantId: b.tenantId, status: 'PENDING' },
     data: { status: 'ACCEPTED', participantId, decidedAt: opts.now },
   });
+  // The position they asked for, if it is still free (#750).
+  await placeAccepted(tx, b, r.slotId ?? null, r.userId);
   await appendAuditEntry(tx, {
     tenantId: b.tenantId,
     actorUserId: opts.actorUserId,
@@ -1210,6 +1213,8 @@ export async function askToJoin(input: {
   userId: string;
   gameId: string;
   note?: string | null;
+  /** A football game's free position the player tapped (#750). */
+  slotId?: string | null;
   now?: Date;
 }): Promise<{ game: OpenGameSummary; created: boolean }> {
   const now = input.now ?? new Date();
@@ -1283,11 +1288,20 @@ export async function askToJoin(input: {
     });
     if (left <= 0) throw gameFull();
     await assertMayBookOnline(tx, where.tenantId, input.userId, now);
+    // The position asked for must be on this lineup and free now (#750).
+    const slotId = await slotForAsk(tx, where.tenantId, where.bookingId, input.slotId);
 
     const row = prior
       ? await tx.openGameRequest.update({
           where: { id: prior.id },
-          data: { status: 'PENDING', note, askedAt: now, decidedAt: null, participantId: null },
+          data: {
+            status: 'PENDING',
+            note,
+            slotId,
+            askedAt: now,
+            decidedAt: null,
+            participantId: null,
+          },
           select: { id: true },
         })
       : await tx.openGameRequest.create({
@@ -1296,6 +1310,7 @@ export async function askToJoin(input: {
             gameId: game.id,
             userId: input.userId,
             note,
+            slotId,
             askedAt: now,
           },
           select: { id: true },

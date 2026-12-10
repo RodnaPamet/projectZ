@@ -559,6 +559,12 @@ export const DOMAIN_ERROR_MAP: Readonly<Record<string, ErrorMapping>> = {
   GameInvitationClosedError: { status: 409, code: 'INVITATION_CLOSED' },
   // Past the club's cutoff: a co-player or circle member can still be added.
   GameInvitationTooLateError: { status: 409, code: 'INVITATION_TOO_LATE' },
+  // The football lineup (#750).
+  LineupNotFootballError: { status: 409, code: 'LINEUP_NOT_FOOTBALL' },
+  LineupFormatTooLargeError: { status: 409, code: 'LINEUP_FORMAT_TOO_LARGE' },
+  // Not on this lineup, or (for an ask) no longer free: one answer.
+  LineupSlotNotFoundError: { status: 409, code: 'LINEUP_SLOT_UNAVAILABLE' },
+  LineupPlayerNotOnBookingError: { status: 404, code: 'PLAYER_NOT_FOUND' },
   // A club account, or one that has not chosen its kind: the assistant plays.
   AssistantPlayersOnlyError: { status: 403, code: 'ASSISTANT_PLAYERS_ONLY' },
   MemoryPointNotFoundError: { status: 404, code: 'MEMORY_POINT_NOT_FOUND' },

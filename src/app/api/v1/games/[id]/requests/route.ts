@@ -11,7 +11,8 @@ import { UnauthorizedError } from '@/lib/errors/types';
 import { getRequestId } from '@/lib/observability/context';
 
 /**
- * POST /api/v1/games/{id}/requests — ask to join (#376). Body `{ note? }`.
+ * POST /api/v1/games/{id}/requests — ask to join (#376). Body `{ note?, slotId? }`:
+ * on a football game, the free position tapped (#750).
  * Every join is a request the booker answers (owner decision 2026-10-13).
  * Answers the game with the caller's request in `viewer.request`; 201 for a
  * new request, 200 when one was already waiting. Rate limited per person.
@@ -25,7 +26,12 @@ async function handler(req: NextRequest, { params }: { params: Promise<{ id: str
   if (!ctx.userId) throw new UnauthorizedError('Authentication required');
 
   const body = await parseJsonBody(req, askToJoinBodySchema, 'request');
-  const { game, created } = await askToJoin({ userId: ctx.userId, gameId: id, note: body.note });
+  const { game, created } = await askToJoin({
+    userId: ctx.userId,
+    gameId: id,
+    note: body.note,
+    slotId: body.slotId ?? null,
+  });
   return ok(toOpenGameDto(game), { status: created ? 201 : 200 });
 }
 

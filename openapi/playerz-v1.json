@@ -20567,6 +20567,336 @@
           }
         }
       }
+    },
+    "/me/bookings/{id}/lineup": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "The booking's id.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getBookingLineup",
+        "summary": "A football booking's lineup",
+        "description": "For anybody on the booking (#750): whether it is football, the sizes its court holds, and the lineup (null before the host picks a size).",
+        "tags": ["Bookings"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/BookingLineupState"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` — no token, or a revoked or superseded session. The edge lets this path through, because it names no club, and the handler refuses it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND` — not a booking the caller is on (or, to change it, books).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL`. The message is generic; the detail is in the server log under `x-request-id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "saveBookingLineup",
+        "summary": "Set the size, formations and kits",
+        "description": "The booker (#750). Who stands where is kept, by position where it can be.",
+        "tags": ["Bookings"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LineupRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Lineup"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`BAD_REQUEST` — malformed body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` — no token, or a revoked or superseded session. The edge lets this path through, because it names no club, and the handler refuses it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND` — not a booking the caller is on (or, to change it, books).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`LINEUP_NOT_FOOTBALL`, `LINEUP_FORMAT_TOO_LARGE` (the court holds fewer), `BOOKING_PLAYERS_CLOSED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL`. The message is generic; the detail is in the server log under `x-request-id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/bookings/{id}/lineup/slots/{slotId}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "The booking's id.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "slotId",
+          "in": "path",
+          "required": true,
+          "description": "`LineupMarker.slotId`.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "patch": {
+        "operationId": "setLineupSlot",
+        "summary": "Change one position",
+        "description": "The booker (#750): who stands there (somebody on the booking; whoever stood there swaps to where they came from; null frees it), the shirt number, the captain (one a side).",
+        "tags": ["Bookings"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LineupSlotRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Lineup"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`BAD_REQUEST` — malformed body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` — no token, or a revoked or superseded session. The edge lets this path through, because it names no club, and the handler refuses it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND` — not a booking the caller is on (or, to change it, books). `PLAYER_NOT_FOUND` — not on the booking.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`LINEUP_SLOT_UNAVAILABLE`, `BOOKING_PLAYERS_CLOSED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL`. The message is generic; the detail is in the server log under `x-request-id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{id}/lineup": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "The open game's id.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getGameLineup",
+        "summary": "A football game's lineup in Игри",
+        "description": "Which positions are taken and which are still wanted (#750), so a player can ask for one (`slotId` on `POST /games/{id}/requests`). Names only for somebody on the booking. Signed out works too.",
+        "tags": ["Games"],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Lineup"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND` — no such game, or no lineup.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL`. The message is generic; the detail is in the server log under `x-request-id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
     }
   },
   "components": {
@@ -27388,6 +27718,10 @@
           "note": {
             "type": ["string", "null"],
             "description": "To the booker. Sanitised; at most 280 characters."
+          },
+          "slotId": {
+            "type": ["string", "null"],
+            "description": "On a football game: the free position tapped (`LineupMarker.slotId`, #750). 409 `LINEUP_SLOT_UNAVAILABLE` once it is taken."
           }
         }
       },
@@ -33482,6 +33816,256 @@
             "type": "string",
             "enum": ["ACCEPTED", "DECLINED"],
             "x-open-enum": true
+          }
+        }
+      },
+      "LineupMarker": {
+        "type": "object",
+        "title": "LineupMarker",
+        "description": "One position of a football lineup (#750).",
+        "required": [
+          "slotId",
+          "side",
+          "index",
+          "code",
+          "x",
+          "y",
+          "number",
+          "captain",
+          "kind",
+          "person",
+          "requests",
+          "askedByYou"
+        ],
+        "properties": {
+          "slotId": {
+            "type": "string"
+          },
+          "side": {
+            "type": "string",
+            "enum": ["A", "B"],
+            "description": "A attacks up (its goal at y = 0), B down."
+          },
+          "index": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "GK",
+              "DEF",
+              "MID",
+              "FWD",
+              "LB",
+              "CB",
+              "RB",
+              "LWB",
+              "RWB",
+              "DM",
+              "CM",
+              "LM",
+              "RM",
+              "AM",
+              "LW",
+              "RW",
+              "ST"
+            ],
+            "x-open-enum": true,
+            "description": "The position."
+          },
+          "x": {
+            "type": "number",
+            "description": "0–1 across the pitch."
+          },
+          "y": {
+            "type": "number",
+            "description": "0–1 from side A's goal line to side B's."
+          },
+          "number": {
+            "type": ["integer", "null"],
+            "description": "The shirt number, 1–99."
+          },
+          "captain": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["PLAYER", "INVITED", "OPEN"],
+            "x-open-enum": true,
+            "description": "`OPEN` is a «?»: a position still wanted."
+          },
+          "person": {
+            "type": ["object", "null"],
+            "description": "Who stands there: only for people on the booking; null for anyone else and for an open position.",
+            "required": ["userId", "name", "avatarUrl", "isYou", "isBooker"],
+            "properties": {
+              "userId": {
+                "type": "string"
+              },
+              "name": {
+                "type": ["string", "null"]
+              },
+              "avatarUrl": {
+                "type": ["string", "null"]
+              },
+              "isYou": {
+                "type": "boolean"
+              },
+              "isBooker": {
+                "type": "boolean"
+              }
+            }
+          },
+          "requests": {
+            "type": ["integer", "null"],
+            "description": "The booker's: waiting requests for this position."
+          },
+          "askedByYou": {
+            "type": "boolean",
+            "description": "The viewer's own waiting request is for this position."
+          }
+        }
+      },
+      "Lineup": {
+        "type": "object",
+        "title": "Lineup",
+        "description": "A football game's lineup (#750, owner 2026-12-10): both halves on one pitch.",
+        "required": [
+          "format",
+          "formats",
+          "formations",
+          "formationA",
+          "formationB",
+          "kitA",
+          "kitB",
+          "markers",
+          "open",
+          "canEdit"
+        ],
+        "properties": {
+          "format": {
+            "type": "integer",
+            "enum": [5, 8, 11],
+            "description": "Players a side."
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "The sizes this court holds."
+          },
+          "formations": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "The formations per size, e.g. `\"11\": [\"4-4-2\", …]`."
+          },
+          "formationA": {
+            "type": "string"
+          },
+          "formationB": {
+            "type": "string"
+          },
+          "kitA": {
+            "type": "string",
+            "description": "`#RRGGBB`."
+          },
+          "kitB": {
+            "type": "string"
+          },
+          "markers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LineupMarker"
+            }
+          },
+          "open": {
+            "type": "integer",
+            "description": "Positions still wanted."
+          },
+          "canEdit": {
+            "type": "boolean"
+          }
+        }
+      },
+      "BookingLineupState": {
+        "type": "object",
+        "title": "BookingLineupState",
+        "required": ["football", "formats", "lineup"],
+        "properties": {
+          "football": {
+            "type": "boolean"
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "lineup": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Lineup"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null before the host picks a size."
+          }
+        }
+      },
+      "LineupRequest": {
+        "type": "object",
+        "title": "LineupRequest",
+        "additionalProperties": false,
+        "required": ["format"],
+        "properties": {
+          "format": {
+            "type": "integer",
+            "enum": [5, 8, 11]
+          },
+          "formationA": {
+            "type": ["string", "null"]
+          },
+          "formationB": {
+            "type": ["string", "null"]
+          },
+          "kitA": {
+            "type": ["string", "null"],
+            "description": "`#RRGGBB`."
+          },
+          "kitB": {
+            "type": ["string", "null"]
+          }
+        }
+      },
+      "LineupSlotRequest": {
+        "type": "object",
+        "title": "LineupSlotRequest",
+        "additionalProperties": false,
+        "properties": {
+          "userId": {
+            "type": ["string", "null"],
+            "description": "Somebody on the booking; whoever stood there swaps to where they came from."
+          },
+          "number": {
+            "type": ["integer", "null"],
+            "minimum": 0,
+            "maximum": 99,
+            "description": "The shirt number; `0` takes it off."
+          },
+          "captain": {
+            "type": "boolean"
+          },
+          "free": {
+            "type": "boolean",
+            "description": "`true` empties the position."
           }
         }
       }

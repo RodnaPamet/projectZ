@@ -81,6 +81,8 @@ model Booking {
   openGame        OpenGame?
   /// Players the booker invited by name (#742, P97), each holding a place.
   gameInvitations GameInvitation[]
+  /// A football game's lineup (#750).
+  lineup          BookingLineup?
   /// A lesson (#377): the coach this booking also takes, or null.
   lesson          CoachLesson?
   /// Its result (#378), once a player or the club reports one.
