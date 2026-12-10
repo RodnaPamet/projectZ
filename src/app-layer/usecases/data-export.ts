@@ -6,6 +6,7 @@ import {
   noShowStanding,
 } from '@/app-layer/usecases/booking-rules';
 import { gameChatsFor, teamChatsFor } from '@/app-layer/usecases/messaging-directory';
+import { formationOf, type FootballFormat } from '@/lib/open-play/formations';
 import { myRatingsIn } from '@/app-layer/usecases/shown-ratings';
 import { AUDIT_ACTIONS } from '@/lib/audit';
 import { runAsSuperuser } from '@/lib/db/rls-middleware';
@@ -46,6 +47,9 @@ import { decryptField } from '@/lib/security/encryption';
  *                  connected to and the requests either way, with when
  *   gameInvitations (#742, version 16) invitations to games they sent or
  *                  received: the game, the other person, where it stands
+ *   teams          (#751, version 17) the saved teams they made, with every
+ *                  player (typed names included), and the teams they play
+ *                  in, with their own place
  *   reportsFiled   (#710) what they reported (the kind of thing), their own
  *                  reason, when, and how it ended. Never the reported content
  *                  or who wrote it: that is somebody else's
@@ -140,7 +144,7 @@ export interface ContactGivenToClub {
 
 export interface PersonalDataExport {
   format: 'playerz.bg personal data';
-  version: 16;
+  version: 17;
   exportedAt: string;
   profile: {
     id: string;
@@ -349,7 +353,11 @@ export interface PersonalDataExport {
     conversations: Array<{
       /** A player, or a club. */
       /** A player, a club, or a game chat (#376), named after its venue. */
-      with: { kind: 'player' | 'club' | 'game' | 'team'; name: string | null; deletedAccount: boolean };
+      with: {
+        kind: 'player' | 'club' | 'game' | 'team';
+        name: string | null;
+        deletedAccount: boolean;
+      };
       startedAt: string;
       messages: Array<{
         mine: boolean;
@@ -408,6 +416,34 @@ export interface PersonalDataExport {
    * time, the other person's name (empty once their account is deleted), and
    * where each stands.
    */
+  /**
+   * Saved teams (#751; version 17): the ones the person made, with every player
+   * (a typed name for somebody not on playerz included), and the ones they
+   * play in, with their own place. A deleted account's name is left empty.
+   */
+  teams: {
+    made: Array<{
+      name: string;
+      size: number;
+      formation: string;
+      kit: string;
+      createdAt: string;
+      players: Array<{
+        name: string;
+        onPlayerz: boolean;
+        position: string | null;
+        number: number | null;
+        captain: boolean;
+      }>;
+    }>;
+    playingIn: Array<{
+      name: string;
+      owner: string;
+      position: string | null;
+      number: number | null;
+      captain: boolean;
+    }>;
+  };
   gameInvitations: Array<{
     direction: 'sent' | 'received';
     other: string;
@@ -981,7 +1017,7 @@ export async function readPersonalData(
 
   return {
     format: 'playerz.bg personal data',
-    version: 16,
+    version: 17,
     exportedAt: now.toISOString(),
     profile: {
       id: user.id,
@@ -1178,6 +1214,7 @@ export async function readPersonalData(
     })),
     closeCircle: await readCloseCircle(db, userId),
     gameInvitations: await readGameInvitations(db, userId),
+    teams: await readTeams(db, userId),
     reportsFiled: fromClubs.reports,
     ranking,
     tournaments,
@@ -1278,6 +1315,81 @@ async function readCloseCircle(
       out.requestsReceived.push({ from: other, at: l.createdAt.toISOString() });
     } else {
       out.requestsSent.push({ to: other, at: l.createdAt.toISOString() });
+    }
+  }
+  return out;
+}
+
+/** The person's saved teams (#751): the ones they made, and their places in others'. */
+async function readTeams(db: PrismaClient, userId: string): Promise<PersonalDataExport['teams']> {
+  // guardrail-allow: cross-tenant — the person's own teams and memberships, by their id.
+  const teams = await db.team.findMany({
+    where: { OR: [{ ownerUserId: userId }, { members: { some: { userId } } }] },
+    select: {
+      name: true,
+      ownerUserId: true,
+      format: true,
+      formation: true,
+      kit: true,
+      createdAt: true,
+      members: {
+        select: { userId: true, name: true, index: true, number: true, captain: true },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        take: EXPORT_ROW_CAP,
+      },
+    },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    take: EXPORT_ROW_CAP,
+  });
+  const ids = [
+    ...new Set(
+      teams.flatMap((t) => [
+        t.ownerUserId,
+        ...t.members.flatMap((m) => (m.userId ? [m.userId] : [])),
+      ]),
+    ),
+  ];
+  const names = new Map(
+    ids.length === 0
+      ? []
+      : (
+          await db.user.findMany({
+            where: { id: { in: ids }, deletedAt: null },
+            select: { id: true, name: true },
+            take: ids.length,
+          })
+        ).map((u) => [u.id, u.name ?? '']),
+  );
+  const at = (t: (typeof teams)[number], index: number | null) =>
+    index === null
+      ? null
+      : (formationOf(t.format as FootballFormat, t.formation).slots[index]?.code ?? null);
+  const out: PersonalDataExport['teams'] = { made: [], playingIn: [] };
+  for (const t of teams) {
+    if (t.ownerUserId === userId) {
+      out.made.push({
+        name: t.name,
+        size: t.format,
+        formation: t.formation,
+        kit: t.kit,
+        createdAt: t.createdAt.toISOString(),
+        players: t.members.map((m) => ({
+          name: m.userId ? (names.get(m.userId) ?? '') : (m.name ?? ''),
+          onPlayerz: m.userId !== null,
+          position: at(t, m.index),
+          number: m.number,
+          captain: m.captain,
+        })),
+      });
+    } else {
+      const me = t.members.find((m) => m.userId === userId);
+      out.playingIn.push({
+        name: t.name,
+        owner: names.get(t.ownerUserId) ?? '',
+        position: me ? at(t, me.index) : null,
+        number: me?.number ?? null,
+        captain: me?.captain ?? false,
+      });
     }
   }
   return out;

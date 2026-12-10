@@ -68,6 +68,9 @@ export const lineupBodySchema = z
  * clearing is spelled out: `free: true` empties the position, `number: 0`
  * takes the number off. `null` works too, for a client that can send it.
  */
+/** Side A from a saved team (#757). */
+export const lineupFromTeamBodySchema = z.object({ teamId: z.string().min(1).max(64) }).strict();
+
 export const lineupSlotBodySchema = z
   .object({
     userId: z.string().min(1).max(64).nullable().optional(),
