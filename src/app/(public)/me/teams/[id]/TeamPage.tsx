@@ -288,7 +288,7 @@ export function TeamPage({ seed }: { seed: TeamView }) {
       {editing ? (
         <TeamPlayerDialog
           player={editing}
-          open={editing !== null}
+          open
           setOpen={(v) => {
             if (!v) setEditing(null);
           }}
@@ -305,7 +305,7 @@ export function TeamPage({ seed }: { seed: TeamView }) {
         <TeamAddDialog
           inTeam={new Set(team.players.flatMap((p) => (p.userId ? [p.userId] : [])))}
           position={adding.code ? tLineup(`position.long.${adding.code}` as never) : null}
-          open={adding !== null}
+          open
           setOpen={(v) => {
             if (!v) setAdding(null);
           }}
@@ -321,7 +321,7 @@ export function TeamPage({ seed }: { seed: TeamView }) {
       ) : null}
       {confirm ? (
         <ConfirmDialog
-          showModal={confirm !== null}
+          showModal
           setShowModal={(v) => {
             if (!v) setConfirm(null);
           }}
