@@ -46,9 +46,11 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
       ? c.name
       : c.kind === 'game'
         ? t('conversation.gameTitle', { venue: c.venueName })
-        : c.deleted
-          ? tCommon('deletedUser')
-          : (c.name ?? t('conversation.unnamed'));
+        : c.kind === 'team'
+          ? c.name
+          : c.deleted
+            ? tCommon('deletedUser')
+            : (c.name ?? t('conversation.unnamed'));
 
   return (
     <div className="bg-bg-page text-content-default safe-area-x flex flex-1 flex-col">

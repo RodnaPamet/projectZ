@@ -65,7 +65,12 @@ async function emailCopy(
   const name = audience.senderName?.trim() ? oneLine(audience.senderName) : someone;
   const club = audience.club ? oneLine(audience.club.name) : '';
   const event = eventOf(audience, side);
-  const values = { name, club, game: audience.game ? oneLine(audience.game.venueName) : '' };
+  const values = {
+    name,
+    club,
+    game: audience.game ? oneLine(audience.game.venueName) : '',
+    team: audience.team ? oneLine(audience.team.name) : '',
+  };
   const [subject, intro, link, footer, settings] = await Promise.all([
     translateFor(locale, `emails.message.${event}.subject`, values),
     translateFor(locale, `emails.message.${event}.intro`, values),
@@ -88,7 +93,12 @@ async function bellCopy(
   const name = audience.senderName?.trim() ? oneLine(audience.senderName) : someone;
   const club = audience.club ? oneLine(audience.club.name) : '';
   const event = eventOf(audience, side);
-  const values = { name, club, game: audience.game ? oneLine(audience.game.venueName) : '' };
+  const values = {
+    name,
+    club,
+    game: audience.game ? oneLine(audience.game.venueName) : '',
+    team: audience.team ? oneLine(audience.team.name) : '',
+  };
   const [title, body] = await Promise.all([
     translateFor(locale, `notifications.message.${event}.title`, values),
     translateFor(locale, `notifications.message.${event}.body`, values),
@@ -99,6 +109,7 @@ async function bellCopy(
 /** Where the bell sends each side: a player's inbox, or the club's. */
 /** Which words a message's bell and email use: a game chat's (#376) say which game. */
 function eventOf(audience: MessageAudience, side: 'player' | 'club'): string {
+  if (audience.team) return 'inTeam';
   if (audience.type === 'GROUP') return 'inGame';
   if (audience.type === 'DM') return audience.request ? 'request' : 'fromPlayer';
   return side === 'club' ? 'toClub' : 'fromClub';

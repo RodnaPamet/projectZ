@@ -369,6 +369,39 @@ export async function gameChatsFor(
   return bound ? read(bound) : runAsSuperuser(read);
 }
 
+/** A saved team's chat (#751): the team's name and kit, for the list and the bell. */
+export interface TeamChatFacts {
+  teamId: string;
+  name: string;
+  kit: string;
+}
+
+/** The team behind each of these GROUP conversations; a game chat has none. */
+export async function teamChatsFor(
+  conversationIds: readonly string[],
+  /** A binding the caller already holds that reads every team (the export's). */
+  bound?: PrismaClient,
+): Promise<Map<string, TeamChatFacts>> {
+  const ids = [...new Set(conversationIds)];
+  if (ids.length === 0) return new Map();
+  const read = async (db: PrismaClient) => {
+    // guardrail-allow: cross-tenant — the teams of conversations the caller is in.
+    const rows = await db.team.findMany({
+      where: { conversationId: { in: ids } },
+      select: { id: true, name: true, kit: true, conversationId: true },
+      take: ids.length,
+    });
+    return new Map(
+      rows.flatMap((t) =>
+        t.conversationId
+          ? [[t.conversationId, { teamId: t.id, name: t.name, kit: t.kit }] as const]
+          : [],
+      ),
+    );
+  };
+  return bound ? read(bound) : runAsSuperuser(read);
+}
+
 /** Who to tell about a new message, and what to call the sender. */
 export interface MessageAudience {
   type: 'DM' | 'CLUB' | 'GROUP';
@@ -376,6 +409,8 @@ export interface MessageAudience {
   club: ClubName | null;
   /** The game of a game chat (#376): where it is played, for the bell's words. */
   game: { venueName: string } | null;
+  /** The team of a team chat (#751), for the bell's words. */
+  team: { name: string } | null;
   /** A DM that is still a request (the bell says so). */
   request: boolean;
   senderName: string | null;
@@ -469,10 +504,15 @@ export async function messageAudience(
 
     const game =
       c.type === 'GROUP' ? (await gameChatsFor([conversationId])).get(conversationId) : undefined;
+    const team =
+      c.type === 'GROUP' && !game
+        ? (await teamChatsFor([conversationId])).get(conversationId)
+        : undefined;
     return {
       type: c.type,
       club: club ? { tenantId: club.id, slug: club.slug, name: club.name } : null,
       game: game ? { venueName: game.venueName } : null,
+      team: team ? { name: team.name } : null,
       request: c.type === 'DM' && c.acceptedAt === null,
       senderName: sender && !sender.deletedAt ? sender.name : null,
       fromClub,

@@ -744,6 +744,10 @@
       "inGame": {
         "title": "{name} wrote in the game chat",
         "body": "Game at {game}"
+      },
+      "inTeam": {
+        "title": "{name} wrote in the «{team}» chat",
+        "body": "Team chat"
       }
     },
     "coach": {
@@ -3316,6 +3320,10 @@
       "inGame": {
         "subject": "{name} wrote in the game chat at {game}",
         "intro": "{name} wrote in the chat of your game at {game} on playerz.bg."
+      },
+      "inTeam": {
+        "subject": "{name} wrote in the «{team}» chat",
+        "intro": "{name} wrote in the chat of your team «{team}» on playerz.bg."
       }
     },
     "openPlay": {

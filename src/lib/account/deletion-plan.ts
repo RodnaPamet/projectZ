@@ -917,6 +917,18 @@ export const DELETION_PLAN: readonly DeletionPlanEntry[] = [
       'Set to null (#750): the person comes off every lineup, and the position reads as free. The slot, its number and captain mark stay: they are the booker\u2019s arrangement.',
   },
   {
+    model: 'Team',
+    action: 'delete',
+    reason:
+      'Saved teams (#751, P99) the account made, with their players (typed names included): they are its own arrangement. The team chat stays for the people in it, as a game chat does.',
+  },
+  {
+    model: 'TeamMember',
+    action: 'delete',
+    reason:
+      'The account\u2019s places in other people\u2019s teams: it comes off them, and out of their chats with the rest of its conversations.',
+  },
+  {
     model: 'GameInvitation',
     action: 'delete',
     reason:
@@ -1145,6 +1157,8 @@ export const NEW_ROWS: Readonly<Record<string, NewRowsRule>> = {
   'GameInvitation.inviterId': TRIGGER,
   'GameInvitation.inviteeId': TRIGGER,
   'LineupSlot.userId': TRIGGER,
+  'Team.ownerUserId': TRIGGER,
+  'TeamMember.userId': TRIGGER,
 
   // ── Reviews and reports ─────────────────────────────────────────────────
   'Review.authorUserId': TRIGGER,

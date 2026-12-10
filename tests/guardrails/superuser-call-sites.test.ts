@@ -148,6 +148,10 @@ const ALLOWED: Record<string, string> = {
     'the football lineup (#750): which club a public game id is at and whether a block stands ' +
     'between viewer and booker, and the public names and pictures of the people on the booking ' +
     '(shown only to them); every lineup row is read and written in the booking’s club.',
+  'src/app-layer/usecases/teams.ts':
+    'saved teams (#751): the teams the caller made or plays in, by their id; one team shown only to ' +
+    'its owner and its players; and the team chat\u2019s roster, kept equal to the team\u2019s by the ' +
+    'server as the game chat\u2019s is. Every team write runs as its owner (runAsUserOnly, RLS).',
   'src/app-layer/usecases/favourites.ts':
     'favourite clubs (#672): public venue cards for the ids the person chose, through publicVenueFilter',
   'src/app/api/v1/venues/facets/route.ts':
