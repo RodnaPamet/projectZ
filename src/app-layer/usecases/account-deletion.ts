@@ -799,6 +799,12 @@ export async function deleteAccount(
     ).count,
   );
   count(
+    // guardrail-allow: cross-tenant — the person's places on football lineups
+    // (#750), at every club: the positions read as free.
+    'LineupSlot',
+    (await db.lineupSlot.updateMany({ where: { userId }, data: { userId: null } })).count,
+  );
+  count(
     // guardrail-allow: cross-tenant — invitations to games (#742) the person
     // sent or received, at every club.
     'GameInvitation',

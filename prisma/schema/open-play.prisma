@@ -91,6 +91,12 @@ model OpenGameRequest {
   /// The asker's optional note to the booker. Sanitised, at most 280.
   note String?
 
+  /// The position asked for, on a football game with a lineup (#750, owner
+  /// 2026-12-10): the asker tapped a free «?» marker. Accepting puts them
+  /// there when it is still free. Null: any place.
+  slotId String?
+  slot   LineupSlot? @relation(fields: [slotId], references: [id], onDelete: SetNull)
+
   /// The `booking_participant` row this request put on the booking, while
   /// ACCEPTED. No foreign key: leaving or removal deletes the row, and the
   /// request keeps the history.
@@ -107,6 +113,8 @@ model OpenGameRequest {
 
   @@unique([gameId, userId])
   @@index([tenantId])
+  /// The position's requests, and its ON DELETE SET NULL.
+  @@index([slotId])
   /// "My requests", across every club.
   @@index([userId, askedAt])
   /// The lapse sweep: PENDING requests across every club.

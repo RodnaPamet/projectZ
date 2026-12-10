@@ -37,4 +37,36 @@ export const openGameBodySchema = z
   });
 
 /** `POST /games/{id}/requests`: ask to join, with an optional note to the booker. */
-export const askToJoinBodySchema = z.object({ note }).strict();
+export const askToJoinBodySchema = z
+  .object({
+    note,
+    /** A football game's free position (#750): `LineupMarker.slotId`. */
+    slotId: z.string().min(1).max(64).nullish(),
+  })
+  .strict();
+
+/** `PUT /me/bookings/{id}/lineup` (#750). */
+export const lineupBodySchema = z
+  .object({
+    format: z.union([z.literal(5), z.literal(8), z.literal(11)]),
+    formationA: z.string().max(16).nullish(),
+    formationB: z.string().max(16).nullish(),
+    kitA: z
+      .string()
+      .regex(/^#[0-9A-Fa-f]{6}$/)
+      .nullish(),
+    kitB: z
+      .string()
+      .regex(/^#[0-9A-Fa-f]{6}$/)
+      .nullish(),
+  })
+  .strict();
+
+/** `PATCH /me/bookings/{id}/lineup/slots/{slotId}` (#750): any of the three. */
+export const lineupSlotBodySchema = z
+  .object({
+    userId: z.string().min(1).max(64).nullable().optional(),
+    number: z.number().int().min(1).max(99).nullable().optional(),
+    captain: z.boolean().optional(),
+  })
+  .strict();

@@ -1,0 +1,303 @@
+import { NextRequest } from 'next/server';
+
+import { deleteMyAccount } from '@/app-layer/usecases/account-deletion';
+import { leaveBooking } from '@/app-layer/usecases/booking-players';
+import { answerRequest, askToJoin, getBookingGame, openGame } from '@/app-layer/usecases/open-play';
+import { GET as gameLineupRoute } from '@/app/api/v1/games/[id]/lineup/route';
+import { GET as lineupRoute, PUT as saveRoute } from '@/app/api/v1/me/bookings/[id]/lineup/route';
+import { PATCH as slotRoute } from '@/app/api/v1/me/bookings/[id]/lineup/slots/[slotId]/route';
+
+import { seedPlayer, signInAs, type TestIdentity } from '../helpers/auth';
+import { prismaTestClient, seedTenant, seedVenue, type SeededTenant } from '../helpers/db';
+import { asAppSuperuser } from '../helpers/rls';
+
+/**
+ * The football lineup (#750, owner 2026-12-10): a size the court holds, both
+ * halves, the people on the booking in their places, «?» where a player is
+ * still wanted, and a player who asks for a «?» standing there once accepted.
+ */
+const db = prismaTestClient();
+const HOUR = 3_600_000;
+
+interface ApiError {
+  error: { code: string };
+}
+interface Marker {
+  slotId: string;
+  side: 'A' | 'B';
+  index: number;
+  code: string;
+  kind: 'PLAYER' | 'INVITED' | 'OPEN';
+  number: number | null;
+  captain: boolean;
+  person: { userId: string; name: string | null; isBooker: boolean } | null;
+  requests: number | null;
+  askedByYou: boolean;
+}
+interface Lineup {
+  format: number;
+  formats: number[];
+  markers: Marker[];
+  open: number;
+  canEdit: boolean;
+}
+
+async function call<T>(
+  route: (req: NextRequest, ctx: { params: Promise<Record<string, string>> }) => Promise<Response>,
+  who: TestIdentity | null,
+  path: string,
+  init: { method?: string; body?: unknown; params?: Record<string, string> } = {},
+) {
+  const res = await route(
+    new NextRequest(`http://localhost:3000/api/v1${path}`, {
+      method: init.method ?? 'GET',
+      headers: {
+        ...(who ? { authorization: `Bearer ${who.bearer}` } : {}),
+        ...(init.body !== undefined ? { 'content-type': 'application/json' } : {}),
+      },
+      ...(init.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
+    }),
+    { params: Promise.resolve(init.params ?? {}) },
+  );
+  const text = await res.text();
+  return { res, body: (text ? JSON.parse(text) : {}) as { data: T } & ApiError };
+}
+type AnyRoute = Parameters<typeof call>[0];
+const r = (fn: unknown) => fn as AnyRoute;
+
+describe('the football lineup (#750)', () => {
+  let club: SeededTenant;
+  let court: { resourceId: string };
+  let host: TestIdentity;
+  let mate: TestIdentity;
+  let asker: TestIdentity;
+
+  const person = async (label: string, name: string) => {
+    const id = await seedPlayer(db, club.tenantId, label);
+    await asAppSuperuser(db, (tx) =>
+      tx.user.update({ where: { id }, data: { name, accountKind: 'PLAYER' } }),
+    );
+    return signInAs(db, {
+      userId: id,
+      memberships: [{ tenantId: club.tenantId, tenantSlug: club.tenantSlug, role: 'PLAYER' }],
+    });
+  };
+  const setCourt = (sport: 'FOOTBALL' | 'FOOTBALL5' | 'TENNIS', capacity: number) =>
+    asAppSuperuser(db, (tx) =>
+      tx.resource.update({ where: { id: court.resourceId }, data: { sport, capacity } }),
+    );
+  const book = async () => {
+    const start = new Date(Date.now() + 48 * HOUR);
+    return asAppSuperuser(db, (tx) =>
+      tx.booking.create({
+        data: {
+          tenantId: club.tenantId,
+          resourceId: court.resourceId,
+          startTs: start,
+          endTs: new Date(start.getTime() + HOUR),
+          bookedByUserId: host.userId,
+          totalCents: 2400,
+          status: 'CONFIRMED',
+          idempotencyKey: `k-${Math.random()}`,
+        },
+        select: { id: true },
+      }),
+    ).then((b) => b.id);
+  };
+  const addMate = (bookingId: string, who: TestIdentity, position: number) =>
+    asAppSuperuser(db, (tx) =>
+      tx.bookingParticipant.create({
+        data: { tenantId: club.tenantId, bookingId, userId: who.userId, position },
+      }),
+    );
+  const state = (who: TestIdentity, id: string) =>
+    call<{ football: boolean; formats: number[]; lineup: Lineup | null }>(
+      r(lineupRoute),
+      who,
+      `/me/bookings/${id}/lineup`,
+      { params: { id } },
+    );
+  const save = (who: TestIdentity, id: string, body: unknown) =>
+    call<Lineup>(r(saveRoute), who, `/me/bookings/${id}/lineup`, {
+      method: 'PUT',
+      body,
+      params: { id },
+    });
+  const slot = (id: string, slotId: string, body: unknown) =>
+    call<Lineup>(r(slotRoute), host, `/me/bookings/${id}/lineup/slots/${slotId}`, {
+      method: 'PATCH',
+      body,
+      params: { id, slotId },
+    });
+
+  beforeEach(async () => {
+    club = await seedTenant({});
+    court = await seedVenue(club.tenantId, { name: 'Стадион' });
+    host = await person('host', 'Георги Иванов');
+    mate = await person('mate', 'Петър Колев');
+    asker = await person('asker', 'Ива Петрова');
+  });
+
+  it('only football has a lineup, and only a size the court holds', async () => {
+    await setCourt('TENNIS', 4);
+    const tennis = await book();
+    expect((await state(host, tennis)).body.data).toEqual({
+      football: false,
+      formats: [],
+      lineup: null,
+    });
+    expect((await save(host, tennis, { format: 5 })).body.error.code).toBe('LINEUP_NOT_FOOTBALL');
+
+    await setCourt('FOOTBALL5', 10);
+    const small = await book2();
+    expect((await state(host, small)).body.data).toMatchObject({
+      football: true,
+      formats: [5],
+      lineup: null,
+    });
+    expect((await save(host, small, { format: 8 })).body.error.code).toBe(
+      'LINEUP_FORMAT_TOO_LARGE',
+    );
+    // Somebody else's booking: nothing to see.
+    expect((await state(asker, small)).res.status).toBe(404);
+  });
+
+  // A second booking on the same court, an hour later.
+  let shift = 0;
+  async function book2() {
+    shift += 2;
+    const start = new Date(Date.now() + (48 + shift) * HOUR);
+    return asAppSuperuser(db, (tx) =>
+      tx.booking.create({
+        data: {
+          tenantId: club.tenantId,
+          resourceId: court.resourceId,
+          startTs: start,
+          endTs: new Date(start.getTime() + HOUR),
+          bookedByUserId: host.userId,
+          totalCents: 2400,
+          status: 'CONFIRMED',
+          idempotencyKey: `k-${Math.random()}`,
+        },
+        select: { id: true },
+      }),
+    ).then((b) => b.id);
+  }
+
+  it('draws both halves, places the people on the booking, and the host arranges them', async () => {
+    await setCourt('FOOTBALL', 22);
+    const id = await book();
+    await addMate(id, mate, 2);
+
+    const saved = await save(host, id, { format: 11, formationA: '4-3-3', kitA: '#ff0000' });
+    expect(saved.res.status).toBe(200);
+    const l = saved.body.data;
+    expect(l.markers).toHaveLength(22);
+    expect(l.markers.filter((m) => m.side === 'A')).toHaveLength(11);
+    expect(l.formats).toEqual([5, 8, 11]);
+    // The booker and the mate fill the first places; twenty are «?».
+    expect(l.markers[0]).toMatchObject({ code: 'GK', kind: 'PLAYER', person: { isBooker: true } });
+    expect(l.open).toBe(20);
+    expect(l.canEdit).toBe(true);
+
+    // Move the mate to the striker's place, give a number, make them captain.
+    const st = l.markers.find((m) => m.side === 'A' && m.code === 'ST')!;
+    await slot(id, st.slotId, { userId: mate.userId, number: 9, captain: true });
+    const after = (await state(host, id)).body.data.lineup!;
+    const there = after.markers.find((m) => m.slotId === st.slotId)!;
+    expect(there).toMatchObject({ kind: 'PLAYER', number: 9, captain: true });
+    expect(there.person!.userId).toBe(mate.userId);
+    // One captain a side: the mark moves.
+    const gk = after.markers[0]!;
+    const moved = (await slot(id, gk.slotId, { captain: true })).body.data;
+    expect(moved.markers.filter((m) => m.side === 'A' && m.captain)).toHaveLength(1);
+
+    // A smaller game keeps the mate as a forward.
+    const five = (await save(host, id, { format: 5 })).body.data;
+    expect(five.markers).toHaveLength(10);
+    const mateNow = five.markers.find((m) => m.person?.userId === mate.userId)!;
+    expect(mateNow).toMatchObject({ side: 'A', number: 9, captain: false });
+    // The captain's mark went to the goalkeeper above, and stayed with them.
+    expect(five.markers.find((m) => m.side === 'A' && m.captain)!.code).toBe('GK');
+
+    // Only somebody on the booking can stand on it.
+    const free = five.markers.find((m) => m.kind === 'OPEN')!;
+    expect((await slot(id, free.slotId, { userId: asker.userId })).body.error.code).toBe(
+      'PLAYER_NOT_FOUND',
+    );
+  });
+
+  it('in Игри a player asks for a «?» and stands there once accepted; who plays stays private', async () => {
+    await setCourt('FOOTBALL', 22);
+    const id = await book();
+    const l = (await save(host, id, { format: 5 })).body.data;
+    const game = await openGame({ userId: host.userId, bookingId: id, spots: 3 });
+    const gameId = game.game!.id;
+
+    // Outsiders see which places are taken and free, never who stands there.
+    const seen = (
+      await call<Lineup>(r(gameLineupRoute), null, `/games/${gameId}/lineup`, {
+        params: { id: gameId },
+      })
+    ).body.data;
+    expect(seen.markers.every((m) => m.person === null)).toBe(true);
+    expect(seen.markers[0]!.kind).toBe('PLAYER');
+    expect(seen.canEdit).toBe(false);
+
+    const wanted = l.markers.find((m) => m.side === 'A' && m.code === 'FWD')!;
+    await askToJoin({ userId: asker.userId, gameId, slotId: wanted.slotId });
+    const mine = (
+      await call<Lineup>(r(gameLineupRoute), asker, `/games/${gameId}/lineup`, {
+        params: { id: gameId },
+      })
+    ).body.data;
+    expect(mine.markers.find((m) => m.slotId === wanted.slotId)!.askedByYou).toBe(true);
+    const hostSees = (await state(host, id)).body.data.lineup!;
+    expect(hostSees.markers.find((m) => m.slotId === wanted.slotId)!.requests).toBe(1);
+
+    // A taken place cannot be asked for.
+    await expect(
+      askToJoin({ userId: mate.userId, gameId, slotId: l.markers[0]!.slotId }),
+    ).rejects.toMatchObject({
+      name: 'LineupSlotNotFoundError',
+    });
+
+    const req = (await getBookingGame({ userId: host.userId, bookingId: id }))!.requests[0]!;
+    await answerRequest({
+      userId: host.userId,
+      bookingId: id,
+      requestId: req.id,
+      decision: 'accept',
+    });
+    const placed = (await state(host, id)).body.data.lineup!.markers.find(
+      (m) => m.slotId === wanted.slotId,
+    )!;
+    expect(placed.kind).toBe('PLAYER');
+    expect(placed.person!.userId).toBe(asker.userId);
+
+    // Leaving frees the place; so does deleting the account.
+    await leaveBooking({ userId: asker.userId, bookingId: id });
+    expect(
+      (await state(host, id)).body.data.lineup!.markers.find((m) => m.slotId === wanted.slotId)!
+        .kind,
+    ).toBe('OPEN');
+  });
+
+  it('deleting an account takes the person off every lineup', async () => {
+    await setCourt('FOOTBALL', 22);
+    const id = await book();
+    await addMate(id, mate, 2);
+    const l = (await save(host, id, { format: 5 })).body.data;
+    const st = l.markers.find((m) => m.code === 'FWD' && m.side === 'A')!;
+    await slot(id, st.slotId, { userId: mate.userId });
+    // An account with an upcoming booking is not deleted: the mate leaves
+    // first, and their assignment is what is left behind.
+    await leaveBooking({ userId: mate.userId, bookingId: id });
+    const summary = await deleteMyAccount(mate.userId);
+    expect(summary.LineupSlot).toBe(1);
+    const row = await asAppSuperuser(db, (tx) =>
+      tx.lineupSlot.findUniqueOrThrow({ where: { id: st.slotId } }),
+    );
+    expect(row.userId).toBeNull();
+  });
+});

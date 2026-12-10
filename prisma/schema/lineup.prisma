@@ -1,0 +1,61 @@
+/// Which half of a football lineup (#750): A attacks up, B down.
+enum LineupSide {
+  A
+  B
+}
+
+/// A football booking's lineup (#750, owner 2026-12-10): the game's size
+/// (5, 8 or 11 a side, as the court holds), a formation and a kit colour per
+/// side. Its slots are the formation's positions; who stands where is
+/// `lineup_slot.userId`. Tenant-scoped, like the booking.
+model BookingLineup {
+  id         String @id @default(cuid())
+  tenantId   String
+  bookingId  String @unique
+  /// Players a side: 5, 8 or 11 (CHECK in the migration).
+  format     Int    @db.SmallInt
+  /// A formation id of `format` (`src/lib/open-play/formations.ts`), per side.
+  formationA String
+  formationB String
+  /// `#RRGGBB` (CHECK in the migration).
+  kitA       String
+  kitB       String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  booking Booking      @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  slots   LineupSlot[]
+
+  @@index([tenantId])
+  @@map("booking_lineup")
+}
+
+/// One position of a lineup: the formation's `index`-th on `side`. Where it is
+/// on the pitch comes from the formation, so only what the host decides is
+/// kept: who stands there, their number, the captain's mark. A person stands
+/// in one slot at most. Somebody who left leaves an assignment that reads as
+/// free (`src/app-layer/usecases/lineup.ts`).
+model LineupSlot {
+  id       String     @id @default(cuid())
+  tenantId String
+  lineupId String
+  side     LineupSide
+  index    Int        @db.SmallInt
+  /// Who the host put here, if anybody.
+  userId   String?
+  /// The shirt number, 1–99.
+  number   Int?       @db.SmallInt
+  captain  Boolean    @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lineup   BookingLineup     @relation(fields: [lineupId], references: [id], onDelete: Cascade)
+  requests OpenGameRequest[]
+
+  @@unique([lineupId, side, index])
+  @@unique([lineupId, userId])
+  @@index([tenantId])
+  @@map("lineup_slot")
+}

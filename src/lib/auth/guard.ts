@@ -99,6 +99,8 @@ const PUBLIC_PATTERNS: RegExp[] = [
   // join is not, and its path (`/api/v1/games/{id}/requests`) is not listed.
   /^\/games(\/|$)/,
   /^\/api\/v1\/games(\/[^/]+)?$/,
+  // A football game's lineup (#750): which positions are free, never who stands there.
+  /^\/api\/v1\/games\/[^/]+\/lineup$/,
   // A club's tournaments (#579, decision 53): the list open for sign-up, one
   // tournament, and a club's own, public to read. Entering is not, and its
   // path (`/api/v1/tournaments/{id}/entries`) is not listed.

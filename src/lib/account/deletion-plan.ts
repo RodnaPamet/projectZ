@@ -910,6 +910,13 @@ export const DELETION_PLAN: readonly DeletionPlanEntry[] = [
       '«Близък кръг» (P96): the account’s connections and requests, both ways. The other person’s circle simply no longer has them.',
   },
   {
+    model: 'LineupSlot',
+    field: 'userId',
+    action: 'anonymise',
+    reason:
+      'Set to null (#750): the person comes off every lineup, and the position reads as free. The slot, its number and captain mark stay: they are the booker\u2019s arrangement.',
+  },
+  {
     model: 'GameInvitation',
     action: 'delete',
     reason:
@@ -1137,6 +1144,7 @@ export const NEW_ROWS: Readonly<Record<string, NewRowsRule>> = {
   'CircleLink.addresseeId': TRIGGER,
   'GameInvitation.inviterId': TRIGGER,
   'GameInvitation.inviteeId': TRIGGER,
+  'LineupSlot.userId': TRIGGER,
 
   // ── Reviews and reports ─────────────────────────────────────────────────
   'Review.authorUserId': TRIGGER,
