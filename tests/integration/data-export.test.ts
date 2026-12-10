@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import { addTeamPlayer, createTeam } from '@/app-layer/usecases/teams';
 
 import { recordMatch } from '@/app-layer/usecases/ratings';
 import { GET as exportRoute } from '@/app/api/v1/me/export/route';
@@ -423,6 +424,34 @@ describe('GET /api/v1/me/export (#370)', () => {
     expect(res.headers.get('cache-control')).toBe('private, no-store');
   });
 
+  it('lists the saved teams the person made, with every player (#751)', async () => {
+    const team = await createTeam({ userId: player.userId, name: 'Сините', format: 5 });
+    await addTeamPlayer({ userId: player.userId, teamId: team.id, name: 'Чичо Митко', index: 4 });
+    const { json } = await download(player);
+    expect(json.teams).toEqual({
+      made: [
+        {
+          name: 'Сините',
+          size: 5,
+          formation: '2-2',
+          kit: '#6D3FE8',
+          createdAt: expect.any(String),
+          players: [
+            {
+              name: 'Мария Иванова',
+              onPlayerz: true,
+              position: 'GK',
+              number: null,
+              captain: false,
+            },
+            { name: 'Чичо Митко', onPlayerz: false, position: 'FWD', number: null, captain: false },
+          ],
+        },
+      ],
+      playingIn: [],
+    });
+  });
+
   it('every section is there, with the person’s own data', async () => {
     const base = process.env.MEDIA_PUBLIC_BASE_URL;
     process.env.MEDIA_PUBLIC_BASE_URL = 'https://media.playerz.test';
@@ -457,13 +486,14 @@ describe('GET /api/v1/me/export (#370)', () => {
       'favouriteVenues',
       'closeCircle',
       'gameInvitations',
+      'teams',
       'reportsFiled',
       'ranking',
       'tournaments',
       'coach',
       'assistant',
     ]);
-    expect(json.version).toBe(16);
+    expect(json.version).toBe(17);
     expect(json.profile).toMatchObject({
       id: player.userId,
       name: 'Мария Иванова',

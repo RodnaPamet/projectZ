@@ -11,6 +11,7 @@ import {
 } from '@/app-layer/usecases/booking-players';
 import { sendMessage } from '@/app-layer/usecases/messaging';
 import { blockedEitherWay } from '@/app-layer/usecases/messaging-directory';
+import { getTeam } from '@/app-layer/usecases/teams';
 import { runAsSuperuser, runInTenantContext } from '@/lib/db/rls-middleware';
 import { translateFor } from '@/lib/i18n/server-messages';
 import { avatarUrlOf } from '@/lib/media/avatar-url';
@@ -542,6 +543,91 @@ export async function setLineupSlot(input: {
   const view = await readBookingLineup({ userId: input.userId, bookingId: input.bookingId });
   if (!view) throw new BookingNotFoundForPlayersError();
   return view;
+}
+
+// ─── From a saved team ──────────────────────────────────────────────────
+
+/** Not a team the caller made or plays in. */
+export class LineupTeamNotFoundError extends Error {
+  constructor() {
+    super('Team not found');
+    this.name = 'LineupTeamNotFoundError';
+  }
+}
+
+/**
+ * Side A from a saved team (#757, owner 2026-12-10): the team's size,
+ * formation and kit; each of its players who is on the booking (or holds an
+ * invitation to it) on their team position, with their number and the
+ * captain's mark. The rest of side A reads «?». Side B keeps its formation and
+ * kit; anybody standing there who now stands on side A leaves that place.
+ *
+ * Answers the lineup and the team's people on playerz who are NOT on the
+ * booking, so the host can invite them.
+ */
+export async function lineupFromTeam(input: {
+  userId: string;
+  bookingId: string;
+  teamId: string;
+  now?: Date;
+}): Promise<{ lineup: LineupView; notOnBooking: Array<{ userId: string; name: string | null }> }> {
+  const team = await getTeam(input.userId, input.teamId);
+  if (!team) throw new LineupTeamNotFoundError();
+  // The size, formation and kit through the ordinary save: the same checks
+  // (the booker, football, still open, the court holds the size).
+  await saveBookingLineup({
+    userId: input.userId,
+    bookingId: input.bookingId,
+    format: team.format,
+    formationA: team.formation,
+    kitA: team.kit,
+    now: input.now,
+  });
+
+  const tenantId = await locateAsBooker(input.userId, input.bookingId);
+  const notOnBooking = await runInTenantContext(tenantId, async (tx) => {
+    const b = await lockBooking(tx, tenantId, input.bookingId);
+    if (!b || b.bookedByUserId !== input.userId) throw new BookingNotFoundForPlayersError();
+    const here = new Set([
+      ...(b.bookedByUserId ? [b.bookedByUserId] : []),
+      ...b.participants.flatMap((p) => (p.userId ? [p.userId] : [])),
+      ...b.held.map((h) => h.userId),
+    ]);
+    const lineup = await tx.bookingLineup.findUnique({
+      where: { bookingId: b.id },
+      select: { id: true },
+    });
+    if (!lineup) throw new BookingNotFoundForPlayersError();
+
+    const placed = team.players.filter(
+      (p): p is typeof p & { userId: string; index: number } =>
+        p.userId !== null && p.index !== null && here.has(p.userId),
+    );
+    // Side A is the team's now; its people leave any other place first.
+    await tx.lineupSlot.updateMany({
+      where: { tenantId, lineupId: lineup.id, side: 'A' },
+      data: { userId: null, number: null, captain: false },
+    });
+    if (placed.length > 0) {
+      await tx.lineupSlot.updateMany({
+        where: { tenantId, lineupId: lineup.id, userId: { in: placed.map((p) => p.userId) } },
+        data: { userId: null },
+      });
+    }
+    for (const p of placed) {
+      await tx.lineupSlot.updateMany({
+        where: { tenantId, lineupId: lineup.id, side: 'A', index: p.index },
+        data: { userId: p.userId, number: p.number, captain: p.captain },
+      });
+    }
+    return team.players
+      .filter((p) => p.userId !== null && !here.has(p.userId))
+      .map((p) => ({ userId: p.userId!, name: p.name }));
+  });
+
+  const view = await readBookingLineup({ userId: input.userId, bookingId: input.bookingId });
+  if (!view) throw new BookingNotFoundForPlayersError();
+  return { lineup: view, notOnBooking };
 }
 
 // ─── Open play's part ───────────────────────────────────────────────────
