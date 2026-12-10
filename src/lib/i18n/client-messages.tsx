@@ -89,6 +89,7 @@ export const CLIENT_NAMESPACES = {
     'admin.tournaments',
     'billing.statement',
     'common',
+    'lineup',
     'messaging.conversation',
     'messaging.inbox',
     'messaging.report',

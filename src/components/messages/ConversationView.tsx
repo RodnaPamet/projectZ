@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import type { ConversationDto, MessageDto } from '@/app/api/v1/_lib/messaging';
+import { LineupChatCard } from '@/components/lineup/LineupChatCard';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useEnterSubmit } from '@/components/ui/hooks/use-enter-submit';
@@ -623,6 +624,8 @@ function Bubble({
       >
         {m.deleted ? deletedLabel : m.body}
       </div>
+      {/* A lineup the host posted (#750): live, under its words. */}
+      {m.lineup ? <LineupChatCard bookingId={m.lineup.bookingId} /> : null}
       {onRemove ? (
         <Button
           type="button"

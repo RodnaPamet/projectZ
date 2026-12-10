@@ -4619,8 +4619,22 @@
       "slotTaken": "That place is already taken.",
       "notOnBooking": "That player isn’t in the game.",
       "closed": "The game can’t be changed now.",
-      "other": "Something went wrong. Try again."
-    }
+      "other": "Something went wrong. Try again.",
+      "noChat": "The game chat opens once you accept the first player.",
+      "notSet": "First pick how many players the game is for.",
+      "teamGone": "This team is gone."
+    },
+    "card": {
+      "full": "Lineup {size} v {size} · full",
+      "open": "Lineup {size} v {size} · wanted: {count}",
+      "unavailable": "This lineup is no longer available."
+    },
+    "share": "Share in the chat",
+    "shareHint": "The lineup goes to the game chat. Everyone sees it as it is right now.",
+    "fromTeam": "Arrange from a team",
+    "fromTeamHint": "Team A takes the team’s size, formation and kit. Its players who are in the game take their places.",
+    "fromTeamNone": "No teams yet. Make one in Profile → «Teams».",
+    "fromTeamMissing": "Not in the game: {names}. Invite them to put them in their places."
   },
   "teams": {
     "title": "Teams",

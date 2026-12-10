@@ -379,6 +379,10 @@ export const V1 = {
   bookingInviteLinks: (bookingId: string) => `${BASE}/me/bookings/${seg(bookingId)}/invite-links`,
   /** `PUT { format, formationA?, formationB?, kitA?, kitB? }`: the booker's lineup (#750). */
   bookingLineup: (bookingId: string) => `${BASE}/me/bookings/${seg(bookingId)}/lineup`,
+  /** `POST`: the booker posts the lineup into the game chat (#750). */
+  shareLineup: (bookingId: string) => `${BASE}/me/bookings/${seg(bookingId)}/lineup/share`,
+  /** `POST { teamId }`: side A from a saved team (#757). */
+  lineupFromTeam: (bookingId: string) => `${BASE}/me/bookings/${seg(bookingId)}/lineup/from-team`,
   /** `PATCH { userId?, free?, number?, captain? }`: one position (#750). */
   bookingLineupSlot: (bookingId: string, slotId: string) =>
     `${BASE}/me/bookings/${seg(bookingId)}/lineup/slots/${seg(slotId)}`,
