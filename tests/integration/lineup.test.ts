@@ -387,6 +387,13 @@ describe('the football lineup (#750)', () => {
       number: 9,
       captain: true,
     });
+    // Somebody not in the team already stands on side A's second midfield
+    // place (as an accepted ask would put them): they keep it.
+    const other = await person('other', 'Стоян Петков');
+    await addMate(id, other, 3);
+    const before = (await save(host, id, { format: 5, formationA: '1-2-1' })).body.data;
+    const mid2 = before.markers.find((m) => m.side === 'A' && m.index === 3)!;
+    await slot(id, mid2.slotId, { userId: other.userId });
 
     const res = await call<{ lineup: Lineup; notOnBooking: Array<{ userId: string }> }>(
       r(fromTeamRoute),
@@ -401,6 +408,7 @@ describe('the football lineup (#750)', () => {
     expect(a.map((m) => m.code)).toEqual(['GK', 'DEF', 'MID', 'MID', 'FWD']);
     expect(a[0]!.person!.userId).toBe(host.userId);
     expect(a[4]).toMatchObject({ kind: 'PLAYER', number: 9, captain: true });
+    expect(a[3]!.person!.userId).toBe(other.userId);
     expect(a[4]!.person!.userId).toBe(mate.userId);
     // Not on the booking: their place reads «?», and they are named to invite.
     expect(a[2]!.kind).toBe('OPEN');
