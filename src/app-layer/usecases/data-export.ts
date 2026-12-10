@@ -5,7 +5,7 @@ import {
   NO_SHOW_WINDOW_DAYS,
   noShowStanding,
 } from '@/app-layer/usecases/booking-rules';
-import { gameChatsFor } from '@/app-layer/usecases/messaging-directory';
+import { gameChatsFor, teamChatsFor } from '@/app-layer/usecases/messaging-directory';
 import { myRatingsIn } from '@/app-layer/usecases/shown-ratings';
 import { AUDIT_ACTIONS } from '@/lib/audit';
 import { runAsSuperuser } from '@/lib/db/rls-middleware';
@@ -349,7 +349,7 @@ export interface PersonalDataExport {
     conversations: Array<{
       /** A player, or a club. */
       /** A player, a club, or a game chat (#376), named after its venue. */
-      with: { kind: 'player' | 'club' | 'game'; name: string | null; deletedAccount: boolean };
+      with: { kind: 'player' | 'club' | 'game' | 'team'; name: string | null; deletedAccount: boolean };
       startedAt: string;
       messages: Array<{
         mine: boolean;
@@ -1963,10 +1963,10 @@ async function readMessaging(
   const person = new Map(people.map((u) => [u.id, u]));
   const clubName = new Map(clubs.map((c) => [c.id, c.name]));
   // The game chats' venues (#376).
-  const games = await gameChatsFor(
-    rows.flatMap(({ conversation: c }) => (c.type === 'GROUP' ? [c.id] : [])),
-    db,
-  );
+  const groups = rows.flatMap(({ conversation: c }) => (c.type === 'GROUP' ? [c.id] : []));
+  const games = await gameChatsFor(groups, db);
+  // The saved teams' chats (#751).
+  const teams = await teamChatsFor(groups, db);
   const nameOf = (id: string) => {
     const u = person.get(id);
     return u && !u.deletedAt ? u.name : null;
@@ -1989,25 +1989,27 @@ async function readMessaging(
           : null;
       return {
         with:
-          c.type === 'GROUP'
-            ? {
-                kind: 'game' as const,
-                name: games.get(c.id)?.venueName ?? null,
-                deletedAccount: false,
-              }
-            : c.type === 'CLUB'
+          c.type === 'GROUP' && teams.has(c.id)
+            ? { kind: 'team' as const, name: teams.get(c.id)!.name, deletedAccount: false }
+            : c.type === 'GROUP'
               ? {
-                  kind: 'club' as const,
-                  name: clubName.get(c.tenantId ?? '') ?? null,
+                  kind: 'game' as const,
+                  name: games.get(c.id)?.venueName ?? null,
                   deletedAccount: false,
                 }
-              : {
-                  kind: 'player' as const,
-                  name: otherId ? nameOf(otherId) : null,
-                  deletedAccount: otherId
-                    ? (person.get(otherId)?.deletedAt ?? null) !== null
-                    : true,
-                },
+              : c.type === 'CLUB'
+                ? {
+                    kind: 'club' as const,
+                    name: clubName.get(c.tenantId ?? '') ?? null,
+                    deletedAccount: false,
+                  }
+                : {
+                    kind: 'player' as const,
+                    name: otherId ? nameOf(otherId) : null,
+                    deletedAccount: otherId
+                      ? (person.get(otherId)?.deletedAt ?? null) !== null
+                      : true,
+                  },
         startedAt: c.createdAt.toISOString(),
         messages: c.messages.map((m) => ({
           mine: m.senderId === userId,

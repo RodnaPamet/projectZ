@@ -805,6 +805,18 @@ export async function deleteAccount(
     (await db.lineupSlot.updateMany({ where: { userId }, data: { userId: null } })).count,
   );
   count(
+    // guardrail-allow: cross-tenant — the person's places in other people's
+    // saved teams (#751); teams have no club.
+    'TeamMember',
+    (await db.teamMember.deleteMany({ where: { userId } })).count,
+  );
+  count(
+    // guardrail-allow: cross-tenant — the saved teams the person made (#751),
+    // their players with them (cascade).
+    'Team',
+    (await db.team.deleteMany({ where: { ownerUserId: userId } })).count,
+  );
+  count(
     // guardrail-allow: cross-tenant — invitations to games (#742) the person
     // sent or received, at every club.
     'GameInvitation',

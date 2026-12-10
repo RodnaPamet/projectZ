@@ -19,6 +19,7 @@ import {
   coPlayerAt,
   fileChatReport,
   gameChatsFor,
+  teamChatsFor,
   isLivePlayer,
   namesFor,
   playerCardById,
@@ -28,6 +29,7 @@ import {
   type GameChatFacts,
   type PersonName,
   type PlayerCard,
+  type TeamChatFacts,
 } from './messaging-directory';
 import { notifyNewMessage } from './messaging-notify';
 import { assertPhoneConfirmed } from './phone-verification';
@@ -162,8 +164,11 @@ async function enforceRate(key: string, config: RateLimitConfig): Promise<void> 
 
 // ─── Views ──────────────────────────────────────────────────────────────
 
-/** A DM, a club conversation, or a game chat (#376: a GROUP of the game's players). */
-export type ConversationKind = 'player' | 'club' | 'game';
+/**
+ * A DM, a club conversation, a game chat (#376: a GROUP of the game's
+ * players), or a saved team's chat (#751: a GROUP of the team's people).
+ */
+export type ConversationKind = 'player' | 'club' | 'game' | 'team';
 
 /**
  * Where a conversation stands for the CALLER.
@@ -188,7 +193,8 @@ export type Counterpart =
       deleted: boolean;
     }
   | { kind: 'club'; clubId: string; slug: string; name: string; logoUrl: string | null }
-  | ({ kind: 'game'; members: number } & GameChatFacts);
+  | ({ kind: 'game'; members: number } & GameChatFacts)
+  | ({ kind: 'team'; members: number } & TeamChatFacts);
 
 export interface ConversationSummary {
   id: string;
@@ -321,7 +327,8 @@ async function requireConversation(
 }
 
 /** The caller's own pointer row, if any. */
-function kindOf(type: ConversationRow['type']): ConversationKind {
+function kindOf(type: ConversationRow['type'], counterpart: Counterpart): ConversationKind {
+  if (counterpart.kind === 'team') return 'team';
   return type === 'CLUB' ? 'club' : type === 'GROUP' ? 'game' : 'player';
 }
 
@@ -391,8 +398,17 @@ function counterpartOf(
     people: Map<string, PersonName>;
     clubs: Map<string, ClubName>;
     games?: Map<string, GameChatFacts>;
+    teams?: Map<string, TeamChatFacts>;
   },
 ): Counterpart {
+  const team = c.type === 'GROUP' ? names.teams?.get(c.id) : undefined;
+  if (team) {
+    return {
+      kind: 'team',
+      ...team,
+      members: c.participants.filter((p) => p.role === 'MEMBER' && p.leftAt === null).length,
+    };
+  }
   if (c.type === 'GROUP') {
     const game = names.games?.get(c.id);
     return {
@@ -579,11 +595,12 @@ export async function listConversations(
     }),
     tenantIds: page.rows.flatMap((c) => (c.type === 'CLUB' && c.tenantId ? [c.tenantId] : [])),
   });
-  const games = await gameChatsFor(page.rows.flatMap((c) => (c.type === 'GROUP' ? [c.id] : [])));
+  const groups = page.rows.flatMap((c) => (c.type === 'GROUP' ? [c.id] : []));
+  const [games, teams] = await Promise.all([gameChatsFor(groups), teamChatsFor(groups)]);
 
   const items = page.rows.map((c): ConversationSummary => {
     const otherUserId = otherPersonOf(c, actor);
-    const counterpart = counterpartOf({ ...c, otherUserId }, actor, { ...names, games });
+    const counterpart = counterpartOf({ ...c, otherUserId }, actor, { ...names, games, teams });
     const last = page.last.get(c.id);
     const { state } = standing(c, actor, {
       iBlocked: otherUserId ? page.iBlocked.has(otherUserId) : false,
@@ -594,7 +611,7 @@ export async function listConversations(
     });
     return {
       id: c.id,
-      kind: kindOf(c.type),
+      kind: kindOf(c.type, counterpart),
       counterpart,
       state,
       lastMessageAt: c.lastMessageAt,
@@ -737,10 +754,12 @@ export async function getConversation(
       ...page.flatMap((m) => (m.senderTenantId ? [m.senderTenantId] : [])),
     ],
   });
-  const games = await gameChatsFor(read.c.type === 'GROUP' ? [read.c.id] : []);
+  const group = read.c.type === 'GROUP' ? [read.c.id] : [];
+  const [games, teams] = await Promise.all([gameChatsFor(group), teamChatsFor(group)]);
   const counterpart = counterpartOf({ ...read.c, otherUserId: read.other }, actor, {
     ...names,
     games,
+    teams,
   });
   const st = standing(read.c, actor, {
     iBlocked: read.iBlocked,
@@ -750,7 +769,7 @@ export async function getConversation(
 
   return {
     id: read.c.id,
-    kind: kindOf(read.c.type),
+    kind: kindOf(read.c.type, counterpart),
     counterpart,
     ...st,
     unreadCount: read.unread,

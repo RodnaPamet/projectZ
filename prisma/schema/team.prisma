@@ -1,0 +1,54 @@
+/// A saved football team (#751, owner 2026-12-10): the standalone lineup
+/// builder in Профил. Its owner keeps a name, a size and formation, a kit
+/// colour and the players, each on a position (or on the bench) with a usual
+/// number and the captain's mark. Its people on playerz talk in the team chat.
+///
+/// GLOBAL, like the circle: a team follows its people to every club. The
+/// owner writes it (RLS); members read it through the use case, by their id.
+model Team {
+  id        String @id @default(cuid())
+  ownerUserId   String
+  /// 1–40 characters (CHECK).
+  name      String
+  /// 5, 8 or 11 a side (CHECK).
+  format    Int    @db.SmallInt
+  /// A formation id of `format` (`src/lib/open-play/formations.ts`).
+  formation String
+  /// `#RRGGBB` (CHECK).
+  kit       String
+  /// The team chat (a GROUP conversation, pair key `team:<id>`), made when the
+  /// team has two people on playerz. No foreign key: a conversation is the
+  /// messaging module's, as the game chat's.
+  conversationId String? @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  members TeamMember[]
+
+  @@index([ownerUserId])
+  @@map("team")
+}
+
+/// One player of a saved team: somebody on playerz from the owner's close
+/// circle (`userId`), or a name the owner typed for somebody who is not
+/// (`name`); one of the two (CHECK).
+model TeamMember {
+  id      String  @id @default(cuid())
+  teamId  String
+  userId  String?
+  name    String?
+  /// The position in the team's formation, 0-based; null: on the bench.
+  index   Int?    @db.SmallInt
+  number  Int?    @db.SmallInt
+  captain Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
+  @@index([userId])
+  @@map("team_member")
+}

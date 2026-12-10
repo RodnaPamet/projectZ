@@ -565,6 +565,12 @@ export const DOMAIN_ERROR_MAP: Readonly<Record<string, ErrorMapping>> = {
   // Not on this lineup, or (for an ask) no longer free: one answer.
   LineupSlotNotFoundError: { status: 409, code: 'LINEUP_SLOT_UNAVAILABLE' },
   LineupPlayerNotOnBookingError: { status: 404, code: 'PLAYER_NOT_FOUND' },
+  // Saved teams (#751). Not the caller's team (or one they play in): one answer.
+  TeamNotFoundError: { status: 404, code: 'TEAM_NOT_FOUND' },
+  TeamLimitError: { status: 409, code: 'TEAM_LIMIT' },
+  // Only somebody who agreed to the owner's close circle joins their team.
+  TeamPlayerNotInCircleError: { status: 409, code: 'TEAM_PLAYER_NOT_IN_CIRCLE' },
+  TeamInvalidError: { status: 400, code: 'TEAM_INVALID' },
   // A club account, or one that has not chosen its kind: the assistant plays.
   AssistantPlayersOnlyError: { status: 403, code: 'ASSISTANT_PLAYERS_ONLY' },
   MemoryPointNotFoundError: { status: 404, code: 'MEMORY_POINT_NOT_FOUND' },
