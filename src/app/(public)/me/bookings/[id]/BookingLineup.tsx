@@ -214,7 +214,7 @@ export function BookingLineup({ bookingId, isBooker }: { bookingId: string; isBo
       {editing ? (
         <LineupSlotDialog
           marker={editing}
-          open={editing !== null}
+          open
           setOpen={(v) => {
             if (!v) setEditing(null);
           }}
