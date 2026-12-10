@@ -18,6 +18,7 @@ import { NotificationSettingsRow } from '@/components/profile/NotificationSettin
 import { PersonalDataSection } from '@/components/profile/PersonalDataSection';
 import { MyRatingsSection, type MyRatingsDto } from '@/components/profile/MyRatingsSection';
 import { CircleSection } from '@/components/circle/CircleSection';
+import { TeamsSection } from '@/components/teams/TeamsSection';
 import { RatingVisibilityRow } from '@/components/profile/RatingVisibilityRow';
 import { SportLevelsSection } from '@/components/profile/SportLevelsSection';
 import { SearchVisibilityRow } from '@/components/profile/SearchVisibilityRow';
@@ -154,6 +155,8 @@ export function ProfileView({
       {ratings ? <MyRatingsSection seed={ratings} /> : null}
       {/* «Близък кръг» (#743): a player's or a coach's, as the sports are. */}
       {showSports ? <CircleSection /> : null}
+      {/* Saved football teams and their chats (#751). */}
+      {showSports ? <TeamsSection /> : null}
 
       {/* #545: a coach's own profile and where it stands with the platform.
           Its own page; here is the way to it. */}

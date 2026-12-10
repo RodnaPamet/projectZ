@@ -68,6 +68,7 @@ export const CLIENT_NAMESPACES = {
     'profile',
     'results',
     'sports',
+    'teams',
     'tournaments',
     'ui.combobox',
     'venue',

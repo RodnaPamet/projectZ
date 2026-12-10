@@ -271,6 +271,10 @@ export const KEYS = {
   myRatings: () => `${BASE}/me/ratings`,
   /** «Близък кръг» (P96): members, requests to the caller, the caller's requests. */
   myCircle: () => `${BASE}/me/circle`,
+  /** Saved teams (#751): the caller's, then the ones they play in. */
+  myTeams: () => `${BASE}/me/teams`,
+  /** One saved team, for its owner or a player in it. */
+  team: (id: string) => `${BASE}/me/teams/${seg(id)}`,
   /** Invitations to games waiting for the caller's answer (#742). */
   myInvitations: () => `${BASE}/me/invitations`,
   /** A booking's result for the caller (#575): it, and whether they may report or answer it. */
@@ -344,6 +348,17 @@ export const V1 = {
   markNotificationsRead: () => `${BASE}/me/notifications/read`,
   /** `PUT` / `DELETE`: the heart on a venue (#672). */
   favouriteVenue: (venueId: string) => `${BASE}/me/favourites/venues/${seg(venueId)}`,
+  /** `POST { name, format, formation?, kit? }`: a new saved team (#751). */
+  teams: () => `${BASE}/me/teams`,
+  /** `PATCH { name?, format?, formation?, kit? }` / `DELETE`: the owner's team. */
+  team: (id: string) => `${BASE}/me/teams/${seg(id)}`,
+  /** `POST { userId? | name?, index? }`: add a player to a team. */
+  teamPlayers: (id: string) => `${BASE}/me/teams/${seg(id)}/players`,
+  /** `PATCH { index?, bench?, number?, captain? }` / `DELETE`: one player. */
+  teamPlayer: (id: string, memberId: string) =>
+    `${BASE}/me/teams/${seg(id)}/players/${seg(memberId)}`,
+  /** `POST`: a player leaves a team, and its chat. */
+  leaveTeam: (id: string) => `${BASE}/me/teams/${seg(id)}/leave`,
   /** `POST { userId }`: ask a player into the caller's close circle (P96). */
   circleRequests: () => `${BASE}/me/circle/requests`,
   /** `DELETE`: decline a request to the caller, or cancel theirs. */
