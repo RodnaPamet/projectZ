@@ -29,8 +29,11 @@ export function AskDialog({
   open,
   setOpen,
   onAsked,
+  slot,
 }: {
   game: OpenGameDto;
+  /** A football game's position picked on its lineup (#750): the ask is for it. */
+  slot?: { slotId: string; code: string } | null;
   /** «пт, 17 окт., 19:00», in the venue's zone, as the card shows it. */
   when: { date: string; time: string };
   open: boolean;
@@ -38,6 +41,7 @@ export function AskDialog({
   onAsked: (game: OpenGameDto) => void;
 }) {
   const t = useTranslations('games.ask');
+  const tLineup = useTranslations('lineup');
   const tGames = useTranslations('games');
   const ids = useId();
   const [note, setNote] = useState('');
@@ -46,7 +50,10 @@ export function AskDialog({
 
   const ask = useV1Mutation<{ note: string }, OpenGameDto>({
     url: () => V1.askToJoinGame(game.id),
-    body: ({ note: n }) => (n ? { note: n } : {}),
+    body: ({ note: n }) => ({
+      ...(n ? { note: n } : {}),
+      ...(slot ? { slotId: slot.slotId } : {}),
+    }),
   });
 
   async function send() {
@@ -78,6 +85,13 @@ export function AskDialog({
         }}
       >
         <Modal.Body className="gap-section grid content-start" data-testid="ask-dialog">
+          {slot ? (
+            <InlineNotice variant="info" data-testid="ask-position">
+              {tLineup('game.askFor', {
+                position: tLineup(`position.long.${slot.code}` as never),
+              })}
+            </InlineNotice>
+          ) : null}
           <div className="gap-tight grid">
             <Label htmlFor={`${ids}-note`}>{t('noteLabel')}</Label>
             <Textarea

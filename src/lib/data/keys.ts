@@ -244,6 +244,10 @@ export const KEYS = {
   coachReviews: (coachSlug: string) => paged(`${BASE}/coaches/${seg(coachSlug)}/reviews`),
   /** Open play on one of the caller's bookings: the booker's requests, or their own. */
   meBookingGame: (bookingId: string) => `${BASE}/me/bookings/${seg(bookingId)}/game`,
+  /** A football booking's lineup (#750): `football`, the sizes, the lineup or null. */
+  meBookingLineup: (bookingId: string) => `${BASE}/me/bookings/${seg(bookingId)}/lineup`,
+  /** A game's lineup in Игри (#750): positions taken and free, names only to its players. */
+  gameLineup: (gameId: string) => `${BASE}/games/${seg(gameId)}/lineup`,
   /** A club's leaderboard in one sport (#578); no sport, its first. Signed-in only. */
   clubLeaderboard: (slug: string, sport: string | null) =>
     `${BASE}/clubs/${seg(slug)}/leaderboard${query({ sport: sport ?? undefined })}`,
@@ -358,6 +362,11 @@ export const V1 = {
   updateNotificationSettings: () => `${BASE}/me/notification-settings`,
   /** `POST` a new invite link; `DELETE` stops every live one (#358). */
   bookingInviteLinks: (bookingId: string) => `${BASE}/me/bookings/${seg(bookingId)}/invite-links`,
+  /** `PUT { format, formationA?, formationB?, kitA?, kitB? }`: the booker's lineup (#750). */
+  bookingLineup: (bookingId: string) => `${BASE}/me/bookings/${seg(bookingId)}/lineup`,
+  /** `PATCH { userId?, free?, number?, captain? }`: one position (#750). */
+  bookingLineupSlot: (bookingId: string, slotId: string) =>
+    `${BASE}/me/bookings/${seg(bookingId)}/lineup/slots/${seg(slotId)}`,
   /** `POST { note? }`: ask to join an open game (#376). */
   askToJoinGame: (gameId: string) => `${BASE}/games/${seg(gameId)}/requests`,
   /** `DELETE`: withdraw one's request, or leave the game it put one in (#376). */

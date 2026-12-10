@@ -16,6 +16,7 @@ import { InlineNotice } from '@/components/ui/inline-notice';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Caption, Heading } from '@/components/ui/typography';
 import { V1 } from '@/lib/data/keys';
+import { hasLineup } from '@/lib/open-play/formations';
 import { useV1Mutation } from '@/lib/data/use-v1-mutation';
 import type { ReportReason } from '@/lib/messaging/report';
 
@@ -23,6 +24,9 @@ import { openPlayErrorKey, type OpenPlayErrorKey } from './game-copy';
 import { useLevelWish } from './use-level-wish';
 
 const AskDialog = dynamic(() => import('./AskDialog').then((m) => m.AskDialog));
+const GameLineupDialog = dynamic(() =>
+  import('./GameLineupDialog').then((m) => m.GameLineupDialog),
+);
 
 export const REQUEST_TONE: Record<
   OpenGameRequestStatusDto,
@@ -74,6 +78,11 @@ export function GameCard({
   const levelWish = useLevelWish();
   const format = useFormatter();
   const [asking, setAsking] = useState(false);
+  // A football game's lineup (#750), and the position picked on it to ask for.
+  const [lineupOpen, setLineupOpen] = useState(false);
+  const [slot, setSlot] = useState<{ slotId: string; code: string } | null>(null);
+  const tLineup = useTranslations('lineup');
+  const football = hasLineup(game.sport);
   // The report dialog is mounted afresh for each report (keyed), from the first
   // ask on, so closing plays its exit and nothing lingers from the last one.
   const [reporting, setReporting] = useState(false);
@@ -243,8 +252,25 @@ export function GameCard({
             {viewer.isBooker ? t('manage') : t('toBooking')}
           </Link>
         ) : null}
+        {football ? (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => setLineupOpen(true)}
+            data-testid="game-lineup"
+          >
+            {tLineup('game.show')}
+          </Button>
+        ) : null}
         {canAsk ? (
-          <Button type="button" onClick={() => setAsking(true)} data-testid="game-ask">
+          <Button
+            type="button"
+            onClick={() => {
+              setSlot(null);
+              setAsking(true);
+            }}
+            data-testid="game-ask"
+          >
             {t('ask')}
           </Button>
         ) : null}
@@ -271,9 +297,26 @@ export function GameCard({
         />
       ) : null}
 
+      {lineupOpen ? (
+        <GameLineupDialog
+          gameId={game.id}
+          open={lineupOpen}
+          setOpen={setLineupOpen}
+          onPick={
+            canAsk
+              ? (picked) => {
+                  setSlot(picked);
+                  setLineupOpen(false);
+                  setAsking(true);
+                }
+              : undefined
+          }
+        />
+      ) : null}
       {asking ? (
         <AskDialog
           game={game}
+          slot={slot}
           when={{ date, time }}
           open={asking}
           setOpen={setAsking}
