@@ -3774,7 +3774,8 @@
       "sent": "Thank you. Moderators will review your report.",
       "failed": "The report was not sent. Please try again.",
       "titleReview": "Report a review"
-    }
+    },
+    "lineupShare": "The lineup for the game, {format} v {format}"
   },
   "games": {
     "metaTitle": "Games — playerz.bg",
