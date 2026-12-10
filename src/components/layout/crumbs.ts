@@ -69,6 +69,11 @@ export function profileCrumbs(t: NavT): BreadcrumbItem[] {
   return [{ label: t('profile'), href: PROFILE_HREF }];
 }
 
+/** Профил, then a saved team (#751), its name the leaf. */
+export function teamCrumbs(t: NavT, team?: string | null): BreadcrumbItem[] {
+  return [...profileCrumbs(t), ...leaf(team)];
+}
+
 /** Профил, then «Профил на треньор» (#545): a coach's own profile hangs off the account's. */
 export function coachProfileCrumbs(t: NavT): BreadcrumbItem[] {
   return [...profileCrumbs(t), { label: t('coachProfile'), href: COACH_PROFILE_HREF }];

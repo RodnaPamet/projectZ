@@ -1,10 +1,12 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import type { LineupView } from '@/app-layer/usecases/lineup';
+import type { TeamSummary } from '@/app-layer/usecases/teams';
 import { LineupPitch } from '@/components/lineup/LineupPitch';
 import { markersOf, type PitchMarker } from '@/components/lineup/pitch-marker';
 import { Button } from '@/components/ui/button';
@@ -16,6 +18,7 @@ import { ApiClientError } from '@/lib/data/errors';
 import { KEYS, V1 } from '@/lib/data/keys';
 import { useV1Mutation } from '@/lib/data/use-v1-mutation';
 import { useV1SWR } from '@/lib/data/use-v1-swr';
+import { conversationPath } from '@/lib/messaging/paths';
 
 const LineupSlotDialog = dynamic(() =>
   import('./LineupSlotDialog').then((m) => m.LineupSlotDialog),
@@ -27,7 +30,8 @@ interface LineupState {
   lineup: LineupView | null;
 }
 
-type LineupError = 'tooLarge' | 'slotTaken' | 'notOnBooking' | 'closed' | 'other';
+type LineupError =
+  'tooLarge' | 'slotTaken' | 'notOnBooking' | 'closed' | 'noChat' | 'notSet' | 'teamGone' | 'other';
 
 function errorKey(e: unknown): LineupError {
   const code = e instanceof ApiClientError ? e.code : '';
@@ -35,6 +39,9 @@ function errorKey(e: unknown): LineupError {
   if (code === 'LINEUP_SLOT_UNAVAILABLE') return 'slotTaken';
   if (code === 'PLAYER_NOT_FOUND') return 'notOnBooking';
   if (code === 'BOOKING_PLAYERS_CLOSED') return 'closed';
+  if (code === 'LINEUP_NO_CHAT') return 'noChat';
+  if (code === 'LINEUP_NOT_SET') return 'notSet';
+  if (code === 'TEAM_NOT_FOUND') return 'teamGone';
   return 'other';
 }
 
@@ -51,6 +58,9 @@ export function BookingLineup({ bookingId, isBooker }: { bookingId: string; isBo
   const [moving, setMoving] = useState<PitchMarker | null>(null);
   const [freePlace, setFreePlace] = useState(false);
   const [error, setError] = useState<LineupError | null>(null);
+  const [pickingTeam, setPickingTeam] = useState(false);
+  const [missing, setMissing] = useState<string[]>([]);
+  const router = useRouter();
 
   const key = KEYS.meBookingLineup(bookingId);
   const { data, mutate } = useV1SWR<LineupState>(key);
@@ -64,6 +74,18 @@ export function BookingLineup({ bookingId, isBooker }: { bookingId: string; isBo
     method: 'PATCH',
     body: ({ body }) => body,
   });
+
+  const share = useV1Mutation<void, { conversationId: string }>({
+    url: () => V1.shareLineup(bookingId),
+  });
+  const fromTeam = useV1Mutation<
+    string,
+    { lineup: LineupView; notOnBooking: Array<{ userId: string; name: string | null }> }
+  >({
+    url: () => V1.lineupFromTeam(bookingId),
+    body: (teamId) => ({ teamId }),
+  });
+  const { data: teams } = useV1SWR<{ items: TeamSummary[] }>(pickingTeam ? KEYS.myTeams() : null);
 
   if (!data?.football) return null;
   const l = data.lineup;
@@ -93,6 +115,30 @@ export function BookingLineup({ bookingId, isBooker }: { bookingId: string; isBo
     );
   const patch = (slotId: string, body: Record<string, unknown>) =>
     void run(() => slot.trigger({ slotId, body }));
+
+  async function postToChat() {
+    setError(null);
+    try {
+      const posted = await share.trigger();
+      if (posted) router.push(conversationPath({ kind: 'me' }, posted.conversationId));
+    } catch (e) {
+      setError(errorKey(e));
+    }
+  }
+
+  async function applyTeam(teamId: string) {
+    setPickingTeam(false);
+    setError(null);
+    try {
+      const next = await fromTeam.trigger(teamId);
+      if (next && data) {
+        setMissing(next.notOnBooking.flatMap((p) => (p.name ? [p.name] : [])));
+        void mutate({ ...data, lineup: next.lineup }, { revalidate: false });
+      }
+    } catch (e) {
+      setError(errorKey(e));
+    }
+  }
 
   function tapped(m: PitchMarker) {
     setFreePlace(false);
@@ -194,6 +240,54 @@ export function BookingLineup({ bookingId, isBooker }: { bookingId: string; isBo
                   {t('openSlot.body')}
                 </span>
               </InlineNotice>
+            ) : null}
+            {canEdit ? (
+              <div className="gap-tight flex flex-col" data-testid="lineup-actions">
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    loading={fromTeam.isMutating}
+                    onClick={() => setPickingTeam((v) => !v)}
+                    data-testid="lineup-from-team"
+                  >
+                    {t('fromTeam')}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    loading={share.isMutating}
+                    onClick={() => void postToChat()}
+                    data-testid="lineup-share"
+                  >
+                    {t('share')}
+                  </Button>
+                </div>
+                {pickingTeam ? (
+                  <div className="gap-tight flex flex-col" data-testid="lineup-team-picker">
+                    <Caption>{t('fromTeamHint')}</Caption>
+                    {teams && teams.items.length === 0 ? (
+                      <Caption>{t('fromTeamNone')}</Caption>
+                    ) : null}
+                    <div className="flex flex-wrap gap-2">
+                      {(teams?.items ?? []).map((team) => (
+                        <Button
+                          key={team.id}
+                          type="button"
+                          variant="ghost"
+                          onClick={() => void applyTeam(team.id)}
+                        >
+                          {team.name}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+                {missing.length > 0 ? (
+                  <Caption>{t('fromTeamMissing', { names: missing.join(', ') })}</Caption>
+                ) : null}
+                <Caption>{t('shareHint')}</Caption>
+              </div>
             ) : null}
             <Caption>
               {!canEdit

@@ -21,6 +21,7 @@
     "/me/bookings/[id]": 300.7,
     "/me/coach": 293.1,
     "/me/profile": 291.3,
+    "/me/teams/[id]": 286.5,
     "/messages": 282.4,
     "/messages/[id]": 290.8,
     "/messages/new": 283,
