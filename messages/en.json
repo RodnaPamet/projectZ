@@ -4526,5 +4526,99 @@
       "CIRCLE_REQUEST_NOT_FOUND": "That request is no longer open.",
       "other": "That didn’t work. Try again."
     }
+  },
+  "lineup": {
+    "heading": "Lineup",
+    "you": "You",
+    "captainMark": "C",
+    "position": {
+      "short": {
+        "GK": "GK",
+        "DEF": "DEF",
+        "MID": "MID",
+        "FWD": "FWD",
+        "ST": "ST",
+        "LB": "LB",
+        "CB": "CB",
+        "RB": "RB",
+        "LWB": "LWB",
+        "RWB": "RWB",
+        "DM": "DM",
+        "CM": "CM",
+        "LM": "LM",
+        "RM": "RM",
+        "AM": "AM",
+        "LW": "LW",
+        "RW": "RW"
+      },
+      "long": {
+        "GK": "Goalkeeper",
+        "DEF": "Defender",
+        "LB": "Defender",
+        "CB": "Defender",
+        "RB": "Defender",
+        "LWB": "Defender",
+        "RWB": "Defender",
+        "MID": "Midfielder",
+        "DM": "Midfielder",
+        "CM": "Midfielder",
+        "LM": "Midfielder",
+        "RM": "Midfielder",
+        "AM": "Midfielder",
+        "FWD": "Forward",
+        "ST": "Forward",
+        "LW": "Forward",
+        "RW": "Forward"
+      }
+    },
+    "a11y": {
+      "open": "{position}, free",
+      "askedByYou": "{position}, free, you asked for it",
+      "taken": "taken"
+    },
+    "size": {
+      "title": "How many players a side?",
+      "hint": "Pick the size. Then arrange the players and see which places you need.",
+      "option": "{size} v {size}",
+      "players": "{count} players"
+    },
+    "formationA": "Team A",
+    "formationB": "Team B",
+    "kitA": "Team A kit",
+    "kitB": "Team B kit",
+    "sizeLabel": "Size",
+    "footer": {
+      "open": "You need {count} players. Invite a friend, or post the game in Games.",
+      "full": "Every place is taken.",
+      "view": "The lineup, arranged by the host."
+    },
+    "slot": {
+      "number": "Number",
+      "numberHint": "1–99; empty clears it.",
+      "captain": "Captain",
+      "move": "Move to another place",
+      "free": "Free the place",
+      "save": "Save"
+    },
+    "moving": "Pick the new place for {name}.",
+    "cancelMove": "Cancel",
+    "openSlot": {
+      "title": "A free place",
+      "body": "Invite a player under «Players» above, or post the game in Games. New players take the free places."
+    },
+    "game": {
+      "show": "See the lineup",
+      "title": "The lineup",
+      "hint": "Pick a «?» to ask for that place.",
+      "askFor": "You’re asking to play as {position}.",
+      "none": "The host hasn’t arranged the lineup yet."
+    },
+    "error": {
+      "tooLarge": "The pitch doesn’t hold that many players.",
+      "slotTaken": "That place is already taken.",
+      "notOnBooking": "That player isn’t in the game.",
+      "closed": "The game can’t be changed now.",
+      "other": "Something went wrong. Try again."
+    }
   }
 }

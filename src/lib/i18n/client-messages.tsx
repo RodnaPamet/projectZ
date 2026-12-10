@@ -59,6 +59,7 @@ export const CLIENT_NAMESPACES = {
     'common',
     'games',
     'invite',
+    'lineup',
     'login',
     'messaging',
     'myBookings',

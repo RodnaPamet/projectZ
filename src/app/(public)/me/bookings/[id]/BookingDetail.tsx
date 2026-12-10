@@ -27,6 +27,7 @@ import { resourceNoun } from '@/lib/sports/resource-kinds';
 
 import { BOOKING_LIST_KEYS, STATUS_TONE } from '../MyBookingsList';
 import { BookingGame } from './BookingGame';
+import { BookingLineup } from './BookingLineup';
 import { BookingResult } from './BookingResult';
 import { BookingPlayers } from './BookingPlayers';
 import { directionsUrl } from './directions';
@@ -307,6 +308,8 @@ export function BookingDetail({
       <BookingPlayers booking={b} date={date} time={from} messaging={messaging} />
 
       {game ? <BookingGame bookingId={b.id} seed={game} /> : null}
+      {/* A football booking's lineup (#750): the booker's, or read-only for the players. */}
+      {game ? <BookingLineup bookingId={b.id} isBooker={game.viewerRole === 'BOOKER'} /> : null}
 
       {result ? <BookingResult bookingId={b.id} seed={result} /> : null}
 
