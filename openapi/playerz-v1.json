@@ -21655,6 +21655,130 @@
           }
         }
       }
+    },
+    "/me/bookings/{id}/lineup/from-team": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "The booking's id.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "lineupFromTeam",
+        "summary": "Start side A from a saved team",
+        "description": "The booker (#757): the team’s size, formation and kit on side A; each of its players who is on the booking (or invited) on their position, with their number and the captain’s mark; the rest «?». Side B keeps its formation and kit.",
+        "tags": ["Bookings"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LineupFromTeamRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": ["lineup", "notOnBooking"],
+                      "properties": {
+                        "lineup": {
+                          "$ref": "#/components/schemas/Lineup"
+                        },
+                        "notOnBooking": {
+                          "type": "array",
+                          "description": "The team’s people on playerz who are not on the booking: to invite.",
+                          "items": {
+                            "type": "object",
+                            "required": ["userId", "name"],
+                            "properties": {
+                              "userId": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": ["string", "null"]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`BAD_REQUEST` — malformed body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` — no token, or a revoked or superseded session. The edge lets this path through, because it names no club, and the handler refuses it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND` — not a booking the caller made. `TEAM_NOT_FOUND` — not a team the caller made or plays in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`LINEUP_NOT_FOOTBALL`, `LINEUP_FORMAT_TOO_LARGE` (the court does not hold the team’s size), `BOOKING_PLAYERS_CLOSED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL`. The message is generic; the detail is in the server log under `x-request-id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -35182,6 +35306,18 @@
           "captain": {
             "type": "boolean",
             "description": "One a team."
+          }
+        }
+      },
+      "LineupFromTeamRequest": {
+        "type": "object",
+        "title": "LineupFromTeamRequest",
+        "additionalProperties": false,
+        "required": ["teamId"],
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "description": "A team the caller made or plays in."
           }
         }
       }

@@ -3,8 +3,10 @@ import { NextRequest } from 'next/server';
 import { deleteMyAccount } from '@/app-layer/usecases/account-deletion';
 import { leaveBooking } from '@/app-layer/usecases/booking-players';
 import { getConversation } from '@/app-layer/usecases/messaging';
+import { addTeamPlayer, createTeam, updateTeamPlayer } from '@/app-layer/usecases/teams';
 import { answerRequest, askToJoin, getBookingGame, openGame } from '@/app-layer/usecases/open-play';
 import { GET as gameLineupRoute } from '@/app/api/v1/games/[id]/lineup/route';
+import { POST as fromTeamRoute } from '@/app/api/v1/me/bookings/[id]/lineup/from-team/route';
 import { GET as lineupRoute, PUT as saveRoute } from '@/app/api/v1/me/bookings/[id]/lineup/route';
 import { POST as shareRoute } from '@/app/api/v1/me/bookings/[id]/lineup/share/route';
 import { PATCH as slotRoute } from '@/app/api/v1/me/bookings/[id]/lineup/slots/[slotId]/route';
@@ -340,6 +342,80 @@ describe('the football lineup (#750)', () => {
       (await state(asker, id)).body.data.lineup!.markers.find((m) => m.slotId === wanted.slotId)!
         .person!.userId,
     ).toBe(asker.userId);
+  });
+
+  it('starts side A from a saved team: its people on the booking on their places', async () => {
+    await setCourt('FOOTBALL', 22);
+    const id = await book();
+    await addMate(id, mate, 2);
+    for (const other of [mate, asker]) {
+      await asAppSuperuser(db, (tx) =>
+        tx.circleLink.create({
+          data: {
+            requesterId: host.userId,
+            addresseeId: other.userId,
+            status: 'ACCEPTED',
+            acceptedAt: new Date(),
+          },
+        }),
+      );
+    }
+    let team = await createTeam({
+      userId: host.userId,
+      name: 'Червените',
+      format: 5,
+      formation: '1-2-1',
+      kit: '#C8102E',
+    });
+    team = await addTeamPlayer({
+      userId: host.userId,
+      teamId: team.id,
+      playerUserId: mate.userId,
+      index: 4,
+    });
+    team = await addTeamPlayer({
+      userId: host.userId,
+      teamId: team.id,
+      playerUserId: asker.userId,
+      index: 2,
+    });
+    const mateRow = team.players.find((p) => p.userId === mate.userId)!;
+    await updateTeamPlayer({
+      userId: host.userId,
+      teamId: team.id,
+      memberId: mateRow.memberId,
+      number: 9,
+      captain: true,
+    });
+
+    const res = await call<{ lineup: Lineup; notOnBooking: Array<{ userId: string }> }>(
+      r(fromTeamRoute),
+      host,
+      `/me/bookings/${id}/lineup/from-team`,
+      { method: 'POST', body: { teamId: team.id }, params: { id } },
+    );
+    expect(res.res.status).toBe(200);
+    const { lineup, notOnBooking } = res.body.data;
+    expect(lineup.format).toBe(5);
+    const a = lineup.markers.filter((m) => m.side === 'A');
+    expect(a.map((m) => m.code)).toEqual(['GK', 'DEF', 'MID', 'MID', 'FWD']);
+    expect(a[0]!.person!.userId).toBe(host.userId);
+    expect(a[4]).toMatchObject({ kind: 'PLAYER', number: 9, captain: true });
+    expect(a[4]!.person!.userId).toBe(mate.userId);
+    // Not on the booking: their place reads «?», and they are named to invite.
+    expect(a[2]!.kind).toBe('OPEN');
+    expect(notOnBooking.map((p) => p.userId)).toEqual([asker.userId]);
+    // Somebody else's team is not the caller's to use.
+    const stranger = await createTeam({ userId: asker.userId, name: 'Чужди', format: 5 });
+    expect(
+      (
+        await call(r(fromTeamRoute), host, `/me/bookings/${id}/lineup/from-team`, {
+          method: 'POST',
+          body: { teamId: stranger.id },
+          params: { id },
+        })
+      ).body.error.code,
+    ).toBe('TEAM_NOT_FOUND');
   });
 
   it('deleting an account takes the person off every lineup', async () => {
