@@ -34,6 +34,7 @@ const msg = (over: Partial<MessageDto>): MessageDto => ({
   mine: false,
   fromClub: false,
   sender: { name: 'Мария', deleted: false, clubName: null },
+  lineup: null,
   body: 'Здравейте',
   deleted: false,
   createdAt: '2026-10-10T10:00:00Z',

@@ -571,6 +571,9 @@ export const DOMAIN_ERROR_MAP: Readonly<Record<string, ErrorMapping>> = {
   // Only somebody who agreed to the owner's close circle joins their team.
   TeamPlayerNotInCircleError: { status: 409, code: 'TEAM_PLAYER_NOT_IN_CIRCLE' },
   TeamInvalidError: { status: 400, code: 'TEAM_INVALID' },
+  // Sharing the lineup into the game chat: no lineup yet, or no chat yet.
+  LineupNotSetError: { status: 409, code: 'LINEUP_NOT_SET' },
+  LineupNoChatError: { status: 409, code: 'LINEUP_NO_CHAT' },
   // A club account, or one that has not chosen its kind: the assistant plays.
   AssistantPlayersOnlyError: { status: 403, code: 'ASSISTANT_PLAYERS_ONLY' },
   MemoryPointNotFoundError: { status: 404, code: 'MEMORY_POINT_NOT_FOUND' },
