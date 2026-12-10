@@ -450,7 +450,10 @@ export async function saveBookingLineup(input: {
         code: s.code,
         k: undefined as (typeof mine)[number] | undefined,
       }));
-      for (const s of slots) s.k = take((k) => k.code === s.code);
+      // The same place first (an unchanged formation keeps everybody where
+      // they stood), then the same position elsewhere, then any place.
+      for (const s of slots) s.k = take((k) => k.index === s.index && k.code === s.code);
+      for (const s of slots) if (!s.k) s.k = take((k) => k.code === s.code);
       for (const s of slots) if (!s.k) s.k = take(() => true);
       for (const s of slots) {
         rows.push({
@@ -559,8 +562,9 @@ export class LineupTeamNotFoundError extends Error {
  * Side A from a saved team (#757, owner 2026-12-10): the team's size,
  * formation and kit; each of its players who is on the booking (or holds an
  * invitation to it) on their team position, with their number and the
- * captain's mark. The rest of side A reads «?». Side B keeps its formation and
- * kit; anybody standing there who now stands on side A leaves that place.
+ * captain's mark. Anybody else keeps their place unless a team player needs
+ * it; the rest of side A reads «?». Side B keeps its formation and kit;
+ * anybody standing there who now stands on side A leaves that place.
  *
  * Answers the lineup and the team's people on playerz who are NOT on the
  * booking, so the host can invite them.
@@ -603,16 +607,31 @@ export async function lineupFromTeam(input: {
       (p): p is typeof p & { userId: string; index: number } =>
         p.userId !== null && p.index !== null && here.has(p.userId),
     );
-    // Side A is the team's now; its people leave any other place first.
-    await tx.lineupSlot.updateMany({
-      where: { tenantId, lineupId: lineup.id, side: 'A' },
-      data: { userId: null, number: null, captain: false },
-    });
+    // The team's people take their team places. Anybody else keeps the place
+    // they stand on (a position they asked for, #750) unless a team player
+    // needs it: then it is freed, and they stand on the next free one when
+    // the lineup is read. The team's people leave any other place first.
     if (placed.length > 0) {
       await tx.lineupSlot.updateMany({
         where: { tenantId, lineupId: lineup.id, userId: { in: placed.map((p) => p.userId) } },
-        data: { userId: null },
+        data: { userId: null, number: null, captain: false },
       });
+      await tx.lineupSlot.updateMany({
+        where: {
+          tenantId,
+          lineupId: lineup.id,
+          side: 'A',
+          index: { in: placed.map((p) => p.index) },
+        },
+        data: { userId: null, number: null, captain: false },
+      });
+      // One captain a side: the team's, when it has one here.
+      if (placed.some((p) => p.captain)) {
+        await tx.lineupSlot.updateMany({
+          where: { tenantId, lineupId: lineup.id, side: 'A', captain: true },
+          data: { captain: false },
+        });
+      }
     }
     for (const p of placed) {
       await tx.lineupSlot.updateMany({
