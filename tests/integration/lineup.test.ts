@@ -2,9 +2,11 @@ import { NextRequest } from 'next/server';
 
 import { deleteMyAccount } from '@/app-layer/usecases/account-deletion';
 import { leaveBooking } from '@/app-layer/usecases/booking-players';
+import { getConversation } from '@/app-layer/usecases/messaging';
 import { answerRequest, askToJoin, getBookingGame, openGame } from '@/app-layer/usecases/open-play';
 import { GET as gameLineupRoute } from '@/app/api/v1/games/[id]/lineup/route';
 import { GET as lineupRoute, PUT as saveRoute } from '@/app/api/v1/me/bookings/[id]/lineup/route';
+import { POST as shareRoute } from '@/app/api/v1/me/bookings/[id]/lineup/share/route';
 import { PATCH as slotRoute } from '@/app/api/v1/me/bookings/[id]/lineup/slots/[slotId]/route';
 
 import { seedPlayer, signInAs, type TestIdentity } from '../helpers/auth';
@@ -288,6 +290,56 @@ describe('the football lineup (#750)', () => {
       (await state(host, id)).body.data.lineup!.markers.find((m) => m.slotId === wanted.slotId)!
         .kind,
     ).toBe('OPEN');
+  });
+
+  it('the host posts the lineup into the game chat, and every member reads it live', async () => {
+    await setCourt('FOOTBALL', 22);
+    const id = await book();
+    const share = () =>
+      call<{ conversationId: string; messageId: string }>(
+        r(shareRoute),
+        host,
+        `/me/bookings/${id}/lineup/share`,
+        { method: 'POST', params: { id } },
+      );
+    expect((await share()).body.error.code).toBe('LINEUP_NOT_SET');
+    const l = (await save(host, id, { format: 5 })).body.data;
+    const game = await openGame({ userId: host.userId, bookingId: id, spots: 3 });
+    // No chat until somebody is accepted.
+    expect((await share()).body.error.code).toBe('LINEUP_NO_CHAT');
+
+    const wanted = l.markers.find((m) => m.side === 'B' && m.code === 'GK')!;
+    await askToJoin({ userId: asker.userId, gameId: game.game!.id, slotId: wanted.slotId });
+    const req = (await getBookingGame({ userId: host.userId, bookingId: id }))!.requests[0]!;
+    await answerRequest({
+      userId: host.userId,
+      bookingId: id,
+      requestId: req.id,
+      decision: 'accept',
+    });
+
+    const posted = await share();
+    expect(posted.res.status).toBe(201);
+    const thread = await getConversation(
+      { kind: 'player', userId: asker.userId },
+      posted.body.data.conversationId,
+    );
+    const last = thread.messages.at(-1)!;
+    expect(last).toMatchObject({
+      id: posted.body.data.messageId,
+      mine: false,
+      body: 'Съставът за играта, 5×5',
+      lineup: { bookingId: id, gameId: game.game!.id },
+    });
+    // Any other message carries none.
+    expect(thread.messages.filter((m) => m.lineup === null)).toHaveLength(
+      thread.messages.length - 1,
+    );
+    // The member reads the lineup it points at: they are on the booking.
+    expect(
+      (await state(asker, id)).body.data.lineup!.markers.find((m) => m.slotId === wanted.slotId)!
+        .person!.userId,
+    ).toBe(asker.userId);
   });
 
   it('deleting an account takes the person off every lineup', async () => {

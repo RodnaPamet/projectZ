@@ -21544,6 +21544,117 @@
           }
         }
       }
+    },
+    "/me/bookings/{id}/lineup/share": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "The booking's id.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "shareBookingLineup",
+        "summary": "Post the lineup into the game chat",
+        "description": "The booker (#750): a message in their words, carrying the booking, so each member’s card shows the lineup as it is now.",
+        "tags": ["Bookings"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Posted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": ["conversationId", "messageId"],
+                      "properties": {
+                        "conversationId": {
+                          "type": "string"
+                        },
+                        "messageId": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` — no token, or a revoked or superseded session. The edge lets this path through, because it names no club, and the handler refuses it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`PHONE_REQUIRED` — confirm a phone number first. `CONVERSATION_BLOCKED` — a moderator closed the chat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND` — not a booking the caller made.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`LINEUP_NOT_SET` — no size picked yet. `LINEUP_NO_CHAT` — the game chat opens once a player is accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED` — too many messages; wait a moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL`. The message is generic; the detail is in the server log under `x-request-id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -27178,6 +27289,19 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "lineup": {
+            "type": ["object", "null"],
+            "required": ["bookingId", "gameId"],
+            "properties": {
+              "bookingId": {
+                "type": "string"
+              },
+              "gameId": {
+                "type": "string"
+              }
+            },
+            "description": "A football lineup the booker shared into the game chat (#750). Read it live from `/me/bookings/{bookingId}/lineup`: every member is on the booking. Null for any other message."
           }
         }
       },

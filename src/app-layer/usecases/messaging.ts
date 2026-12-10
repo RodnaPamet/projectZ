@@ -218,6 +218,23 @@ export interface MessageView {
   body: string | null;
   deleted: boolean;
   createdAt: Date;
+  /**
+   * A football lineup the booker shared into the game chat (#750): the booking
+   * whose lineup it is, which every member is on. The card reads it live, so it
+   * always shows the lineup as it is now. Null for any other message.
+   */
+  lineup: { bookingId: string; gameId: string } | null;
+}
+
+/** What a message may carry beside its text. */
+export type MessageAttachment = { kind: 'lineup'; bookingId: string; gameId: string };
+
+function lineupOf(json: unknown, deleted: boolean): MessageView['lineup'] {
+  if (deleted || !json || typeof json !== 'object') return null;
+  const a = json as Partial<MessageAttachment>;
+  return a.kind === 'lineup' && typeof a.bookingId === 'string' && typeof a.gameId === 'string'
+    ? { bookingId: a.bookingId, gameId: a.gameId }
+    : null;
 }
 
 export interface ConversationView {
@@ -720,6 +737,7 @@ export async function getConversation(
         senderId: true,
         senderTenantId: true,
         body: true,
+        attachmentsJson: true,
         deletedAt: true,
         createdAt: true,
       },
@@ -789,6 +807,7 @@ export async function getConversation(
         body: m.deletedAt ? null : decryptBody(m.body),
         deleted: m.deletedAt !== null,
         createdAt: m.createdAt,
+        lineup: lineupOf(m.attachmentsJson, m.deletedAt !== null),
       };
     }),
   };
@@ -1140,6 +1159,8 @@ export async function sendMessage(
   conversationId: string,
   rawBody: string,
   idempotencyKey?: string | null,
+  /** Set by the server only (a shared lineup), never from a request body. */
+  attachment?: MessageAttachment,
 ): Promise<SentMessage> {
   // Sanitised BEFORE it is measured, so markup cannot smuggle a longer text
   // past the limit.
@@ -1161,7 +1182,9 @@ export async function sendMessage(
 
   let sent: { message: SentMessage; notify: boolean };
   try {
-    sent = await bound(actor, (db) => sendInTransaction(db, actor, conversationId, text, key));
+    sent = await bound(actor, (db) =>
+      sendInTransaction(db, actor, conversationId, text, key, attachment),
+    );
   } catch (err) {
     // Two retries of one send both cleared the replay check, and one lost the
     // unique index. Its transaction is aborted, so the winner is read in a
@@ -1191,6 +1214,7 @@ async function sendInTransaction(
   conversationId: string,
   text: string,
   key: string | null,
+  attachment?: MessageAttachment,
 ): Promise<{ message: SentMessage; notify: boolean }> {
   if (key) {
     const prior = await db.chatMessage.findFirst({
@@ -1270,6 +1294,7 @@ async function sendInTransaction(
       senderId: actor.userId,
       senderTenantId: actor.kind === 'club' ? actor.tenantId : null,
       body: encryptField(text),
+      ...(attachment ? { attachmentsJson: attachment } : {}),
       clientMutationId: key,
       createdAt: now,
     },

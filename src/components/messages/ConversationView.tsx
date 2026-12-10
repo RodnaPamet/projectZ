@@ -93,6 +93,7 @@ function pendingMessage(id: string, body: string): MessageDto {
     sender: { name: null, deleted: false, clubName: null },
     body,
     deleted: false,
+    lineup: null,
     createdAt: new Date().toISOString(),
   };
 }

@@ -9,8 +9,10 @@ import {
   locateAsBooker,
   type LockedBooking,
 } from '@/app-layer/usecases/booking-players';
+import { sendMessage } from '@/app-layer/usecases/messaging';
 import { blockedEitherWay } from '@/app-layer/usecases/messaging-directory';
 import { runAsSuperuser, runInTenantContext } from '@/lib/db/rls-middleware';
+import { translateFor } from '@/lib/i18n/server-messages';
 import { avatarUrlOf } from '@/lib/media/avatar-url';
 import { reconcile, type OccupantKind } from '@/lib/open-play/reconcile';
 import {
@@ -593,4 +595,64 @@ export async function placeAccepted(
   });
   if (elsewhere) return;
   await tx.lineupSlot.update({ where: { id: slot.id }, data: { userId } });
+}
+
+// ─── Sharing ────────────────────────────────────────────────────────────
+
+/** No lineup yet: the booker has not picked a size. */
+export class LineupNotSetError extends Error {
+  constructor() {
+    super('This booking has no lineup yet.');
+    this.name = 'LineupNotSetError';
+  }
+}
+
+/** No game chat yet: it opens when the booker accepts the first player. */
+export class LineupNoChatError extends Error {
+  constructor() {
+    super('The game chat opens once a player is accepted.');
+    this.name = 'LineupNoChatError';
+  }
+}
+
+/**
+ * The booker posts the lineup into the game chat (#750, owner 2026-12-10): a
+ * message in their own words and locale, carrying the booking, so every
+ * member's card shows the lineup as it is now. Sent as any message is: the
+ * same checks, rate limit and bell.
+ */
+export async function shareLineupToChat(input: {
+  userId: string;
+  bookingId: string;
+}): Promise<{ conversationId: string; messageId: string }> {
+  const tenantId = await locateAsBooker(input.userId, input.bookingId);
+  const found = await runInTenantContext(tenantId, (tx) =>
+    tx.booking.findFirst({
+      where: { id: input.bookingId, tenantId, bookedByUserId: input.userId },
+      select: {
+        lineup: { select: { format: true } },
+        openGame: { select: { id: true, conversationId: true } },
+      },
+    }),
+  );
+  if (!found) throw new BookingNotFoundForPlayersError();
+  if (!found.lineup) throw new LineupNotSetError();
+  const game = found.openGame;
+  if (!game?.conversationId) throw new LineupNoChatError();
+
+  // guardrail-allow: cross-tenant — the booker's own locale, by their session id.
+  const me = await runAsSuperuser((db) =>
+    db.user.findUnique({ where: { id: input.userId }, select: { locale: true } }),
+  );
+  const text = await translateFor(me?.locale, 'messaging.lineupShare', {
+    format: found.lineup.format,
+  });
+  const sent = await sendMessage(
+    { kind: 'player', userId: input.userId },
+    game.conversationId,
+    text,
+    null,
+    { kind: 'lineup', bookingId: input.bookingId, gameId: game.id },
+  );
+  return { conversationId: game.conversationId, messageId: sent.id };
 }
