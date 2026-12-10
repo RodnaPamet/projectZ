@@ -12,8 +12,9 @@ import { getRequestId } from '@/lib/observability/context';
 /**
  * PATCH /api/v1/me/bookings/{id}/lineup/slots/{slotId} — the booker changes one
  * position (#750): who stands there (somebody on the booking; whoever stood
- * there swaps to where they came from; null frees it), the shirt number, the
- * captain (one a side). Answers the whole lineup.
+ * there swaps to where they came from; `free: true` empties it), the shirt
+ * number (`0` takes it off), the captain (one a side). Answers the whole
+ * lineup.
  */
 async function handler(
   req: NextRequest,
@@ -28,8 +29,12 @@ async function handler(
       userId: ctx.userId,
       bookingId: id,
       slotId,
-      ...(body.userId !== undefined ? { playerUserId: body.userId } : {}),
-      ...(body.number !== undefined ? { number: body.number } : {}),
+      ...(body.free
+        ? { playerUserId: null }
+        : body.userId !== undefined
+          ? { playerUserId: body.userId }
+          : {}),
+      ...(body.number !== undefined ? { number: body.number === 0 ? null : body.number } : {}),
       ...(body.captain !== undefined ? { captain: body.captain } : {}),
     }),
   );

@@ -34052,15 +34052,20 @@
         "properties": {
           "userId": {
             "type": ["string", "null"],
-            "description": "Somebody on the booking; null frees the position."
+            "description": "Somebody on the booking; whoever stood there swaps to where they came from."
           },
           "number": {
             "type": ["integer", "null"],
-            "minimum": 1,
-            "maximum": 99
+            "minimum": 0,
+            "maximum": 99,
+            "description": "The shirt number; `0` takes it off."
           },
           "captain": {
             "type": "boolean"
+          },
+          "free": {
+            "type": "boolean",
+            "description": "`true` empties the position."
           }
         }
       }

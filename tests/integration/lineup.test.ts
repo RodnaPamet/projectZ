@@ -220,6 +220,13 @@ describe('the football lineup (#750)', () => {
     // The captain's mark went to the goalkeeper above, and stayed with them.
     expect(five.markers.find((m) => m.side === 'A' && m.captain)!.code).toBe('GK');
 
+    // Freeing a place and taking a number off, as a generated client sends them.
+    const cleared = (await slot(id, mateNow.slotId, { free: true, number: 0 })).body.data;
+    const was = cleared.markers.find((m) => m.slotId === mateNow.slotId)!;
+    expect(was.number).toBeNull();
+    // Freed, the mate is placed again in the first free position.
+    expect(cleared.markers.some((m) => m.person?.userId === mate.userId)).toBe(true);
+
     // Only somebody on the booking can stand on it.
     const free = five.markers.find((m) => m.kind === 'OPEN')!;
     expect((await slot(id, free.slotId, { userId: asker.userId })).body.error.code).toBe(

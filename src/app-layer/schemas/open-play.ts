@@ -62,11 +62,17 @@ export const lineupBodySchema = z
   })
   .strict();
 
-/** `PATCH /me/bookings/{id}/lineup/slots/{slotId}` (#750): any of the three. */
+/**
+ * `PATCH /me/bookings/{id}/lineup/slots/{slotId}` (#750): any of these. A
+ * generated client cannot send an explicit null for an optional field, so
+ * clearing is spelled out: `free: true` empties the position, `number: 0`
+ * takes the number off. `null` works too, for a client that can send it.
+ */
 export const lineupSlotBodySchema = z
   .object({
     userId: z.string().min(1).max(64).nullable().optional(),
-    number: z.number().int().min(1).max(99).nullable().optional(),
+    free: z.boolean().optional(),
+    number: z.number().int().min(0).max(99).nullable().optional(),
     captain: z.boolean().optional(),
   })
   .strict();
