@@ -101,6 +101,13 @@ export function TeamPage({ seed }: { seed: TeamView }) {
     }
   }
 
+  /** A player dragged onto another position; whoever stood there swaps. */
+  function dropped(dragged: PitchMarker, onto: PitchMarker) {
+    setMoving(null);
+    const memberId = team.positions[Number(dragged.key)]?.memberId;
+    if (memberId) change(memberId, { index: Number(onto.key) });
+  }
+
   function tapped(m: PitchMarker) {
     const index = Number(m.key);
     const standing = team.positions[index]?.memberId ?? null;
@@ -215,8 +222,10 @@ export function TeamPage({ seed }: { seed: TeamView }) {
         half
         selected={moving?.index !== null && moving ? String(moving.index) : null}
         onTap={team.canEdit ? tapped : undefined}
+        onDrop={team.canEdit ? dropped : undefined}
         className="mx-auto max-w-lg"
       />
+      {team.canEdit ? <Caption className="text-center">{tLineup('dragHint')}</Caption> : null}
 
       <section className="gap-tight flex flex-col" aria-labelledby="team-bench">
         <Heading level={2} tone="muted" className="text-sm" id="team-bench">
