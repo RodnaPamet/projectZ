@@ -140,6 +140,14 @@ export function BookingLineup({ bookingId, isBooker }: { bookingId: string; isBo
     }
   }
 
+  /** A player dragged onto another place: they move there; whoever stood there swaps. */
+  function dropped(dragged: PitchMarker, onto: PitchMarker) {
+    setMoving(null);
+    setFreePlace(false);
+    const userId = l?.markers.find((x) => x.slotId === dragged.key)?.person?.userId;
+    if (userId) patch(onto.key, { userId });
+  }
+
   function tapped(m: PitchMarker) {
     setFreePlace(false);
     if (moving) {
@@ -231,6 +239,7 @@ export function BookingLineup({ bookingId, isBooker }: { bookingId: string; isBo
               size={l.format}
               selected={moving?.key}
               onTap={canEdit ? tapped : undefined}
+              onDrop={canEdit ? dropped : undefined}
               className="mx-auto max-w-md"
             />
             {freePlace ? (
@@ -290,6 +299,7 @@ export function BookingLineup({ bookingId, isBooker }: { bookingId: string; isBo
               </div>
             ) : null}
             <Caption>
+              {canEdit ? `${t('dragHint')} ` : null}
               {!canEdit
                 ? t('footer.view')
                 : l.open === 0

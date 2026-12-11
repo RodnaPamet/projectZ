@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useRef, useState, type PointerEvent } from 'react';
 
 import { cn } from '@/lib/cn';
 
@@ -11,7 +12,9 @@ import { inkOn, type PitchMarker } from './pitch-marker';
  * both themes, with each marker where its formation puts it: side A's goal at
  * the bottom, side B's at the top. `half` shows only side A's half, for a
  * saved team (#751). A tap on a marker is the caller's to answer; without
- * `onTap` the markers are plain.
+ * `onTap` the markers are plain. With `onDrop`, a player marker can be dragged
+ * (mouse or finger) onto another place (owner 2026-12-11); a short press is
+ * still a tap.
  */
 export function LineupPitch({
   markers,
@@ -19,6 +22,7 @@ export function LineupPitch({
   half = false,
   selected,
   onTap,
+  onDrop,
   className,
 }: {
   markers: PitchMarker[];
@@ -27,9 +31,45 @@ export function LineupPitch({
   half?: boolean;
   selected?: string | null;
   onTap?: (m: PitchMarker) => void;
+  /** A player marker dragged onto another place. */
+  onDrop?: (dragged: PitchMarker, onto: PitchMarker) => void;
   className?: string;
 }) {
   const t = useTranslations('lineup');
+  const [drag, setDrag] = useState<{ key: string; dx: number; dy: number } | null>(null);
+  const start = useRef<{ key: string; x: number; y: number; moved: boolean } | null>(null);
+  // A drag ends in a click on the same button: that click is not a tap.
+  const swallowClick = useRef(false);
+
+  const canDrag = (m: PitchMarker) => Boolean(onDrop) && m.kind === 'PLAYER';
+  function down(m: PitchMarker, e: PointerEvent<HTMLButtonElement>) {
+    if (!canDrag(m)) return;
+    start.current = { key: m.key, x: e.clientX, y: e.clientY, moved: false };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+  function move(e: PointerEvent<HTMLButtonElement>) {
+    const s = start.current;
+    if (!s) return;
+    const dx = e.clientX - s.x;
+    const dy = e.clientY - s.y;
+    if (!s.moved && Math.hypot(dx, dy) < 6) return;
+    s.moved = true;
+    setDrag({ key: s.key, dx, dy });
+  }
+  function up(m: PitchMarker, e: PointerEvent<HTMLButtonElement>) {
+    const s = start.current;
+    start.current = null;
+    setDrag(null);
+    if (!s?.moved) return;
+    swallowClick.current = true;
+    // The marker under the finger, the dragged one aside (it does not take pointers while dragged).
+    const under = document
+      .elementsFromPoint(e.clientX, e.clientY)
+      .map((el) => el.closest<HTMLElement>('[data-marker-key]'))
+      .find((el) => el && el.dataset.markerKey !== m.key);
+    const onto = markers.find((x) => x.key === under?.dataset.markerKey);
+    if (onto) onDrop?.(m, onto);
+  }
   // The drawn lines sit inside a margin: 5% across, 3% along.
   const left = (x: number) => 5 + 90 * x;
   const along = (y: number) => 97 - 94 * y;
@@ -96,17 +136,41 @@ export function LineupPitch({
         return (
           <div
             key={m.key}
-            className="absolute -translate-x-1/2 -translate-y-1/2"
-            style={{ left: `${left(m.x)}%`, top: `${top(m.y)}%` }}
+            data-marker-key={m.key}
+            className={cn(
+              'absolute -translate-x-1/2 -translate-y-1/2',
+              drag?.key === m.key && 'pointer-events-none z-10',
+            )}
+            style={{
+              left: `${left(m.x)}%`,
+              top: `${top(m.y)}%`,
+              ...(drag?.key === m.key
+                ? { transform: `translate(calc(-50% + ${drag.dx}px), calc(-50% + ${drag.dy}px))` }
+                : {}),
+            }}
           >
             {onTap ? (
               <button
                 type="button"
-                onClick={() => onTap(m)}
+                onClick={() => {
+                  if (swallowClick.current) {
+                    swallowClick.current = false;
+                    return;
+                  }
+                  onTap(m);
+                }}
+                onPointerDown={(e) => down(m, e)}
+                onPointerMove={move}
+                onPointerUp={(e) => up(m, e)}
+                onPointerCancel={() => {
+                  start.current = null;
+                  setDrag(null);
+                }}
                 aria-label={label}
                 className={cn(
                   'rounded-full transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
-                  selected === m.key && 'scale-115',
+                  canDrag(m) && 'cursor-grab touch-none active:cursor-grabbing',
+                  (selected === m.key || drag?.key === m.key) && 'scale-115',
                 )}
                 data-testid={`lineup-marker-${m.code}`}
               >

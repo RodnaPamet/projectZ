@@ -4634,7 +4634,8 @@
     "fromTeam": "Arrange from a team",
     "fromTeamHint": "Team A takes the team’s size, formation and kit. Its players who are in the game take their places.",
     "fromTeamNone": "No teams yet. Make one in Profile → «Teams».",
-    "fromTeamMissing": "Not in the game: {names}. Invite them to put them in their places."
+    "fromTeamMissing": "Not in the game: {names}. Invite them to put them in their places.",
+    "dragHint": "Drag a player to move them."
   },
   "teams": {
     "title": "Teams",
