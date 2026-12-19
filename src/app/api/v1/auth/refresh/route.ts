@@ -98,9 +98,9 @@ async function handler(req: NextRequest) {
     // the real one stood still, and a client refreshing daily would read a
     // session that never ends and be signed out without warning on day 30.
     //
-    // Rotation does NOT extend it: the rotating update writes the token
-    // hashes, the grace deadline and `lastSeenAt`, and leaves `expiresAt`
-    // alone. The refresh window is an ABSOLUTE 30 days from sign-in.
+    // The rotating update moves it to 60 days from now (owner 2026-12-19:
+    // stay signed in while used), so this reports the extended deadline,
+    // read back from the row after the rotation wrote it.
     refreshExpiresAt: rfc3339(session.expiresAt),
   });
 }

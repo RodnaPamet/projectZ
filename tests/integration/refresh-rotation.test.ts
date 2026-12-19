@@ -2,6 +2,7 @@ import {
   createUserSession,
   newSessionSecret,
   REFRESH_GRACE_SECONDS,
+  REFRESH_TOKEN_TTL_SECONDS,
   revokeAllSessions,
   rotateRefreshToken,
   setRefreshToken,
@@ -44,31 +45,35 @@ describe('refresh token rotation', () => {
     expect(r.refreshToken).toMatch(/^[a-f0-9]{64}$/);
   });
 
-  it('rotation does NOT extend the session — the deadline is absolute', async () => {
-    // What /auth/token and /auth/refresh both advertise as `refreshExpiresAt`
-    // is this column. They may only do that while rotation leaves it alone: the
-    // moment a rotation slides it, the advertised value becomes a sliding
-    // window again and #123 is back, this time in the database.
+  it('rotation slides the session to 60 days from now, never earlier (owner 2026-12-19)', async () => {
+    // Stay signed in while used: a rotation moves the row's deadline, and the
+    // native endpoints read the column back after it, so what they advertise is
+    // still what the server enforces (#123).
     const s = await issue();
+    const deadline = () =>
+      asAppSuperuser(db, (tx) =>
+        tx.userSession.findUniqueOrThrow({
+          where: { id: s.userSessionId },
+          select: { expiresAt: true },
+        }),
+      ).then((r) => r.expiresAt.getTime());
 
-    const before = await asAppSuperuser(db, (tx) =>
-      tx.userSession.findUniqueOrThrow({
-        where: { id: s.userSessionId },
-        select: { expiresAt: true },
-      }),
-    );
-
+    const before = await deadline();
     const r = await rotateRefreshToken({ presented: s.refresh });
     expect(r.ok && r.rotated).toBe(true);
+    const after = await deadline();
 
-    const after = await asAppSuperuser(db, (tx) =>
-      tx.userSession.findUniqueOrThrow({
-        where: { id: s.userSessionId },
-        select: { expiresAt: true },
-      }),
+    expect(after).toBeGreaterThan(before);
+    expect(after).toBeGreaterThanOrEqual(Date.now() + REFRESH_TOKEN_TTL_SECONDS * 1000 - 60_000);
+
+    // A deadline already further out is never pulled in.
+    const far = new Date(Date.now() + 200 * 24 * 60 * 60 * 1000);
+    await asAppSuperuser(db, (tx) =>
+      tx.userSession.update({ where: { id: s.userSessionId }, data: { expiresAt: far } }),
     );
-
-    expect(after.expiresAt.getTime()).toBe(before.expiresAt.getTime());
+    const next = await rotateRefreshToken({ presented: r.ok ? r.refreshToken! : '' });
+    expect(next.ok && next.rotated).toBe(true);
+    expect(await deadline()).toBe(far.getTime());
   });
 
   it('THE BURST: three concurrent refreshes with the same token all succeed', async () => {
