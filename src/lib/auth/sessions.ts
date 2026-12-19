@@ -279,16 +279,20 @@ export const SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
 export const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
 
 /**
- * Refresh token. Long, because it is checked against the database every time.
+ * Refresh token: how long a phone may go UNUSED and stay signed in.
  *
- * Nothing compares a token against this number. It SIZES the row a native
- * sign-in creates, through NATIVE_SESSION_TTL_SECONDS; what the server then
- * enforces is that row's `expiresAt`, which is fixed at creation and never
- * written again. The refresh window is therefore an ABSOLUTE 30 days from
- * sign-in rather than a sliding one, and both native endpoints advertise the
- * column instead of recomputing a window from this constant.
+ * Owner 2026-12-19: «stay signed in while used». The window SLIDES: a
+ * native sign-in creates the row at now + this (through
+ * NATIVE_SESSION_TTL_SECONDS), and every refresh that rotates the token moves
+ * the row's `expiresAt` to now + this again, never earlier. So a session ends
+ * only after 60 days without the app being opened. It was an absolute 30 days
+ * from sign-in, and everybody was signed out once a month (the owner was, on
+ * 2026-12-19, to «Профилът не се зареди»).
+ *
+ * What the server enforces is still the row's `expiresAt`, and both native
+ * endpoints advertise the column, never a window recomputed from this number.
  */
-export const REFRESH_TOKEN_TTL_SECONDS = 30 * 24 * 60 * 60;
+export const REFRESH_TOKEN_TTL_SECONDS = 60 * 24 * 60 * 60;
 
 /**
  * How long an already-rotated refresh token keeps working.
@@ -379,8 +383,9 @@ export async function rotateRefreshToken(input: {
     if (!row?.user) return { ok: false, reason: 'unknown' };
     if (row.revokedAt) return { ok: false, reason: 'revoked' };
     // THE refresh deadline. It is the row's own column, not a window measured
-    // from this request, and nothing in this function moves it — which is why
-    // both native endpoints return this value as `refreshExpiresAt`.
+    // from this request; a successful rotation below moves it forward (the
+    // sliding window), and both native endpoints return the column as
+    // `refreshExpiresAt`.
     if (row.expiresAt.getTime() <= now.getTime()) return { ok: false, reason: 'expired' };
 
     // The password-change lever still applies to refresh. A session whose user
@@ -447,6 +452,11 @@ export async function rotateRefreshToken(input: {
         previousRefreshTokenHash: presentedHash,
         previousRefreshExpiresAt: new Date(now.getTime() + REFRESH_GRACE_SECONDS * 1000),
         lastSeenAt: now,
+        // The sliding window: used now, so good for another 60 days. Never
+        // earlier than the deadline it already has.
+        expiresAt: new Date(
+          Math.max(row.expiresAt.getTime(), now.getTime() + REFRESH_TOKEN_TTL_SECONDS * 1000),
+        ),
       },
     });
 

@@ -118,17 +118,14 @@ describe('native auth', () => {
     // agree at sign-in and a test taken at sign-in cannot tell them apart — it
     // would pass on the broken code. Moving the row's deadline first is what
     // makes this decisive: only an implementation that reads the row can report
-    // three days.
-    //
-    // It is not a contrived state either. The deadline is what
-    // `rotateRefreshToken` enforces, so anything that shortens a session —
-    // support closing one early, a future sweep — lands here, and the client
-    // must be told the truth about it.
+    // two hundred days. (Since the window slides, 2026-12-19, a rotation moves
+    // the deadline to 60 days from now but never earlier, so a row set further
+    // out keeps its own deadline and the response must say so.)
     const d = await signIn();
 
-    const shortened = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+    const later = new Date(Date.now() + 200 * 24 * 60 * 60 * 1000);
     await asAppSuperuser(db, (tx) =>
-      tx.userSession.updateMany({ where: { userId }, data: { expiresAt: shortened } }),
+      tx.userSession.updateMany({ where: { userId }, data: { expiresAt: later } }),
     );
 
     const res = await refresh(
@@ -138,15 +135,21 @@ describe('native auth', () => {
     expect(res.status).toBe(200);
     const r = ((await res.json()) as { data: Record<string, string> }).data;
 
-    expect(new Date(r.refreshExpiresAt).getTime()).toBe(toSecond(shortened));
+    expect(new Date(r.refreshExpiresAt).getTime()).toBe(toSecond(later));
   });
 
-  it('refreshing does not push the deadline out', async () => {
-    // A client that refreshes often must not read a session that renews itself.
-    // Nothing writes `expiresAt` after the row is created, so every response in
-    // a session names the same instant — the one sign-in fixed.
+  it('refreshing moves the deadline to 60 days from the refresh (owner 2026-12-19)', async () => {
+    // Stay signed in while used: a rotation slides the row's deadline, and the
+    // response reports what the row now holds. A grace-window answer rotates
+    // nothing and names the same instant.
     const d = await signIn();
-    const row = await sessionRow();
+    const signedInRow = await sessionRow();
+    // Pull the sign-in deadline back, so the slide is visible.
+    const earlier = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000);
+    await asAppSuperuser(db, (tx) =>
+      tx.userSession.updateMany({ where: { userId }, data: { expiresAt: earlier } }),
+    );
+    expect(signedInRow.expiresAt.getTime()).toBeGreaterThan(earlier.getTime());
 
     const once = await refresh(
       post('http://t/api/v1/auth/refresh', { refreshToken: d.refreshToken }),
@@ -160,8 +163,15 @@ describe('native auth', () => {
     );
     const second = ((await twice.json()) as { data: Record<string, string> }).data;
 
-    expect(new Date(first.refreshExpiresAt).getTime()).toBe(toSecond(row.expiresAt));
-    expect(second.refreshExpiresAt).toBe(first.refreshExpiresAt);
+    const row = await sessionRow();
+    const sixtyDays = 60 * 24 * 60 * 60 * 1000;
+    expect(new Date(first.refreshExpiresAt).getTime()).toBeGreaterThan(
+      Date.now() + sixtyDays - 60_000,
+    );
+    expect(new Date(second.refreshExpiresAt).getTime()).toBe(toSecond(row.expiresAt));
+    expect(new Date(second.refreshExpiresAt).getTime()).toBeGreaterThanOrEqual(
+      new Date(first.refreshExpiresAt).getTime(),
+    );
   });
 
   it('THE POINT: the access token authenticates as a Bearer credential', async () => {
