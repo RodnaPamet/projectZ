@@ -111,8 +111,22 @@ describe('the venue plan editor', () => {
       loadVenuePlanEditor(tx, c.tenantId, c.venueId),
     );
     expect(editor?.courts).toEqual([
-      { resourceId: c.one, name: 'Court 1', sport: 'PADEL', outline: RECT(1), source: 'CLUB' },
-      { resourceId: c.two, name: 'Court 2', sport: 'PADEL', outline: RECT(23), source: 'CLUB' },
+      {
+        resourceId: c.one,
+        name: 'Court 1',
+        sport: 'PADEL',
+        resourceType: 'COURT',
+        outline: RECT(1),
+        source: 'CLUB',
+      },
+      {
+        resourceId: c.two,
+        name: 'Court 2',
+        sport: 'PADEL',
+        resourceType: 'COURT',
+        outline: RECT(23),
+        source: 'CLUB',
+      },
     ]);
   });
 

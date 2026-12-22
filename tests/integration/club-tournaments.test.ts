@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client';
 import { NextRequest } from 'next/server';
 
 import { deletionStanding } from '@/app-layer/usecases/account-deletion';
+import { clubVenuesForTournaments } from '@/app-layer/usecases/club-tournaments';
 import { readPersonalData } from '@/app-layer/usecases/data-export';
 import { POST as confirmRoute } from '@/app/api/v1/t/[slug]/admin/tournament-entries/[id]/confirm/route';
 import { POST as declineRoute } from '@/app/api/v1/t/[slug]/admin/tournament-entries/[id]/decline/route';
@@ -317,5 +318,37 @@ describe('a club tournament', () => {
       }),
     ]);
     expect(JSON.stringify(exported!.tournaments)).not.toContain(ana.userId);
+  });
+
+  /**
+   * The schedule sheet names a court by its type («Мач на маса» at a table
+   * tennis club, #724), and reads that type from here: a select that dropped
+   * it would say «корт» to every club, and a rendered test, which hands the
+   * type in itself, would not see it.
+   */
+  it('the venues a tournament can use carry each court’s type (#724)', async () => {
+    const [court] = await asAppSuperuser(db, (tx) =>
+      tx.resource.findMany({ where: { venueId }, select: { id: true } }),
+    );
+    const table = await asAppSuperuser(db, (tx) =>
+      tx.resource.create({
+        data: {
+          tenantId: club.tenantId,
+          venueId,
+          name: 'Table 1',
+          sport: 'TABLE_TENNIS',
+          resourceType: 'TABLE',
+          surface: 'HARD',
+          basePriceCents: 1000,
+        },
+        select: { id: true },
+      }),
+    );
+    const [venue] = await clubVenuesForTournaments(club.tenantId);
+    expect(venue!.courts).toEqual([
+      { id: court!.id, name: 'Court 1', resourceType: 'COURT' },
+      { id: table.id, name: 'Table 1', resourceType: 'TABLE' },
+    ]);
+    expect(venue!.sports.sort()).toEqual(['PADEL', 'TABLE_TENNIS']);
   });
 });

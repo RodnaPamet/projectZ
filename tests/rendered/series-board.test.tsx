@@ -1,12 +1,15 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { SWRConfig } from 'swr';
 
-import { SeriesBoard } from '@/app/(app)/t/[slug]/admin/calendar/series/SeriesBoard';
+import {
+  SeriesBoard,
+  type SeriesCourt,
+} from '@/app/(app)/t/[slug]/admin/calendar/series/SeriesBoard';
 import { __resetSessionExpiryForTests } from '@/lib/auth/session-expiry';
 import { DataProvider } from '@/lib/data/provider';
 import { __resetViewerForTests } from '@/lib/data/viewer';
 
-import { withIntl } from '../helpers/intl';
+import { messages, withIntl } from '../helpers/intl';
 import { installFakeFetch, ok } from '../unit/data/fake-v1';
 
 /** The diary's weekly series (#415): the list, moving one, and a refused move. */
@@ -24,17 +27,18 @@ const SERIES = {
   nextDate: '2036-07-16',
   lastDate: '2036-07-30',
 };
-const COURTS = [
-  { id: 'ccourt1', name: 'Корт 1' },
-  { id: 'ccourt2', name: 'Корт 2' },
+const COURTS: SeriesCourt[] = [
+  { id: 'ccourt1', name: 'Корт 1', resourceType: 'COURT' },
+  { id: 'ccourt2', name: 'Корт 2', resourceType: 'COURT' },
 ];
+const s = messages.admin.calendar.series;
 
-function mount() {
+function mount(courts: SeriesCourt[] = COURTS) {
   return render(
     withIntl(
       <DataProvider>
         <SWRConfig value={{ provider: () => new Map() }}>
-          <SeriesBoard slug="club" courts={COURTS} />
+          <SeriesBoard slug="club" courts={courts} />
         </SWRConfig>
       </DataProvider>,
     ),
@@ -96,6 +100,31 @@ describe('SeriesBoard (#415)', () => {
     fireEvent.submit(screen.getByTestId('series-move-form').querySelector('form')!);
     await waitFor(() =>
       expect(screen.getByTestId('series-move-clashes')).toHaveTextContent('2036-07-23 (заето)'),
+    );
+  });
+
+  /**
+   * #724: the form names what a series moves to by the club's nouns, as the
+   * desk's booking sheet does: «Писта» at a karting club, the list's own
+   * wording where it has courts and tables.
+   */
+  it('names the places a series moves to by their noun (#724)', async () => {
+    installFakeFetch(() => ok({ items: [{ ...SERIES, courtName: 'Писта 1' }] }));
+    mount([{ id: 'ccourt1', name: 'Писта 1', resourceType: 'TRACK' }]);
+    fireEvent.click(await screen.findByTestId('series-move'));
+    const form = screen.getByTestId('series-move-form');
+    expect(screen.getByText(s.track.form.court)).toBeInTheDocument();
+    expect(form).toHaveTextContent(s.track.form.description);
+    expect(form).not.toHaveTextContent(/корт/i);
+  });
+
+  it('several kinds of place: one wording, the list filled in (#724)', async () => {
+    installFakeFetch(() => ok({ items: [SERIES] }));
+    mount([...COURTS, { id: 'ctable1', name: 'Маса 1', resourceType: 'TABLE' }]);
+    fireEvent.click(await screen.findByTestId('series-move'));
+    expect(screen.getByText('Корт или маса')).toBeInTheDocument();
+    expect(screen.getByTestId('series-move-form')).toHaveTextContent(
+      s.several.form.description.replace('{anyNoun}', 'корт или маса'),
     );
   });
 });
