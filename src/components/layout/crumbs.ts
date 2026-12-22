@@ -80,7 +80,11 @@ export function teamCrumbs(t: NavT, team?: string | null): BreadcrumbItem[] {
   return [...profileSettingsCrumbs(t), ...leaf(team)];
 }
 
-/** Профил, then «Профил на треньор» (#545): a coach's own profile hangs off the account's. */
+/**
+ * Профил, then «Профил на треньор» (#545): a coach's own profile hangs off the
+ * account's. Not under «Настройки» as «Отбори» is (#690): the stats home has
+ * its own button to it, beside the gear, so Профил is the way there.
+ */
 export function coachProfileCrumbs(t: NavT): BreadcrumbItem[] {
   return [...profileCrumbs(t), { label: t('coachProfile'), href: COACH_PROFILE_HREF }];
 }

@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 
 import type { MyMatchDto, MyStatsDto, SkillSurveyDto } from '@/app/api/v1/_lib/stats-dto';
 import { PROFILE_SETTINGS_HREF } from '@/components/layout/nav-items';
+import { CardListSkeleton } from '@/components/loading/shapes';
 import { SportBanner } from '@/components/sports/SportBanner';
 import { SkillSurveySheet } from '@/components/stats/SkillSurveySheet';
 import { StatsMatches } from '@/components/stats/StatsMatches';
@@ -18,6 +19,7 @@ import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { ArrowRight } from '@/components/ui/icons/nucleo/arrow-right';
+import { BadgeCheck } from '@/components/ui/icons/nucleo/badge-check';
 import { Gear } from '@/components/ui/icons/nucleo/gear';
 import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { ToggleGroup } from '@/components/ui/toggle-group';
@@ -61,6 +63,7 @@ import { STATS_TABS, statsTabFrom, type StatsTab } from './tabs';
 export function StatsHome({
   name,
   avatarUrl,
+  coachHref,
   initialTab,
   initialSport,
   seed,
@@ -70,6 +73,8 @@ export function StatsHome({
 }: {
   name: string;
   avatarUrl: string | null;
+  /** A coach's own profile (#545), one tap away as on the settings; null for a player. */
+  coachHref: string | null;
   initialTab: StatsTab;
   /** `?sport=` as the page was opened with; null for the server's choice. */
   initialSport: string | null;
@@ -104,6 +109,15 @@ export function StatsHome({
   );
   const stats = statsRead.data;
   const shown = sport ?? stats?.sport ?? null;
+  // The figures that answer for the sport on show: its own, or, for a sport
+  // the player has not played, the server's answer naming another. While a
+  // switch is read, SWR keeps the sport before on screen (keepPreviousData);
+  // those name a sport the player HAS played, so they are not this answer,
+  // and the page shows a skeleton (or the error, if the read failed) rather
+  // than «no matches» for a sport with plenty. A sport never played reads
+  // the same either way: its answer is the empty state.
+  const mine: readonly string[] = stats?.sports ?? [];
+  const settled = stats && shown && (stats.sport === shown || !mine.includes(shown)) ? stats : null;
 
   const surveyKey = shown && surveySports.includes(shown) ? KEYS.skillSurvey(shown) : null;
   const seededSurvey = surveySeed && surveySeed.sport === shown ? surveySeed : undefined;
@@ -116,11 +130,11 @@ export function StatsHome({
   });
   const survey = surveyRead.data && surveyRead.data.sport === shown ? surveyRead.data : null;
   // The rating in the sport on show, when the figures are that sport's.
-  const rating = stats && stats.sport === shown ? stats.rating : null;
-  // As on the phone: until a counted match has moved the level.
-  const offersSurvey = survey !== null && (rating?.matchesRated ?? 0) === 0;
+  const rating = settled && settled.sport === shown ? settled.rating : null;
+  // As on the phone: until a counted match has moved the level. Not while
+  // the sport's figures are still on their way: they may well have one.
+  const offersSurvey = survey !== null && settled !== null && (rating?.matchesRated ?? 0) === 0;
 
-  const mine: readonly string[] = stats?.sports ?? [];
   const offered = [...mine, ...surveySports.filter((s) => !mine.includes(s))];
 
   function write(next: { tab: StatsTab; sport: string | null }) {
@@ -152,6 +166,18 @@ export function StatsHome({
         <Heading level={1} className="min-w-0 flex-1 truncate">
           {name}
         </Heading>
+        {/* A coach's own profile: its word hidden on a phone, where the row is
+            narrow; a screen reader still says it. */}
+        {coachHref ? (
+          <Link
+            href={coachHref}
+            className={buttonVariants({ variant: 'secondary', className: 'shrink-0' })}
+            data-testid="profile-coach"
+          >
+            <BadgeCheck className="size-4" aria-hidden="true" />
+            <span className="max-sm:sr-only">{tProfile('coach.row')}</span>
+          </Link>
+        ) : null}
         {/* The account's settings, behind the gear as on the phone. */}
         <Link
           href={PROFILE_SETTINGS_HREF}
@@ -248,10 +274,17 @@ export function StatsHome({
             description={t('noSport.hint')}
             data-testid="stats-no-sport"
           />
+        ) : !settled ? (
+          // The sport just picked, not read yet, or its read failed.
+          statsRead.error && !statsRead.isLoading ? (
+            <ErrorState title={t('failed')} onRetry={() => void statsRead.mutate()} />
+          ) : (
+            <div aria-busy="true" data-testid="stats-progress-skeleton">
+              <CardListSkeleton rows={3} lines={3} className="gap-compact" />
+            </div>
+          )
         ) : (
-          <div aria-busy={statsRead.isLoading || undefined}>
-            <StatsProgress stats={stats.sport === shown ? stats : emptyStats(stats)} />
-          </div>
+          <StatsProgress stats={settled.sport === shown ? settled : emptyStats(settled)} />
         )
       ) : (
         <StatsMatches

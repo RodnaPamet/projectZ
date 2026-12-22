@@ -203,6 +203,7 @@ function mount(
     matches?: V1Page<MyMatchDto>;
     survey?: SkillSurveyDto | null;
     surveySports?: string[];
+    coachHref?: string | null;
     locale?: 'bg' | 'en';
   } = {},
 ) {
@@ -215,6 +216,7 @@ function mount(
               <StatsHome
                 name="Иво"
                 avatarUrl={null}
+                coachHref={opts.coachHref ?? null}
                 initialTab={opts.tab ?? 'progress'}
                 initialSport={opts.sport ?? null}
                 seed={opts.seed ?? STATS}
@@ -269,6 +271,16 @@ describe('the stats home', () => {
 
     expect(screen.getByRole('heading', { level: 2, name: messages.sports.PADEL })).toBeVisible();
     expect(screen.getByTestId('stats-banner-level')).toHaveTextContent('4,2');
+  });
+
+  it('a coach has their coach profile one tap away, beside the gear; a player has not', () => {
+    serve();
+    const { unmount } = mount({ coachHref: '/me/coach' });
+    expect(screen.getByTestId('profile-coach')).toHaveAttribute('href', '/me/coach');
+    expect(screen.getByRole('link', { name: messages.profile.coach.row })).toBeInTheDocument();
+    unmount();
+    mount();
+    expect(screen.queryByTestId('profile-coach')).not.toBeInTheDocument();
   });
 
   it('forwards an old link to a settings section, anchor and all', async () => {
@@ -331,6 +343,11 @@ describe('«Прогрес»', () => {
     expect(
       screen.getByRole('img', { name: 'Мачове за последните 12 месеца: 15' }),
     ).toBeInTheDocument();
+    // Each month's bar, in words for a screen reader.
+    const months = within(screen.getByTestId('stats-months-spoken')).getAllByRole('listitem');
+    expect(months).toHaveLength(12);
+    expect(months[11]).toHaveTextContent('декември 2026 г.: 4 мача');
+    expect(months[0]).toHaveTextContent('януари 2026 г.: 1 мач');
     expect(screen.getByTestId('stats-favourite')).toHaveTextContent('18–20 ч.');
     expect(within(screen.getByTestId('stats-activity')).getByText('София')).toBeInTheDocument();
 
@@ -338,6 +355,24 @@ describe('«Прогрес»', () => {
     expect(screen.getByTestId('stats-milestone-TOP_PARTNER')).toHaveTextContent('Мачове заедно: 6');
     // No questionnaire once matches move the level.
     expect(screen.queryByTestId('survey-card')).not.toBeInTheDocument();
+  });
+
+  it('off the standing: too few matches yet, or back after a long time away', () => {
+    const off = (matchesRated: number): MyStatsDto => ({
+      ...STATS,
+      rating: { ...STATS.rating!, provisional: true, matchesRated },
+      standing: { ...STATS.standing!, rank: null, absent: 'PROVISIONAL' },
+    });
+    serve(off(3));
+    const { unmount } = mount({ seed: off(3) });
+    expect(screen.getByTestId('stats-standing')).toHaveTextContent(
+      'Влизате в класирането след 5 мача с резултат.',
+    );
+    unmount();
+
+    serve(off(30));
+    mount({ seed: off(30) });
+    expect(screen.getByTestId('stats-standing')).toHaveTextContent(s.standing.away);
   });
 
   it('an empty sport says what fills it, and offers the questionnaire', async () => {
@@ -409,6 +444,82 @@ describe('«Прогрес»', () => {
     await waitFor(() => expect(screen.getByTestId('stats-empty')).toBeInTheDocument());
     expect(gets(calls, '/api/v1/me/stats?sport=TENNIS')).toHaveLength(1);
     expect(window.location.search).toBe('?sport=TENNIS');
+  });
+});
+
+describe('a sport switch, while it is read', () => {
+  const tennisSurvey: SkillSurveyDto = { ...SURVEY, sport: 'TENNIS' };
+  const tennis: MyStatsDto = {
+    ...STATS,
+    sport: 'TENNIS',
+    rating: { ...STATS.rating!, level: 5.1 },
+  };
+
+  it('a skeleton, not «no matches» nor the questionnaire, until the sport’s figures land', async () => {
+    let answer: (a: ReturnType<typeof ok>) => void = () => {};
+    installFakeFetch((c) =>
+      c.url === '/api/v1/me/stats?sport=TENNIS'
+        ? new Promise((resolve) => (answer = resolve))
+        : c.url.startsWith('/api/v1/skill-survey')
+          ? ok(tennisSurvey)
+          : ok(STATS),
+    );
+    mount({ survey: SURVEY });
+
+    const sports = screen.getByRole('radiogroup', { name: s.sport.label });
+    await userEvent.click(within(sports).getByRole('radio', { name: messages.sports.TENNIS }));
+    expect(
+      await screen.findByRole('heading', { level: 2, name: messages.sports.TENNIS }),
+    ).toBeVisible();
+    await act(tick);
+
+    expect(screen.getByTestId('stats-progress-skeleton')).toBeInTheDocument();
+    expect(screen.queryByTestId('stats-empty')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('survey-card')).not.toBeInTheDocument();
+    // Padel's level is not tennis's.
+    expect(screen.queryByTestId('stats-banner-level')).not.toBeInTheDocument();
+
+    await act(async () => answer(ok(tennis)));
+    expect(await screen.findByTestId('stats-banner-level')).toHaveTextContent('5,1');
+    expect(screen.getByTestId('stats-level-value')).toHaveTextContent('5,1');
+    expect(screen.queryByTestId('stats-progress-skeleton')).not.toBeInTheDocument();
+  });
+
+  it('a failed read says so, with a retry, not «no matches»', async () => {
+    installFakeFetch((c) =>
+      c.url === '/api/v1/me/stats?sport=TENNIS'
+        ? fail(500, 'INTERNAL')
+        : c.url.startsWith('/api/v1/skill-survey')
+          ? ok(tennisSurvey)
+          : ok(STATS),
+    );
+    mount({ survey: SURVEY });
+
+    const sports = screen.getByRole('radiogroup', { name: s.sport.label });
+    await userEvent.click(within(sports).getByRole('radio', { name: messages.sports.TENNIS }));
+
+    expect(await screen.findByText(s.failed)).toBeInTheDocument();
+    expect(screen.queryByTestId('stats-empty')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('survey-card')).not.toBeInTheDocument();
+  });
+
+  it('a sport not played: the empty state and the questionnaire, once the server has said so', async () => {
+    installFakeFetch((c) =>
+      c.url === '/api/v1/me/stats?sport=TENNIS'
+        ? // The server answers a sport not played with the one played most.
+          ok({ ...STATS, sports: ['PADEL'] })
+        : c.url.startsWith('/api/v1/skill-survey')
+          ? ok(tennisSurvey)
+          : ok({ ...STATS, sports: ['PADEL'] }),
+    );
+    mount({ seed: { ...STATS, sports: ['PADEL'] }, survey: SURVEY });
+
+    const sports = screen.getByRole('radiogroup', { name: s.sport.label });
+    await userEvent.click(within(sports).getByRole('radio', { name: messages.sports.TENNIS }));
+
+    expect(await screen.findByTestId('stats-empty')).toBeInTheDocument();
+    expect(await screen.findByTestId('survey-card')).toBeInTheDocument();
+    expect(screen.queryByTestId('stats-banner-level')).not.toBeInTheDocument();
   });
 });
 
@@ -498,6 +609,21 @@ describe('«Мачове»', () => {
     expect(gets(calls, '/api/v1/me/matches')[0]!.url).toBe('/api/v1/me/matches?sport=PADEL');
     expect(window.location.search).toBe('?tab=matches');
     expect(screen.getByTestId('stats-matches-more')).toHaveTextContent(s.matches.loadMore);
+  });
+});
+
+describe('«Мачове» in a sport not played yet', () => {
+  it('is empty: the server answers that sport, not the one played most', async () => {
+    const calls = serve({ ...STATS, sports: ['PADEL'] }, (c) =>
+      c.url.startsWith('/api/v1/me/matches')
+        ? ok({ sport: 'TENNIS', items: [], nextCursor: null })
+        : ok(SURVEY),
+    );
+    mount({ tab: 'matches', sport: 'TENNIS', seed: { ...STATS, sports: ['PADEL'] } });
+
+    expect(await screen.findByTestId('stats-matches-empty')).toHaveTextContent(s.matches.empty);
+    expect(gets(calls, '/api/v1/me/matches')[0]!.url).toBe('/api/v1/me/matches?sport=TENNIS');
+    expect(screen.getByRole('heading', { level: 2, name: messages.sports.TENNIS })).toBeVisible();
   });
 });
 

@@ -10,7 +10,9 @@ import { PageBreadcrumbs } from '@/components/layout/PageBreadcrumbs';
 import { playerChrome } from '@/components/layout/player-chrome';
 import { playsAsPlayer } from '@/lib/auth/account-kind';
 import { requireSignedIn } from '@/lib/auth/page-context';
+import { COACH_PROFILE_HREF } from '@/lib/coaches/hrefs';
 import { ViewerScope } from '@/lib/data/provider';
+import { readModules } from '@/lib/modules';
 import { SURVEY_SPORTS } from '@/lib/ratings/skill-survey';
 import { isSportKey } from '@/lib/sports/registry';
 
@@ -29,11 +31,16 @@ export async function generateMetadata() {
  *
  * For a player or a coach (`playsAsPlayer`), «Прогрес» | «Мачове» led by the
  * sport's banner (`StatsHome`), with the account's settings behind the gear
- * at `/me/profile/settings`. A club account plays nothing and has no
- * statistics: its Профил is the settings, as before, and so is the Профил of
- * an account that has not chosen what it is; both are sent there. Sent, not
- * rendered here: a page that could render either would ship both to every
- * player (the settings' client code is most of a route's budget).
+ * at `/me/profile/settings`. A coach too: "a coach account can do
+ * everything a player can, plus teach" (#377, owner 2026-10-14), and the
+ * phone's Профил is theirs as well; their «Профил на треньор» is one tap
+ * from here, beside the gear, as it was one tap from the old page.
+ *
+ * A club account plays nothing and has no statistics: its Профил is the
+ * settings, as before, and so is the Профил of an account that has not
+ * chosen what it is; both are sent there. Sent, not rendered here: a page
+ * that could render either would ship both to every player (the settings'
+ * client code is most of a route's budget).
  *
  * The open tab is read on the server through the use cases and mappers of
  * `GET /me/stats`, `GET /me/matches` and `GET /skill-survey`, so the first
@@ -99,6 +106,9 @@ export default async function ProfilePage({
       <StatsHome
         name={mine.name?.trim() || me.name?.trim() || me.email || tNav('account')}
         avatarUrl={mine.avatarUrl}
+        coachHref={
+          mine.accountKind === 'COACH' && readModules().coaches ? COACH_PROFILE_HREF : null
+        }
         initialTab={tab}
         initialSport={asked}
         seed={toMyStatsDto(stats, userId)}

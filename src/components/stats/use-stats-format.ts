@@ -54,6 +54,15 @@ export function useStatsFormat() {
           timeZone: ZONE,
         });
       },
+      /** «декември 2026 г.»: a `YYYY-MM` month in full, for a screen reader. */
+      monthLong: (yearMonth: string) => {
+        const [y, m] = yearMonth.split('-').map(Number);
+        return format.dateTime(new Date(Date.UTC(y!, m! - 1, 15)), {
+          month: 'long',
+          year: 'numeric',
+          timeZone: ZONE,
+        });
+      },
       /** A weekday, Monday 0: its name, or its first letter for an axis. */
       weekday: (mondayFirst: number, width: 'long' | 'narrow' = 'long') =>
         format.dateTime(new Date(A_MONDAY + mondayFirst * DAY), {

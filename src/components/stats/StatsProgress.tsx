@@ -11,6 +11,7 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { Caption, Heading } from '@/components/ui/typography';
 import { cn } from '@/lib/cn';
 import { cityLabel } from '@/lib/geo/cities';
+import { LEADERBOARD_MAX, PROVISIONAL_MATCHES } from '@/lib/ratings/thresholds';
 
 import { LevelChart } from './LevelChart';
 import { busiest, busiestTwoHours, percentOf } from './stats-facts';
@@ -100,7 +101,11 @@ export function StatsProgress({ stats }: { stats: Stats }) {
           </StatsSection>
           {stats.standing ? (
             <StatsSection title={t('standing.title')} testId="stats-standing">
-              <Standing standing={stats.standing} f={f} />
+              <Standing
+                standing={stats.standing}
+                matchesRated={stats.rating?.matchesRated ?? 0}
+                f={f}
+              />
             </StatsSection>
           ) : null}
           {stats.sets ? (
@@ -325,8 +330,22 @@ function People({
   );
 }
 
-/** The club the player plays most at: their rank, and the rows around them. */
-function Standing({ standing, f }: { standing: NonNullable<Stats['standing']>; f: StatsFormat }) {
+/**
+ * The club the player plays most at: their rank, and the rows around them.
+ * Off the board, why: a hidden level, a provisional one, or below its last
+ * row. A level is provisional for two reasons (`isProvisional`): too few
+ * matches yet, or a settled player away too long, whom «after 5 matches»
+ * would not describe.
+ */
+function Standing({
+  standing,
+  matchesRated,
+  f,
+}: {
+  standing: NonNullable<Stats['standing']>;
+  matchesRated: number;
+  f: StatsFormat;
+}) {
   const t = useTranslations('stats');
   const note =
     standing.rank !== null
@@ -334,8 +353,10 @@ function Standing({ standing, f }: { standing: NonNullable<Stats['standing']>; f
       : standing.absent === 'HIDDEN'
         ? t('standing.hidden')
         : standing.absent === 'PROVISIONAL'
-          ? t('standing.provisional')
-          : t('standing.below');
+          ? matchesRated >= PROVISIONAL_MATCHES
+            ? t('standing.away')
+            : t('standing.provisional', { count: PROVISIONAL_MATCHES })
+          : t('standing.below', { max: LEADERBOARD_MAX });
   return (
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -414,6 +435,15 @@ function Activity({ activity, f }: { activity: Stats['activity']; f: StatsFormat
             </span>
           ))}
         </div>
+        {/* The bars' words, for a screen reader: each month and its matches.
+            The picture's label is the year's total. */}
+        <ul className="sr-only" data-testid="stats-months-spoken">
+          {activity.months.map((m) => (
+            <li key={m.month}>
+              {t('monthSpoken', { month: f.monthLong(m.month), count: m.games })}
+            </li>
+          ))}
+        </ul>
       </div>
 
       <div className="gap-tight flex flex-col">

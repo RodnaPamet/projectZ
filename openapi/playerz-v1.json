@@ -18438,7 +18438,7 @@
             "schema": {
               "$ref": "#/components/schemas/SportType"
             },
-            "description": "The sport; without it, the one the caller played most."
+            "description": "The sport; without it, the one the caller played most. A sport the caller has neither played nor declared answers an empty page in that sport, not another sport's matches."
           },
           {
             "name": "cursor",

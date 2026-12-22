@@ -459,4 +459,28 @@ describe('my statistics', () => {
     expect(tennis.performance.games).toBe(1);
     expect(tennis.partners).toEqual([]);
   });
+
+  it('a sport never played: «Мачове» is empty in it, not the sport played most', async () => {
+    const [ana, boris, cveta, dimo] = [ids.ana!, ids.boris!, ids.cveta!, ids.dimo!];
+    await played(
+      [
+        [ana, boris],
+        [cveta, dimo],
+      ],
+      [
+        [6, 1],
+        [6, 1],
+      ],
+      0,
+    );
+    // Picked from the pill, which offers every sport with a questionnaire.
+    const tennis = (await get(matchesRoute as never, '/me/matches?sport=TENNIS')).body.data;
+    expect(tennis).toEqual({ sport: 'TENNIS', items: [], nextCursor: null });
+    // «Прогрес» still says which sport its figures are, and that one is padel.
+    expect((await get(statsRoute as never, '/me/stats?sport=TENNIS')).body.data.sport).toBe(
+      'PADEL',
+    );
+    const padel = (await get(matchesRoute as never, '/me/matches?sport=PADEL')).body.data;
+    expect(padel.items).toHaveLength(1);
+  });
 });

@@ -714,7 +714,16 @@ export async function myStats(
   return { ...stats, standing };
 }
 
-/** The player's counted matches in `sport`, newest first, a page at a time. */
+/**
+ * The player's counted matches in `sport`, newest first, a page at a time;
+ * without a sport, in the sport played most.
+ *
+ * A sport asked for that the player has neither played nor declared is an
+ * empty page in THAT sport. `read` answers such a sport with the one played
+ * most, which suits «Прогрес» (its figures say which sport they are), but a
+ * list of padel matches under a tennis banner would be wrong on the web and
+ * on the phone alike (#690 review).
+ */
 export async function myMatches(
   userId: string,
   sport: SportType | null,
@@ -722,6 +731,7 @@ export async function myMatches(
 ): Promise<{ sport: SportType | null; items: MyMatch[]; nextCursor: string | null }> {
   // guardrail-allow: cross-tenant — as `myStats`: this player's own matches.
   const source = await runAsSuperuser((db) => read(db, userId, sport));
+  if (sport && source.sport !== sport) return { sport, items: [], nextCursor: null };
   const all = matchesOf(source, userId).reverse();
   const limit = Math.min(Math.max(opts.limit ?? 20, 1), 50);
   // A cursor is the last match of the page before; one that is not among

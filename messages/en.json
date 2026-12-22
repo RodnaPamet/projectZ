@@ -3756,7 +3756,7 @@
     "where": {
       "title": "Where the button is",
       "step1": "Sign in to playerz.bg with the account you want to delete.",
-      "step2": "Open Profile: from the bar at the bottom of your phone, or from the menu on the left on a computer. Then press “Settings” at the top right.",
+      "step2": "Open Profile: from the bar at the bottom of your phone, or from the menu on the left on a computer. If you are a player or a coach, press “Settings” at the top right.",
       "step3": "At the bottom of the settings, under “Deleting your account”, press “Delete account”.",
       "step4": "Type DELETE and confirm. Your account is deleted at once, and you are signed out on every device.",
       "link": "Go to your profile settings"
@@ -4953,8 +4953,9 @@
       "rank": "#{rank} of {total}",
       "you": "You",
       "hidden": "Your level is hidden: only you see it.",
-      "provisional": "You join the standing after 5 matches with a result.",
-      "below": "Outside the club’s top 100."
+      "provisional": "You join the standing after {count, plural, one {# match} other {# matches}} with a result.",
+      "away": "Play a match with a result to get back into the standing.",
+      "below": "Outside the club’s top {max}."
     },
     "sets": {
       "title": "Sets and games",
@@ -4982,6 +4983,7 @@
       "title": "Activity",
       "months": "Matches by month",
       "monthsSummary": "Matches in the last 12 months: {count}",
+      "monthSpoken": "{month}: {count, plural, one {# match} other {# matches}}",
       "weekdays": "Days of the week",
       "weekdaySpoken": "{day}: {count, plural, one {# match} other {# matches}}",
       "favourite": "Most often: {day}, {from}–{to} h",

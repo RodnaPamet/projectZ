@@ -5,6 +5,7 @@ import { latestRows } from '@/app-layer/usecases/shown-ratings';
 import { runAsSuperuser } from '@/lib/db/rls-middleware';
 import { avatarUrlOf } from '@/lib/media/avatar-url';
 import { isProvisional, levelOfMean } from '@/lib/ratings/levels';
+import { LEADERBOARD_MAX } from '@/lib/ratings/thresholds';
 
 /**
  * A CLUB'S LEADERBOARDS (#578; decisions 35, 36, 47, 49 on #378).
@@ -21,7 +22,7 @@ import { isProvisional, levelOfMean } from '@/lib/ratings/levels';
  * club's people ranked by it.
  */
 
-export const LEADERBOARD_MAX = 100;
+export { LEADERBOARD_MAX };
 /** Players at one club in one sport, read to rank: generous for a pilot club. */
 const PLAYERS_READ_MAX = 5_000;
 
