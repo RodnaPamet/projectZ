@@ -6,7 +6,9 @@ import {
   type CompleteFn,
 } from '@/app-layer/ai/anthropic';
 import {
+  AssistantDisabledError,
   assertAssistantEnabled,
+  assistantEnabled,
   assistantMemoryEnabled,
   assistantModel,
 } from '@/app-layer/ai/assistant/config';
@@ -67,6 +69,31 @@ export async function prepareAsk(userId: string): Promise<{ locale: AssistantLoc
   );
   if (!user || !playsAsPlayer(user.accountKind)) throw new AssistantPlayersOnlyError();
   return { locale: user.locale === 'en' ? 'en' : 'bg' };
+}
+
+/**
+ * Whether this caller may ask: `prepareAsk`'s answer as a yes or no, for the
+ * `assistant` flag in GET /config (#708). The phone used to learn it by
+ * probing GET /me/assistant-memory, which answers 404 while the feature is off
+ * but 200 to a club account too, so a club saw the launcher and met
+ * `ASSISTANT_PLAYERS_ONLY` only on its first question. This IS the check that
+ * question meets, called rather than copied, so the flag and the stream
+ * cannot disagree.
+ *
+ * Signed out → false: the stream answers 401 before either check. Off → false
+ * without a database read. Anything else `prepareAsk` throws is a real fault
+ * and propagates, never a quiet "off".
+ */
+export async function assistantAvailableTo(userId: string | null): Promise<boolean> {
+  if (!userId || !assistantEnabled()) return false;
+  try {
+    await prepareAsk(userId);
+    return true;
+  } catch (err) {
+    if (err instanceof AssistantDisabledError || err instanceof AssistantPlayersOnlyError)
+      return false;
+    throw err;
+  }
 }
 
 /** The answering call, bounded: thinking stays on (it cannot be turned off on Opus 5.5) at low effort. */

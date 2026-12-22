@@ -59,6 +59,12 @@ every five minutes from `ops/sweep.compose.yml`.
 `GET|DELETE /api/v1/me/assistant-conversations/{id}`. The contract, events and
 proposal shapes are in `openapi/playerz-v1.json` (tag `Assistant`).
 
+Whether to show the launcher is `assistant` in `GET /api/v1/config` (#708):
+true when the assistant is on AND the caller is a playing account, false
+signed out. It is the stream's own check (`assistantAvailableTo` calls
+`prepareAsk`), so it is false for a club account, which the memory route
+alone would have answered 200.
+
 ## The memory rules
 
 Agri-saas's nine rules, numbered as there; code cites them by number and

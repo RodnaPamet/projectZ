@@ -17933,9 +17933,9 @@
     "/config": {
       "get": {
         "operationId": "getAppConfig",
-        "summary": "Which modules are switched on",
+        "summary": "Which modules are switched on, and whether the assistant is open to the caller",
         "tags": ["Config"],
-        "description": "**Public: no sign-in.** The product modules switched on in this deployment (#621). A module's routes answer whether it is on or not; the web hides one that is off, and a native client should too. Read it at launch and when the app returns to the foreground: a switch changes only on a restart, and the answer is not cached.",
+        "description": "**Public: no sign-in.** The product modules switched on in this deployment (#621). A module's routes answer whether it is on or not; the web hides one that is off, and a native client should too. Read it at launch and when the app returns to the foreground: a switch changes only on a restart, and the answer is not cached.\n\nA bearer is read when sent (a dead one reads as signed out): `assistant` (#708) says whether THIS caller may ask «Асистент», the same check POST /assistant/stream makes before it opens, so the app need not probe GET /me/assistant-memory. Per caller, so the answer stays `private, no-store`.",
         "security": [],
         "responses": {
           "200": {
@@ -32835,10 +32835,14 @@
       "AppConfig": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["modules"],
+        "required": ["modules", "assistant"],
         "properties": {
           "modules": {
             "$ref": "#/components/schemas/AppModules"
+          },
+          "assistant": {
+            "type": "boolean",
+            "description": "«Асистент» is open to this caller (#708): `ASSISTANT_ENABLED` is on AND the caller is a playing account (player or coach). False signed out, for a club account, and while the feature is off. True means POST /assistant/stream will not answer `ASSISTANT_DISABLED` or `ASSISTANT_PLAYERS_ONLY`; show the launcher exactly when it is true."
           }
         }
       },

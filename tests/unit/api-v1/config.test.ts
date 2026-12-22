@@ -2,15 +2,21 @@
 
 import { NextRequest } from 'next/server';
 
+import { assistantAvailableTo } from '@/app-layer/usecases/assistant-ask';
 import { GET } from '@/app/api/v1/config/route';
 import { readModules } from '@/lib/modules';
 
 /**
  * GET /api/v1/config (#621): the module switches, for the native app, which
- * cannot read them and would otherwise show a module that is off.
+ * cannot read them and would otherwise show a module that is off. Whether the
+ * assistant is open to the caller (#708) is decided against a real database
+ * in tests/integration/api-v1-config.test.ts; here it is a stub.
  */
 jest.mock('@/lib/modules', () => ({ readModules: jest.fn() }));
 const modules = readModules as jest.MockedFunction<typeof readModules>;
+jest.mock('@/app-layer/usecases/assistant-ask', () => ({ assistantAvailableTo: jest.fn() }));
+const assistant = assistantAvailableTo as jest.MockedFunction<typeof assistantAvailableTo>;
+beforeEach(() => assistant.mockResolvedValue(false));
 
 const get = async () => {
   const res = await GET(new NextRequest('http://t/api/v1/config'), { params: Promise.resolve({}) });
@@ -24,8 +30,12 @@ describe('GET /api/v1/config (#621)', () => {
 
     expect(res.status).toBe(200);
     expect(body).toEqual({
-      data: { modules: { openPlay: true, messaging: true, coaches: false, ranking: false } },
+      data: {
+        modules: { openPlay: true, messaging: true, coaches: false, ranking: false },
+        assistant: false,
+      },
     });
+    expect(assistant).toHaveBeenCalledWith(null);
   });
 
   it('follows the switches, so staging shows coaches and ranking', async () => {
