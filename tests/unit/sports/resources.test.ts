@@ -13,6 +13,7 @@ import {
   defaultResourceType,
   nounForSport,
   resourceTypeAfter,
+  sportNouns,
 } from '@/lib/sports/resources';
 
 /**
@@ -109,5 +110,25 @@ describe('which types a sport may use', () => {
     expect(resourceTypeAfter('PADEL', 'COURT')).toBe('COURT');
     expect(nounForSport('SQUASH', 'TRACK')).toBe('court');
     expect(nounForSport('KARTING', 'COURT')).toBe('track');
+  });
+});
+
+describe('sportNouns: what a club with no resource offers, by its sports (#724)', () => {
+  it.each([
+    [['KARTING'], 'track'],
+    [['FOOTBALL'], 'pitch'],
+    [['PADEL'], 'court'],
+    [['TABLE_TENNIS'], 'table'],
+    [['CHESS'], 'table'],
+    [['ESPORTS'], 'hall'],
+    [['RUNNING', 'CYCLING'], 'route'],
+    [['KARTING', 'TENNIS', 'HANDBALL'], 'courtPitchTrack'],
+    [['TENNIS', 'PADEL'], 'court'],
+  ] as const)('%j reads as %s', (sports, nouns) => {
+    expect(sportNouns(sports)).toBe(nouns);
+  });
+
+  it('no sport known: null, the neutral wording', () => {
+    expect(sportNouns([])).toBeNull();
   });
 });

@@ -13,7 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Heading } from '@/components/ui/typography';
 import { nounMessage } from '@/lib/sports/noun-list';
-import { resourceNoun, resourceNouns } from '@/lib/sports/resource-kinds';
+import { resourceNoun, resourceNouns, type ResourceNouns } from '@/lib/sports/resource-kinds';
 
 import { archiveCourtAction } from './actions';
 import type { CourtFormValues } from './CourtForm';
@@ -76,10 +76,17 @@ export function CourtsBoard({
   slug,
   courts,
   venues,
+  clubNouns = null,
 }: {
   slug: string;
   courts: readonly CourtRow[];
   venues: ReadonlyArray<{ id: string; name: string }>;
+  /**
+   * What the club offers, for a club with no resource yet (#724): by the
+   * sports it is known to offer, or null when nothing says (`clubPlaceNouns`).
+   * «Още няма писти» at a karting club, «…места за игра» at an unknown one.
+   */
+  clubNouns?: ResourceNouns | null;
 }) {
   const t = useTranslations('admin.courts');
   const tNouns = useTranslations('nouns');
@@ -87,8 +94,11 @@ export function CourtsBoard({
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   // "Добавяне на писта" at a karting club, "…на корт или игрище" at one with
-  // courts and pitches.
-  const nouns = resourceNouns(courts.map((c) => c.resourceType));
+  // courts and pitches; at a club with none yet, what it offers (#724).
+  const nouns =
+    courts.length > 0 ? resourceNouns(courts.map((c) => c.resourceType)) : (clubNouns ?? 'court');
+  // The notices about having none: neutral only when nothing is known.
+  const emptyNouns = courts.length > 0 ? nouns : clubNouns;
 
   return (
     <div className="gap-default grid">
@@ -104,12 +114,19 @@ export function CourtsBoard({
             {nounMessage(t, tNouns, locale, nouns, 'action.add')}
           </Button>
         )}
-        {venues.length === 0 && <p className="text-content-muted mt-2 text-sm">{t('needVenue')}</p>}
+        {venues.length === 0 && (
+          <p className="text-content-muted mt-2 text-sm">
+            {nounMessage(t, tNouns, locale, emptyNouns, 'needVenue')}
+          </p>
+        )}
       </div>
 
       {courts.length === 0 ? (
         <div data-perf-ready>
-          <EmptyState title={t('empty.title')} description={t('empty.description')} />
+          <EmptyState
+            title={nounMessage(t, tNouns, locale, emptyNouns, 'empty.title')}
+            description={nounMessage(t, tNouns, locale, emptyNouns, 'empty.description')}
+          />
         </div>
       ) : (
         // data-perf-ready: the perf harness's READY marker (docs/perf/README.md).

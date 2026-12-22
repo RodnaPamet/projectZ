@@ -55,6 +55,7 @@ const coach = (over: Partial<ClubCoachRow> = {}): ClubCoachRow => ({
     { dayOfWeek: 1, open: '17:00', close: '20:00' },
   ],
   missing: [],
+  nouns: 'court',
   ...over,
 });
 
@@ -115,6 +116,18 @@ describe('what the club is shown', () => {
     expect(within(card).getByTestId('club-coach-rates')).toHaveTextContent(t.notSet);
     expect(within(card).getByTestId('club-coach-hours')).toHaveTextContent(t.notSet);
     expect(within(card).getByTestId('club-coach-missing')).toHaveTextContent(t.missing);
+  });
+
+  it.each([
+    // The coach's sports, as the page reads them (`sportNouns`, #724).
+    ['football', 'pitch', 'В обекта няма игрище в употреба за спортовете на треньора'],
+    ['karting', 'track', 'В обекта няма писта в употреба'],
+    ['padel', 'court', 'В обекта няма корт в употреба'],
+    ['table tennis and padel', 'courtTable', 'В обекта няма корт или маса в употреба'],
+    ['no sport on the card', null, 'В обекта няма място за игра в употреба'],
+  ] as const)('no place in use for the coach (%s) is named by their sports', (_, nouns, text) => {
+    mount([coach({ missing: ['courts'], nouns })]);
+    expect(screen.getByTestId('club-coach-missing')).toHaveTextContent(text);
   });
 
   it('no group rate: only the hourly one is said', () => {

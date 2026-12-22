@@ -16,7 +16,7 @@ import { Input } from '@/components/ui/input';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Heading } from '@/components/ui/typography';
 import { nounMessage } from '@/lib/sports/noun-list';
-import { combineNouns, type ResourceNoun } from '@/lib/sports/resource-kinds';
+import { combineNouns, type ResourceNoun, type ResourceNouns } from '@/lib/sports/resource-kinds';
 
 import { deletePricingRuleAction } from './actions';
 import { comboProps, useRequiredChoice, WEEK } from './choices';
@@ -95,10 +95,16 @@ export function PricingBoard({
   slug,
   courts,
   rulesByCourt,
+  clubNouns = null,
 }: {
   slug: string;
   courts: readonly CourtOption[];
   rulesByCourt: Readonly<Record<string, readonly PricingRuleView[]>>;
+  /**
+   * What the club has or offers, for the notice shown while it has no court
+   * in use (#724): null when nothing is known, which reads neutral.
+   */
+  clubNouns?: ResourceNouns | null;
 }) {
   const t = useTranslations('admin.pricing');
   const tDay = useTranslations('common.calendar.weekdayShort');
@@ -217,7 +223,10 @@ export function PricingBoard({
   if (courts.length === 0) {
     return (
       <div data-perf-ready>
-        <EmptyState title={t('noCourts.title')} description={t('noCourts.description')} />
+        <EmptyState
+          title={nounMessage(t, tNouns, locale, clubNouns, 'noCourts.title')}
+          description={nounMessage(t, tNouns, locale, clubNouns, 'noCourts.description')}
+        />
       </div>
     );
   }

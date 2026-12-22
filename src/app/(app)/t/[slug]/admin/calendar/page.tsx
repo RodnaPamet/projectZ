@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 
+import { clubPlaceNouns } from '@/app-layer/usecases/club-nouns';
 import { clubAdminCrumbs } from '@/components/layout/crumbs';
 import { PageBreadcrumbs } from '@/components/layout/PageBreadcrumbs';
 import { buttonVariants } from '@/components/ui/button-variants';
@@ -61,9 +62,13 @@ export default async function CalendarPage({
   // "всички писти" at a karting club (P51).
   const nouns = combineNouns(day.courts.map((c) => c.noun));
 
-  const [tNav, tNouns] = await Promise.all([
+  // For the notice while the club has no court in use: «Първо добавете
+  // писта» at a karting club, by what it has or offers (#724). Request-cached:
+  // the admin layout's nav asked already.
+  const [tNav, tNouns, clubNouns] = await Promise.all([
     getTranslations('common.nav'),
     getTranslations('nouns'),
+    clubPlaceNouns(ctx.tenantId),
   ]);
 
   return (
@@ -103,6 +108,7 @@ export default async function CalendarPage({
           requestedDay={requestedDay}
           day={day}
           ranking={readModules().ranking}
+          clubNouns={clubNouns}
         />
       </ViewerScope>
     </section>

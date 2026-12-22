@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 
 import { listMyLessons } from '@/app-layer/usecases/coach-lessons';
 import { myCoachLinks } from '@/app-layer/usecases/coach-links';
@@ -14,6 +14,8 @@ import { PROFILE_HREF } from '@/components/layout/nav-items';
 import { PageBreadcrumbs } from '@/components/layout/PageBreadcrumbs';
 import { requireSignedIn } from '@/lib/auth/page-context';
 import { ViewerScope } from '@/lib/data/provider';
+import { nounMessage } from '@/lib/sports/noun-list';
+import { sportNouns } from '@/lib/sports/resources';
 
 /**
  * /me/coach — a coach's own profile, and where it stands with the platform
@@ -45,12 +47,23 @@ export default async function CoachProfilePage() {
   ]);
   if (!profile) redirect(PROFILE_HREF);
   // A coach's account for certain now: where they teach, and their days off.
-  const [links, timeOff, lessons] = await Promise.all([
+  const [links, timeOff, lessons, tVenues, tNouns, locale] = await Promise.all([
     myCoachLinks(userId),
     readMyTimeOff(userId),
     // «Уроци»: page one of the upcoming ones, by the endpoint's own mapper.
     listMyLessons({ userId, when: 'upcoming' }),
+    getTranslations('coachVenues'),
+    getTranslations('nouns'),
+    getLocale(),
   ]);
+  // «…няма игрище» for a football coach: by the sports they teach (#724).
+  const missingCourts = nounMessage(
+    tVenues,
+    tNouns,
+    locale,
+    sportNouns(profile.sports.map((s) => s.sport)),
+    'missingCourts',
+  );
   const lessonSeed = { items: lessons.items.map(toMyLesson), nextCursor: lessons.nextCursor };
   // A coach the platform has approved teaches, or may any day; anybody else
   // has the section only while a lesson is still ahead of them.
@@ -67,7 +80,11 @@ export default async function CoachProfilePage() {
           ) : null
         }
       >
-        <CoachVenuesSection seed={toMyCoachLinks(links)} timeOffSeed={timeOff ?? []} />
+        <CoachVenuesSection
+          seed={toMyCoachLinks(links)}
+          timeOffSeed={timeOff ?? []}
+          missingCourts={missingCourts}
+        />
       </CoachProfileEditor>
     </ViewerScope>
   );

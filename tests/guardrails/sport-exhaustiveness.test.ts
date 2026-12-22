@@ -36,7 +36,9 @@ import {
  * the one wording for any list of two or more nouns (`admin.courts.several.title`),
  * whose slot (`{Nouns}`, `{anyNoun}`, …) `nounList` fills from each noun's forms
  * in `nouns.<noun>.*`, in the owner's order (#454, #477): кортове, игрища,
- * писти, маси, места.
+ * писти, маси, места. A message a club can read before it has any resource
+ * also has `neutral` (`admin.courts.neutral.empty.title`), for a club none of
+ * whose sports is known either (#724): it names no noun at all.
  */
 
 function prismaEnum(name: string): string[] {
@@ -72,7 +74,13 @@ const NOUNS = [...new Set(Object.values(RESOURCE_KINDS).map((k) => k.noun))].fil
 );
 /** The one wording of a message for a list of several nouns (#477). */
 const SEVERAL = 'several';
-const VARIANTS = [...NOUNS, SEVERAL];
+/**
+ * The wording for a club whose nouns are not known at all (#724): no resource,
+ * and no sport said anywhere else (`clubPlaceNouns`). It names no noun, and
+ * only a message a club can read before it has a resource has one.
+ */
+const NEUTRAL = 'neutral';
+const VARIANTS = [...NOUNS, SEVERAL, NEUTRAL];
 /** The slots a `several.` wording fills its list into (noun-list.ts). */
 const LIST_SLOTS = ['Nouns', 'nouns', 'AnyNoun', 'anyNoun', 'countedNouns', 'NounSlash'];
 const NOUN_FORMS = ['one', 'many', 'counted'];
@@ -285,6 +293,22 @@ describe('every noun has its wording wherever a message names a resource', () =>
     expect([...new Set(missing)]).toEqual([]);
   });
 
+  it('a neutral wording has every noun and a list beside it, and names no noun', () => {
+    // A neutral wording is the last resort, never the only one: the noun
+    // variants are what a club whose sports are known reads (#724). That it
+    // names no noun is the check below, which holds `neutral` to every noun.
+    const neutral = variantKeys.filter((k) => variantOf(k)!.variant === NEUTRAL);
+    expect(neutral.length).toBeGreaterThanOrEqual(9);
+    const missing = neutral.flatMap((k) => {
+      const { at } = variantOf(k)!;
+      const parts = k.split('.');
+      return [...NOUNS, SEVERAL]
+        .map((v) => [...parts.slice(0, at), v, ...parts.slice(at + 1)].join('.'))
+        .filter((twin) => !BG.has(twin));
+    });
+    expect(missing).toEqual([]);
+  });
+
   it('a noun never reads as another; a list names its nouns, in order', () => {
     // Not every noun's value names it: "Активна" only agrees with "писта". So
     // the rule for one noun is the absence of the others, and a Bulgarian
@@ -300,6 +324,7 @@ describe('every noun has its wording wherever a message names a resource', () =>
         for (const e of severalWordingErrors(en, 'en', neutral)) wrong.push(`en ${k}: ${e}: ${en}`);
         continue;
       }
+      // A noun's wording names no other noun; the neutral one names none.
       for (const other of NOUN_ORDER.filter((n) => n !== variant)) {
         if (STEMS[other].bg.test(bg)) wrong.push(`bg ${k} names a ${other}: ${bg}`);
         if (STEMS[other].en.test(en)) wrong.push(`en ${k} names a ${other}: ${en}`);
@@ -343,8 +368,11 @@ describe('every noun has its wording wherever a message names a resource', () =>
  * above hold to every noun. Any other club-admin or platform message that
  * says «корт» reads «корт» to a karting, esports or running club too: #725
  * gave the courts screen its nouns, #724 the empty states, the venue plan, the
- * weekly series and the tournament schedule. What still reads no noun of its
- * own is worded for every place to play («място за игра», «часът»).
+ * weekly series and the tournament schedule. The empty states name what the
+ * club offers even before it has a resource, by its sports (`clubPlaceNouns`),
+ * and are neutral («място за игра») only under `neutral.`, for a club whose
+ * sports nothing says. What has no noun to follow at all is worded for every
+ * place («часът»).
  */
 describe('admin copy says «корт» only where it has a noun of its own (#724)', () => {
   /** A name in the catalogue, not a resource: "Hard court" is a surface. */

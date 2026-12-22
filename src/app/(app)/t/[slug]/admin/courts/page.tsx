@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 import { COURT_LIST_LIMIT, courtsWereTruncated } from '@/app-layer/repositories/court';
-import { clubResourceNouns } from '@/app-layer/usecases/club-nouns';
+import { clubPlaceNouns, clubResourceNouns } from '@/app-layer/usecases/club-nouns';
 import { loadCourtsScreen } from '@/app-layer/usecases/courts';
 import { clubAdminCrumbs } from '@/components/layout/crumbs';
 import { PageBreadcrumbs } from '@/components/layout/PageBreadcrumbs';
@@ -112,14 +112,18 @@ export default async function CourtsPage({ params }: { params: Promise<{ slug: s
 
   // "Писти" at a karting club, "Игрища" at a football one, "Кортове и игрища"
   // at one with courts and pitches (P51, #454), as the tab title and the club
-  // nav name the screen (#362).
-  const nouns = resourceNouns(rows.map((r) => r.resourceType));
-
-  const [tNav, tNouns, locale] = await Promise.all([
+  // nav name the screen (#362). A club with no resource yet is named by the
+  // sports it is known to offer (#724), as the nav names it then too; the
+  // empty notices are neutral only when nothing is known (`clubPlaceNouns`).
+  const [tNav, tNouns, locale, clubNouns] = await Promise.all([
     getTranslations('common.nav'),
     getTranslations('nouns'),
     getLocale(),
+    // Request-cached: the admin layout's nav asked already.
+    clubPlaceNouns(ctx.tenantId),
   ]);
+  const nouns =
+    rows.length > 0 ? resourceNouns(rows.map((r) => r.resourceType)) : (clubNouns ?? 'court');
 
   return (
     <section>
@@ -159,7 +163,7 @@ export default async function CourtsPage({ params }: { params: Promise<{ slug: s
         </InlineNotice>
       )}
 
-      <CourtsBoard slug={slug} courts={rows} venues={venues} />
+      <CourtsBoard slug={slug} courts={rows} venues={venues} clubNouns={clubNouns} />
     </section>
   );
 }
