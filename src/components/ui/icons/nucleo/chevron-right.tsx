@@ -7,7 +7,8 @@
  * imports this path: `src/components/ui/table/table.tsx`. Upstream's table
  * imports `glyphs/chevron-right` now, but every version of it since then
  * carries a comment that check-portable rejects (product vocabulary), so it
- * cannot be copied until upstream rewords it. Until then this module keeps the
+ * cannot be copied until upstream rewords it (upstream issue #6707, which
+ * lists every comment that blocks a copy). Until then this module keeps the
  * old path working without the Nucleo drawing.
  *
  * It is playerz's own file (no manifest row): upstream has nothing at this path

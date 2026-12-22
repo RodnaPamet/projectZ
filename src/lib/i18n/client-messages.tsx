@@ -43,10 +43,9 @@ export const CLIENT_NAMESPACES = {
     'panels.sessionExpired',
     'panels.viewerChanged',
     'phone.step',
-    'ui.combobox',
   ],
   /** `(home)`: the landing page, signed out. */
-  home: ['common', 'landing.clubs.form', 'mobileNav', 'nav', 'ui.combobox'],
+  home: ['common', 'landing.clubs.form', 'mobileNav', 'nav'],
   /** `(public)`: the venues, sign-in, and a player's own pages. */
   public: [
     'bookingInvite',

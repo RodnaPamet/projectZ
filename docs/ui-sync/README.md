@@ -143,6 +143,20 @@ row that re-exports the glyph. The vendored `table/table.tsx` still imports that
 inflect's newer table cannot be copied yet: it has a comment that check-portable rejects. Delete
 the stopgap in the commit that takes the table again.
 
+Eight TAKE rows wait on inflect for the same reason, and only for it:
+[inflect-compliance #6707](https://github.com/RodnaPamet/inflect-compliance/issues/6707) lists
+the 31 comments by file and line (at 725bc1577). Six files have findings of their own: nav-bar,
+combobox/index, date-picker/calendar, table/data-table-cards, table/selection-toolbar and
+table/table. Two are clean but import a file that is not: nav-item needs
+`lib/hooks/use-dropped-link-click-guard`, and table/data-table needs data-table-cards (which needs
+`table-title-cell`), selection-toolbar and table. Take them when #6707 is closed.
+
+`toggle-group` is held at 63ae2cbd7 on purpose, not by a finding. From 725bc1577 on, a group of
+4 or more options turns into a Combobox below `sm`, which changes the phone's 14-day picker and
+1-7 level chips, and the mobile e2e journeys click those options as radios. The new version also
+moves the caller's `className` to an outer frame, so the `flex-wrap` four admin callers pass
+stops wrapping. Take it once the owner agrees to the phone select, with the journeys updated.
+
 lucide-react is at least the version inflect's glyphs are written against (`^1.87.0` since #393).
 Older versions lack some of the icons they wrap (`CircleExclamationPoint`, `CircleFadingCheck`).
 

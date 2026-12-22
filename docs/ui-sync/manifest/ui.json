@@ -372,20 +372,12 @@
       "sha256": "99f0a64a3b241480560995c493fd8d29982f2353ea8df5856c946110ba7efef5"
     },
     {
-      "path": "src/components/ui/toggle-group-select.tsx",
-      "inflectPath": "src/components/ui/toggle-group-select.tsx",
-      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
-      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
-      "status": "vendored",
-      "sha256": "9e997ccbd415f86b80d584680cb53849cb0ba24f9a9a274a891e111badfdb155"
-    },
-    {
       "path": "src/components/ui/toggle-group.tsx",
       "inflectPath": "src/components/ui/toggle-group.tsx",
-      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
-      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "baseSha": "63ae2cbd728a483581cd3311b117ca40e64304ea",
+      "sha": "63ae2cbd728a483581cd3311b117ca40e64304ea",
       "status": "vendored",
-      "sha256": "c96dd6ad85df893a575f7e037595b61edbab33a4a541bab3d305492ade14c95b"
+      "sha256": "aa322f64107766b5478107d7d5909b7d8d3973c1f8355f0a64b11fc4083e9939"
     },
     {
       "path": "src/components/ui/tooltip.tsx",
