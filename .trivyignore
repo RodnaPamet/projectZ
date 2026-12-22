@@ -1,0 +1,8 @@
+# Each entry: why it cannot reach production, the issue that removes it, and an expiry.
+#
+# parse5 7.3.0 (DoS via malformed Unicode, fixed in 8.1.1) comes only through
+# jest-environment-jsdom -> jsdom 26, the test DOM. No runtime code imports
+# parse5 or jsdom, and `npm ls parse5 --omit=dev` is empty; it is in the image
+# only because the runner stage copies devDependencies (#781). jsdom 31 (parse5 8)
+# breaks four rendered suites under jest-environment-jsdom 30.5, the latest.
+CVE-2026-133245 exp:2027-02-28
