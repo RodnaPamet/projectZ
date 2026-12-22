@@ -35654,7 +35654,8 @@
           "CAFE",
           "ACCESSIBLE"
         ],
-        "description": "Something a venue has besides its courts (#667), as the club ticks it in the club admin. The list lives in the server's code (`VENUE_AMENITIES`, src/lib/venues/facilities.ts) with its Bulgarian and English labels; clients label the codes themselves. More may be added: a client should skip a code it does not know rather than fail."
+        "description": "Something a venue has besides its courts (#667), as the club ticks it in the club admin. The list lives in the server's code (`VENUE_AMENITIES`, src/lib/venues/facilities.ts) with its Bulgarian and English labels; clients label the codes themselves. More may be added: a client should skip a code it does not know rather than fail.",
+        "x-open-enum": true
       },
       "VenueOpeningDay": {
         "type": "object",
