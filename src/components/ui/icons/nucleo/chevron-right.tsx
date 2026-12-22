@@ -1,18 +1,16 @@
-import { SVGProps } from 'react';
-
-export function ChevronRight(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg height="18" width="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg" {...props}>
-      <g fill="currentColor">
-        <polyline
-          fill="none"
-          points="6.5 2.75 12.75 9 6.5 15.25"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="1.5"
-        />
-      </g>
-    </svg>
-  );
-}
+/**
+ * A STOPGAP, NOT A COPY: the old Nucleo module path, answered by the vendored
+ * lucide glyph.
+ *
+ * Upstream replaced the Nucleo set with lucide glyphs under the same names
+ * (its #5780), and playerz took the glyphs in #393. One vendored file still
+ * imports this path: `src/components/ui/table/table.tsx`. Upstream's table
+ * imports `glyphs/chevron-right` now, but every version of it since then
+ * carries a comment that check-portable rejects (product vocabulary), so it
+ * cannot be copied until upstream rewords it. Until then this module keeps the
+ * old path working without the Nucleo drawing.
+ *
+ * It is playerz's own file (no manifest row): upstream has nothing at this path
+ * any more. Delete it in the commit that takes table.tsx again.
+ */
+export { ChevronRight } from '../glyphs/chevron-right';

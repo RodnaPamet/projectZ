@@ -313,7 +313,7 @@ describe('the checks fire on the defects they exist for', () => {
   it('files each directory in its own manifest', () => {
     expect(manifestFor('src/components/ui/table/table.tsx')).toBe('ui-table');
     expect(manifestFor('src/components/ui/hooks/use-local-storage.ts')).toBe('ui-hooks');
-    expect(manifestFor('src/components/ui/icons/nucleo/check2.tsx')).toBe('ui-icons');
+    expect(manifestFor('src/components/ui/icons/glyphs/check2.tsx')).toBe('ui-icons');
     expect(manifestFor('src/components/ui/button.tsx')).toBe('ui');
     expect(manifestFor('src/components/layout/nav-bar.tsx')).toBe('layout');
     expect(manifestFor('src/lib/cn.ts')).toBe('lib');

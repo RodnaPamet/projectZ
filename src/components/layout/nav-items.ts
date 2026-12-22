@@ -35,7 +35,7 @@ import { nounsOf, type ResourceNouns } from '@/lib/sports/resource-kinds';
 
 /**
  * The glyph a row or a tab shows. A key, because a component cannot cross to
- * the client as a prop; `nav-icons.tsx` maps each to its Nucleo glyph.
+ * the client as a prop; `nav-icons.tsx` maps each to its glyph.
  */
 export type NavIconKey =
   | 'calendar'

@@ -118,6 +118,34 @@ After an inflect step moves files, run `paths.mjs --ref <sha> --repoint --write`
 imports `@inflect/ui/<p>` instead of `@/<p>` is a one-line TAKE. If inflect ever keeps one file
 in both layouts at once, `status.mjs` notes it, because playerz can hold only one.
 
+## Icons
+
+The general-purpose icons are inflect's glyphs, vendored at
+`src/components/ui/icons/glyphs/` (`ui-icons.json`). Each one is a thin function over one
+lucide-react icon, at 18px by default, under the name its callers use (`Plus`, `ChevronRight`,
+`Msgs`). inflect #5780 put them in place of the Nucleo set, whose licence forbids redistribution,
+under the same names, so a caller only changes its import path. playerz followed in #393: the 52
+Nucleo files and their rows are gone, and so are the 218 Nucleo rows in `available.json`, because
+inflect no longer has those files to copy back.
+
+Import a glyph by module, as playerz has done since #583:
+`import { Plus } from '@/components/ui/icons/glyphs/plus'`. Copy only the glyphs something
+uses, with `copy.mjs`.
+
+Where inflect has no glyph by a name playerz uses (`Bell`, `LocationPin`, `Envelope`, …), the
+glyph is playerz's own, in `src/components/glyphs/`. It is built the same way, so it renders at
+the same size and stroke as its vendored neighbours. It sits outside the synced directories, so
+a glyph inflect adds later cannot land on its path. If inflect adds a glyph under the same name,
+copy it and delete playerz's.
+
+One stopgap is left: `src/components/ui/icons/nucleo/chevron-right.tsx`, a playerz file with no
+row that re-exports the glyph. The vendored `table/table.tsx` still imports that path, and
+inflect's newer table cannot be copied yet: it has a comment that check-portable rejects. Delete
+the stopgap in the commit that takes the table again.
+
+lucide-react is at least the version inflect's glyphs are written against (`^1.87.0` since #393).
+Older versions lack some of the icons they wrap (`CircleExclamationPoint`, `CircleFadingCheck`).
+
 ## The tools
 
 All of them are Node ESM with no dependencies beyond the repo's own (prettier and its Tailwind

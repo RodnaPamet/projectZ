@@ -4,10 +4,10 @@
     {
       "path": "src/components/ui/table/data-table-cards.tsx",
       "inflectPath": "src/components/ui/table/data-table-cards.tsx",
-      "baseSha": "750d7d09580e7e2b41da83d415b1b41903c7a111",
-      "sha": "750d7d09580e7e2b41da83d415b1b41903c7a111",
+      "baseSha": "13f45e7e0b2b8ba365ba20fa57345ba47498195f",
+      "sha": "13f45e7e0b2b8ba365ba20fa57345ba47498195f",
       "status": "vendored",
-      "sha256": "9679f27a3e1573ac4db09c097e9bf80a198305bba69ee62b809dc302bb4ab8a5"
+      "sha256": "7e52cef6b85e915fd5dfc3c4ab4b191f90428667ce0d93e83c7577243f205826"
     },
     {
       "path": "src/components/ui/table/data-table.tsx",

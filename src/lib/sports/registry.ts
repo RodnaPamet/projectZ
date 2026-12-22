@@ -258,8 +258,9 @@ export const SPORTS: Record<SportType, SportConfig> = {
     key: 'KARTING',
     family: 'MOTORSPORT',
     label: { bg: 'Картинг', en: 'Karting' },
-    // The vendored nucleo set (upstream's icons) has no car or chequered flag;
-    // its speed gauge is the closest thing it does have.
+    // Chosen from the vendored Nucleo set, which had no car or chequered flag:
+    // its speed gauge was the closest. Upstream replaced that set with lucide
+    // glyphs (#5780); the name is lucide-react's `Gauge` now.
     icon: 'Gauge',
     // A TRACK is exclusive: karting is always on one, and nothing else is.
     resourceType: 'TRACK',

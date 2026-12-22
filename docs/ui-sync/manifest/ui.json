@@ -70,18 +70,18 @@
     {
       "path": "src/components/ui/checkbox.tsx",
       "inflectPath": "src/components/ui/checkbox.tsx",
-      "baseSha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
-      "sha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
       "status": "vendored",
-      "sha256": "9b8485d0642af97d6d8897052cd2ff69966a3bfba3fd9db7523c97e55108a2d9"
+      "sha256": "6d4864eda81ef183e752c68677887501e5d91eb990179c5a0146d63d2d480e0f"
     },
     {
       "path": "src/components/ui/combobox/index.tsx",
       "inflectPath": "src/components/ui/combobox/index.tsx",
-      "baseSha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
-      "sha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
+      "baseSha": "217d8bf30bd2348d3071fa220417d0f8831dd11b",
+      "sha": "217d8bf30bd2348d3071fa220417d0f8831dd11b",
       "status": "vendored",
-      "sha256": "ae2f366c49146201482528d13f6eaee3552542b55f20c268fbe74de3ecd8c9b0"
+      "sha256": "7df308aac848c8692cbb22ecfeaca88dd6452be63864a9f47906c8159aa04a35"
     },
     {
       "path": "src/components/ui/combobox/messages.ts",
@@ -94,10 +94,10 @@
     {
       "path": "src/components/ui/combobox/virtualized-options.tsx",
       "inflectPath": "src/components/ui/combobox/virtualized-options.tsx",
-      "baseSha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
-      "sha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
       "status": "vendored",
-      "sha256": "e1905399b4fb61e8e19fea7467507c5c9d1bea8753f692dd129a74de80867f1d"
+      "sha256": "331a9cf92d74e736e6960afd5c0b6d6ee4ba7a0e72b34d67648d3ddca0cf798e"
     },
     {
       "path": "src/components/ui/confirm-dialog.tsx",
@@ -254,10 +254,10 @@
     {
       "path": "src/components/ui/input.tsx",
       "inflectPath": "src/components/ui/input.tsx",
-      "baseSha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
-      "sha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
       "status": "vendored",
-      "sha256": "ccf13abb3371374554f4e36805f221b3161e2cc3deb838d5a71a917e2fa15f70"
+      "sha256": "b39583c6aa2164b7aff2d8984d47b480ac9d660dbfb2f84a46553e402a10fe03"
     },
     {
       "path": "src/components/ui/label.tsx",
@@ -342,10 +342,10 @@
     {
       "path": "src/components/ui/status-badge.tsx",
       "inflectPath": "src/components/ui/status-badge.tsx",
-      "baseSha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
-      "sha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
       "status": "vendored",
-      "sha256": "b7cb5a8e2db06020a85a280fe0483cddcb6252a394d9b7f3f0329b2b8ad224c1"
+      "sha256": "ae44103dbe217550e3d41818e4a3ac5a12de2771a1c1518e42b473b764c3af78"
     },
     {
       "path": "src/components/ui/switch.tsx",

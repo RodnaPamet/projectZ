@@ -101,7 +101,7 @@ describe('the row a source is counted under', () => {
       'npm:@formatjs/icu',
     ],
     [
-      'turbopack:///[project]/src/components/ui/icons/nucleo/arrow-left.tsx',
+      'turbopack:///[project]/src/components/ui/icons/glyphs/arrow-left.tsx',
       'src/components/ui/icons',
     ],
     ['turbopack:///[project]/src/components/ui/sheet.tsx', 'src/components/ui/sheet.tsx'],

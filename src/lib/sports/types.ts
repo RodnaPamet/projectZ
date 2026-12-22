@@ -27,9 +27,9 @@ export interface SportConfig {
   family: SportFamily;
   label: { bg: string; en: string };
   /**
-   * The icon's export name: one of the vendored nucleo icons upstream ships
-   * (`src/components/ui/icons/nucleo`) where one fits the sport, otherwise a
-   * lucide-react icon. Nothing renders it yet; `tests/unit/sports/registry.test.ts`
+   * The icon's export name: one of the glyphs (the vendored ones in
+   * `src/components/ui/icons/glyphs`, playerz's own in `src/components/glyphs`)
+   * where one fits the sport, otherwise a lucide-react icon. Nothing renders it yet; `tests/unit/sports/registry.test.ts`
    * checks that each name exists in one of the two sets, in that order.
    */
   icon: string;
