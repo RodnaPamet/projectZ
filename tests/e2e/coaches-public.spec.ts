@@ -1,8 +1,8 @@
 import bg from '../../messages/bg.json';
 import { expect, test } from './fixtures';
-import { destroyClubVenue, seedClubVenue } from './utils/club-page-journey';
+import { type ClubVenue, destroyClubVenue, seedClubVenue } from './utils/club-page-journey';
 import { approveCoach, clearCoachLinks, seedTeaching } from './utils/coach-links-journey';
-import { findACoach } from './utils/coaches-public-journey';
+import { findACoach, venueCardOpensCoach } from './utils/coaches-public-journey';
 import { streamed } from './utils/streamed';
 
 /**
@@ -16,20 +16,32 @@ test('a visitor finds a coach in the list, opens their page, and goes on to the 
   coach,
   isolatedTenant,
 }) => {
-  const venue = await seedClubVenue(isolatedTenant.tenantId, `p${Date.now().toString(36)}`);
+  const run = Date.now().toString(36);
+  const venue = await seedClubVenue(isolatedTenant.tenantId, `p${run}`);
   const slug = await approveCoach(coach.userId, isolatedTenant.userId);
   const linkId = await seedTeaching(coach.userId, {
     tenantId: isolatedTenant.tenantId,
     venueId: venue.venueId,
   });
+  let decoy: ClubVenue | undefined;
   try {
     await findACoach(page, { slug, name: coach.name, linkId }, venue, {
       shots: SHOTS,
       tag: 'desktop',
     });
+    // A second venue, cheaper, so the picker would open on it unless the
+    // venue card's `?at=` says otherwise.
+    decoy = await seedClubVenue(isolatedTenant.tenantId, `r${run}`);
+    await seedTeaching(
+      coach.userId,
+      { tenantId: isolatedTenant.tenantId, venueId: decoy.venueId },
+      3000,
+    );
+    await venueCardOpensCoach(page, { slug, name: coach.name, linkId }, venue, decoy);
   } finally {
     await clearCoachLinks(coach.userId);
     await destroyClubVenue(venue);
+    if (decoy) await destroyClubVenue(decoy);
   }
 });
 

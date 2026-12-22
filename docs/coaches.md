@@ -45,8 +45,9 @@ the address. Production has it off; staging has it on.
    `playwright.config.ts` runs the server with `MODULE_COACHES: '1'`, so every
    spec sees the navigation people will see. `coaches-module.spec.ts` (and its
    phone twin) walks each kind's way in and a venue page's «Треньори», and the
-   public journey (`coaches-public.spec.ts`) ends on the venue page, where the
-   coach is listed at that venue's rate.
+   public journey (`coaches-public.spec.ts`) goes on to the venue page, where
+   the coach is listed at that venue's rate, and from that card back to the
+   coach's page, with the lesson picker on that venue.
 
 Then, on the VM:
 

@@ -83,7 +83,9 @@ export async function ownerOpensClubCoaches(page: Page, club: IsolatedTenant, li
   await expect(
     page.getByRole('heading', { level: 1, name: bg.admin.coaches.title, exact: true }),
   ).toBeVisible();
-  // Nobody teaches at a new club, and nobody has asked.
+  // The board drew: an owner is always offered the invite. Nobody teaches at
+  // a new club, and nobody has asked.
+  await expect(page.getByTestId('club-coach-invite')).toBeVisible();
   await expect(page.getByTestId('club-coach-card')).toHaveCount(0);
 }
 

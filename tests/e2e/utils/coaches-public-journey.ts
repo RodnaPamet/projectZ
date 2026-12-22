@@ -10,7 +10,8 @@ import { streamed } from './streamed';
  * Finding a coach (#547), signed out, as the desktop and the phone spec both
  * run it: «Треньори», the coach's card, their page, and from there the venue
  * where they teach, whose page lists them under its own «Треньори» (#570: the
- * section is drawn only while the module is on, as it is for the run).
+ * section is drawn only while the module is on, as it is for the run). Then
+ * `venueCardOpensCoach` follows that card back to the coach.
  */
 
 const t = bg.coaches;
@@ -62,7 +63,7 @@ export async function findACoach(
   await streamed(page);
 
   // The venue's «Треньори»: the same coach, at this venue's rate, and their
-  // card opens their page with the lesson picker already on this venue.
+  // card names this venue's link for the coach's page to open on.
   const section = page.getByTestId('venue-coaches');
   await expect(section).toBeVisible();
   await expect(section.getByRole('heading', { level: 2, name: t.venue.title })).toBeVisible();
@@ -80,7 +81,23 @@ export async function findACoach(
   );
   await expectAxeClean(page);
   await shot(page, opts.shots, `public-${opts.tag}-3-venue`);
+}
 
+/**
+ * From the venue page `findACoach` ends on, the coach's card back to their
+ * page, whose lesson picker is on THIS venue. The spec has by now also put
+ * the coach at `decoy`, more cheaply: the picker's own first choice is the
+ * cheapest venue, so only a page that reads `?at=` lands on `venue`.
+ */
+export async function venueCardOpensCoach(
+  page: Page,
+  coach: { slug: string; name: string; linkId: string },
+  venue: ClubVenue,
+  decoy: ClubVenue,
+) {
+  const here = page
+    .getByTestId('venue-coaches')
+    .locator(`[data-testid="coach-card"][data-coach="${coach.slug}"]`);
   await here.click();
   await expect(page).toHaveURL(
     new RegExp(`/coaches/${coach.slug}\\?at=${encodeURIComponent(coach.linkId)}`),
@@ -89,7 +106,9 @@ export async function findACoach(
   await expect(
     page.getByRole('heading', { level: 1, name: coach.name, exact: true }),
   ).toBeVisible();
-  await expect(page.getByTestId('lesson-booking').getByTestId('lesson-venue')).toContainText(
-    venue.name,
-  );
+  // Both venues are on the page, so the picker had the decoy to choose.
+  await expect(page.getByTestId('coach-page-venue')).toHaveCount(2);
+  const where = page.getByTestId('lesson-booking').getByTestId('lesson-venue');
+  await expect(where).toContainText(venue.name);
+  await expect(where).not.toContainText(decoy.name);
 }
