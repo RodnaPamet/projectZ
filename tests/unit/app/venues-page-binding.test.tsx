@@ -198,12 +198,16 @@ describe('public venues page database binding', () => {
   });
 
   it('an empty search seeds an empty, unfiltered list', async () => {
+    const before = Date.now();
     const tree = await VenuesPage({ searchParams: Promise.resolve({}) });
 
     expect(listProps(tree)).toEqual({
       seed: { items: [], nextCursor: null },
       initialFilters: {},
       facets: { cities: ['Sofia'], sports: ['PADEL'] },
+      // The server's clock, so the cards' free-time chips hydrate as rendered.
+      renderedAt: expect.any(Number),
     });
+    expect(listProps(tree).renderedAt).toBeGreaterThanOrEqual(before);
   });
 });

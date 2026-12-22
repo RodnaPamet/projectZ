@@ -41,6 +41,15 @@ export async function generateMetadata() {
  * ratchets scan it. The BINDING is this file's own responsibility, and nothing
  * about going through the repository supplies it — see the comment below.
  */
+/**
+ * The server's clock at render: the cards' free-time chips (#667) leave out a
+ * start that has passed and say «утре» by it, so the browser hydrates the same
+ * chips the server rendered. A request-time read on a dynamic page.
+ */
+function renderedAt(): number {
+  return Date.now();
+}
+
 export default async function VenuesPage({
   searchParams,
 }: {
@@ -118,7 +127,12 @@ export default async function VenuesPage({
               it is not drawn inline. */}
           {me ? <PageBreadcrumbs items={playCrumbs(tNav)} className="hidden" /> : null}
           <Heading level={1}>{t('title')}</Heading>
-          <VenueList seed={seed} initialFilters={filters} facets={facets} />
+          <VenueList
+            seed={seed}
+            initialFilters={filters}
+            facets={facets}
+            renderedAt={renderedAt()}
+          />
         </div>
       </div>
     </>

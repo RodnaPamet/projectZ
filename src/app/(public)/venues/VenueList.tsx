@@ -115,6 +115,27 @@ export const SEARCH_DEBOUNCE_MS = 300;
  * A sport or a city is a step back can undo (`push`); each keystroke of a
  * search replaces the last (`replace`), or Back would spell the word out.
  */
+/**
+ * The clock the free-time chips (#667) read: the server's render time for the
+ * first paint, so the server and the hydrating browser drop the same past
+ * starts and say «утре» for the same ones; then this device's, at once after
+ * mount and each minute, so a start that passes while the page is open goes.
+ * Without `renderedAt` (a test mounting the list alone) it starts from here.
+ */
+function useListClock(renderedAt: number | undefined): number {
+  const [now, setNow] = useState(() => renderedAt ?? Date.now());
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    const first = window.setTimeout(tick, 0);
+    const id = window.setInterval(tick, 60_000);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(id);
+    };
+  }, []);
+  return now;
+}
+
 function writeParam(
   name: (typeof FILTER_NAMES)[number],
   value: string | null,
@@ -182,11 +203,14 @@ export function VenueList({
   seed,
   initialFilters,
   facets = { cities: [], sports: [] },
+  renderedAt,
 }: {
   seed: V1Page<VenueSummary>;
   /** The filters the server rendered `seed` for. */
   initialFilters: VenueFilters;
   facets?: VenueFacetOptions;
+  /** The server's clock at render, for the free-time chips' first paint. */
+  renderedAt?: number;
 }) {
   const t = useTranslations('venues');
   const tSportsList = useTranslations('sports');
@@ -201,6 +225,7 @@ export function VenueList({
     viewerId && onlyFavourites ? KEYS.myFavouriteVenues() : null,
   );
   const { here, retry: locateAgain } = useHere(mode === 'near');
+  const now = useListClock(renderedAt);
 
   // Cleaned as the server page cleans them (filters.ts), then joined into one
   // string so the memo below changes only when a VALUE does, not on every new
@@ -282,11 +307,11 @@ export function VenueList({
   /** The venues as cards or as pins, whichever the switch says. */
   const show = (venues: (VenueSummary & { distanceKm?: number })[]) =>
     view === 'map' ? (
-      <VenuesOnMap venues={venues} />
+      <VenuesOnMap venues={venues} now={now} />
     ) : (
       <ul data-perf-ready className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {venues.map((v) => (
-          <VenueCard key={v.id} venue={v} distanceKm={v.distanceKm} />
+          <VenueCard key={v.id} venue={v} distanceKm={v.distanceKm} now={now} />
         ))}
       </ul>
     );
@@ -574,7 +599,13 @@ function NearResults({
  * The venues as pins (#697), as the phone's ClubsMapView: a tapped pin is the
  * chosen club, and its card, under the map, opens its page.
  */
-function VenuesOnMap({ venues }: { venues: (VenueSummary & { distanceKm?: number })[] }) {
+function VenuesOnMap({
+  venues,
+  now,
+}: {
+  venues: (VenueSummary & { distanceKm?: number })[];
+  now: number;
+}) {
   const t = useTranslations('venues.map');
   const pins = useMemo(() => mapPins(venues), [venues]);
   const [chosen, setChosen] = useState<string | null>(null);
@@ -590,7 +621,7 @@ function VenuesOnMap({ venues }: { venues: (VenueSummary & { distanceKm?: number
       />
       {selected ? (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite">
-          <VenueCard venue={selected} distanceKm={selected.distanceKm} />
+          <VenueCard venue={selected} distanceKm={selected.distanceKm} now={now} />
         </ul>
       ) : (
         <p className="text-content-muted text-center text-sm">{t('hint')}</p>
@@ -719,7 +750,15 @@ function VenueFilterBar({ filters, facets }: { filters: VenueFilters; facets: Ve
   );
 }
 
-function VenueCard({ venue: v, distanceKm }: { venue: VenueSummary; distanceKm?: number }) {
+function VenueCard({
+  venue: v,
+  distanceKm,
+  now,
+}: {
+  venue: VenueSummary;
+  distanceKm?: number;
+  now: number;
+}) {
   const t = useTranslations('venues');
   const tSports = useTranslations('sports');
   const tCities = useTranslations('cities');
@@ -813,7 +852,7 @@ function VenueCard({ venue: v, distanceKm }: { venue: VenueSummary; distanceKm?:
         </p>
       )}
 
-      {v.nextFreeStarts && <FreeStarts venue={v} starts={v.nextFreeStarts} />}
+      {v.nextFreeStarts && <FreeStarts venue={v} starts={v.nextFreeStarts} now={now} />}
     </Card>
   );
 }
@@ -828,11 +867,23 @@ function VenueCard({ venue: v, distanceKm }: { venue: VenueSummary; distanceKm?:
  *
  * Not links: the whole card is the link to the venue, whose picker opens on
  * today with tomorrow one tap away.
+ *
+ * `now` is the list's clock (`useListClock`), not `new Date()` here: the
+ * server and the hydrating browser must leave out the same starts and say
+ * «утре» for the same ones, or React finds different markup.
  */
-function FreeStarts({ venue: v, starts }: { venue: VenueSummary; starts: string[] }) {
+function FreeStarts({
+  venue: v,
+  starts,
+  now,
+}: {
+  venue: VenueSummary;
+  starts: string[];
+  now: number;
+}) {
   const t = useTranslations('venues.free');
   const format = useFormatter();
-  const chips = freeStartChips(starts, v.timezone, new Date());
+  const chips = freeStartChips(starts, v.timezone, new Date(now));
 
   if (chips.length === 0) {
     return (

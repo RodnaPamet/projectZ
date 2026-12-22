@@ -123,6 +123,17 @@ describe('the club’s «Информация»', () => {
     },
   );
 
+  it('a refusal keeps the text the club wrote, so they can fix it', async () => {
+    saveClubDescriptionAction.mockResolvedValue({ ok: false, error: 'TOO_LONG' });
+    mount();
+    const field = screen.getByLabelText(t.club.label);
+    await userEvent.clear(field);
+    await userEvent.type(field, 'Нов текст');
+    await userEvent.click(within(field.closest('form')!).getByRole('button', { name: t.save }));
+    expect(await screen.findByText(t.error.TOO_LONG)).toBeInTheDocument();
+    expect(field).toHaveValue('Нов текст');
+  });
+
   it('a club with no venue yet still has its own description to write', () => {
     mount({ description: null, venues: [] });
     expect(screen.getByLabelText(t.club.label)).toHaveValue('');
@@ -198,6 +209,36 @@ describe('the club’s «Информация»', () => {
     // Only the day switched on: the others are closed, and send nothing.
     for (const d of [0, 1, 2, 4, 5, 6]) expect(data.get(`open-${d}`)).toBeNull();
     expect(data.getAll('amenity').sort()).toEqual(['FLOODLIGHTS', 'LOCKERS']);
+  });
+
+  // React resets a form after an action submit, and Radix's Checkbox and
+  // Switch answer a reset by going back to what they first mounted with. The
+  // card must keep what the club just set, after a save and after a refusal,
+  // or the next save quietly writes the old week back.
+  it.each([
+    ['saved', { ok: true }],
+    ['refused', { ok: false, error: 'HOURS_INVALID' }],
+  ] as const)('the ticks and days the club set stay set once %s', async (_, result) => {
+    saveVenueInfoAction.mockResolvedValue(result);
+    mount();
+    const form = venueForm('Лозенец');
+    await userEvent.click(within(form).getByRole('checkbox', { name: amenities.CAFE }));
+    await userEvent.click(within(form).getByRole('switch', { name: days['3'] }));
+    await userEvent.click(within(form).getByRole('button', { name: t.save }));
+    await waitFor(() => expect(saveVenueInfoAction).toHaveBeenCalledTimes(1));
+    await within(form).findByText(result.ok ? t.saved : t.error.HOURS_INVALID);
+
+    expect(within(form).getByRole('checkbox', { name: amenities.CAFE })).toBeChecked();
+    expect(within(form).getByRole('switch', { name: days['3'] })).toBeChecked();
+    expect(within(form).getByLabelText(t.venue.from.replace('{day}', days['3']))).toHaveValue(
+      '09:00',
+    );
+
+    await userEvent.click(within(form).getByRole('button', { name: t.save }));
+    await waitFor(() => expect(saveVenueInfoAction).toHaveBeenCalledTimes(2));
+    const again = saveVenueInfoAction.mock.calls[1]!.at(-1) as FormData;
+    expect(again.get('open-3')).toBe('on');
+    expect(again.getAll('amenity').sort()).toEqual(['CAFE', 'PARKING', 'SHOWERS']);
   });
 
   it('closing a day takes its hours off the form', async () => {

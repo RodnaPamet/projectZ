@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useId, useState } from 'react';
+import { startTransition, useActionState, useId, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import type { ClubInfo } from '@/app-layer/usecases/club-info';
@@ -31,6 +31,14 @@ import { saveClubDescriptionAction, saveVenueInfoAction, type InfoActionResult }
  * A venue's card also carries its opening hours and amenities (#667): a row
  * per day, Monday first, switched on for a day it opens with its from–to; and
  * a tick per amenity. One «Запазване» saves the whole card.
+ *
+ * That card submits through `onSubmit`, not `action`: React resets a form
+ * after an action submit, and Radix's Checkbox and Switch answer a reset by
+ * going back to the value they first mounted with. The club's ticks and days
+ * would snap back after every save (and every refusal), and the next save
+ * would quietly write the old week. The week and the ticks are keyed on what
+ * is stored instead, so they start again from the saved values once the page
+ * comes back revalidated.
  *
  * The name and the address are not here: the operator sets them, because they
  * feed the public address, the map and the search.
@@ -88,7 +96,16 @@ function ClubCard({
 
   return (
     <Card density="compact" elevation="flat" className="bg-bg-default" data-info-club>
-      <form action={save} className="gap-compact grid">
+      <form
+        className="gap-compact grid"
+        onSubmit={(e) => {
+          // As the venue's card: a reset after a refusal would throw away
+          // the text the club just wrote.
+          e.preventDefault();
+          const data = new FormData(e.currentTarget);
+          startTransition(() => save(data));
+        }}
+      >
         <FormField label={t('club.label')} description={t('club.hint', { max })}>
           <Textarea
             id={`${ids}-club`}
@@ -127,7 +144,15 @@ function VenueCard({
 
   return (
     <Card density="compact" elevation="flat" className="bg-bg-default" data-info-venue={venue.id}>
-      <form action={save} className="gap-compact grid">
+      <form
+        className="gap-compact grid"
+        onSubmit={(e) => {
+          // Not `action={save}`: see the note on `InfoBoard` about the reset.
+          e.preventDefault();
+          const data = new FormData(e.currentTarget);
+          startTransition(() => save(data));
+        }}
+      >
         <Heading level={3}>{venue.name}</Heading>
         <FormField label={t('venue.description')} description={t('venue.hint', { max })}>
           <Textarea
@@ -151,8 +176,8 @@ function VenueCard({
         </FormField>
         {/* Tells the action this form carries the week (see `facilitiesFromForm`). */}
         <input type="hidden" name="facilities" value="1" />
-        <HoursFields hours={venue.hours} />
-        <AmenityFields ticked={venue.amenities} />
+        <HoursFields key={JSON.stringify(venue.hours)} hours={venue.hours} />
+        <AmenityFields key={venue.amenities.join()} ticked={venue.amenities} />
         <Outcome state={state} pending={pending} />
         <div>
           <Button type="submit" variant="secondary" loading={pending}>

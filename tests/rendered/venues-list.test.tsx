@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { SWRConfig } from 'swr';
 
 import { VenueList, type VenueFilters } from '@/app/(public)/venues/VenueList';
@@ -322,6 +323,40 @@ describe('/venues — the free-time chips (#667)', () => {
     expect(screen.queryByTestId('venue-free')).toBeNull();
     expect(screen.queryByTestId('venue-free-none')).toBeNull();
     await act(tick);
+  });
+
+  // The server renders the chips by its clock; the browser hydrates them a
+  // moment later. Both must start from the server's `renderedAt`, or a start
+  // that passed in between makes different markup and React says so.
+  it('hydrates the chips the server rendered, then drops the start that passed', async () => {
+    const renderedAt = Date.parse('2026-12-22T14:20:00Z');
+    const card = venue({ nextFreeStarts: ['2026-12-22T14:30:00Z', '2026-12-22T16:00:00Z'] });
+    installFakeFetch(() => ok(page([card])));
+    const ui = withIntl(
+      <DataProvider>
+        <SWRConfig value={{ provider: () => new Map() }}>
+          <VenueList seed={page([card])} initialFilters={{}} renderedAt={renderedAt} />
+        </SWRConfig>
+      </DataProvider>,
+    );
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    // The server renders at 16:20 in Sofia; the browser hydrates at 17:00,
+    // after the 16:30 start.
+    jest.setSystemTime(renderedAt);
+    container.innerHTML = renderToString(ui);
+    jest.setSystemTime(NOW);
+    const recoverable = jest.fn();
+    render(ui, { container, hydrate: true, onRecoverableError: recoverable });
+
+    await act(tick);
+    expect(recoverable).not.toHaveBeenCalled();
+    const chips = screen.getByRole('list', { name: v.free.label });
+    expect(
+      within(chips)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['18:00']);
   });
 
   it('a start that has passed while the page was open is dropped', async () => {

@@ -18,6 +18,9 @@ import { WEEK_MONDAY_FIRST, type OpeningDay, type VenueAmenity } from '@/lib/ven
  * Display only, as the hours are everywhere: the slots above follow each
  * court's own hours.
  *
+ * The section has no name of its own: each half has its h2, and its list is
+ * labelled by it. Naming the section after one half misnamed the other.
+ *
  * A Server Component with no script: the same for everybody.
  */
 export async function VenueInfo({
@@ -42,7 +45,6 @@ export async function VenueInfo({
 
   return (
     <section
-      aria-label={hours.length > 0 ? t('hours') : t('amenities')}
       className="in-shell:px-0 grid gap-6 px-6 sm:grid-cols-2 md:px-0"
       data-testid="venue-info"
     >
