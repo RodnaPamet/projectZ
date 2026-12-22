@@ -48,6 +48,18 @@ describe('GET /api/v1/config (#621)', () => {
     });
   });
 
+  it('still answers the switches when the flag cannot be decided: a fault reads as false, not a 5xx', async () => {
+    modules.mockReturnValue({ openPlay: true, messaging: true, coaches: false, ranking: false });
+    assistant.mockRejectedValue(new Error('connection terminated'));
+    const { res, body } = await get();
+
+    expect(res.status).toBe(200);
+    expect(body.data).toEqual({
+      modules: { openPlay: true, messaging: true, coaches: false, ranking: false },
+      assistant: false,
+    });
+  });
+
   it('is not cached, so a switch shows on the next call after a restart', async () => {
     modules.mockReturnValue({ openPlay: false, messaging: false, coaches: false, ranking: false });
     expect((await get()).res.headers.get('cache-control')).toBe('private, no-store');

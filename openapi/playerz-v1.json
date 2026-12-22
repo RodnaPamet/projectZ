@@ -17935,8 +17935,8 @@
         "operationId": "getAppConfig",
         "summary": "Which modules are switched on, and whether the assistant is open to the caller",
         "tags": ["Config"],
-        "description": "**Public: no sign-in.** The product modules switched on in this deployment (#621). A module's routes answer whether it is on or not; the web hides one that is off, and a native client should too. Read it at launch and when the app returns to the foreground: a switch changes only on a restart, and the answer is not cached.\n\nA bearer is read when sent (a dead one reads as signed out): `assistant` (#708) says whether THIS caller may ask «Асистент», the same check POST /assistant/stream makes before it opens, so the app need not probe GET /me/assistant-memory. Per caller, so the answer stays `private, no-store`.",
-        "security": [],
+        "description": "**Public: no sign-in.** The product modules switched on in this deployment (#621). A module's routes answer whether it is on or not; the web hides one that is off, and a native client should too. Read it at launch and when the app returns to the foreground: a switch changes only on a restart, and the answer is not cached.\n\n**The bearer is optional, and it decides `assistant`** (#708): whether THIS caller may ask «Асистент», the same check POST /assistant/stream makes before it opens. A call without a bearer, or with a dead one, reads as signed out and always answers `false`, never 401. So a client must send its token to learn the real value; only then may it stop probing GET /me/assistant-memory (the phone: playerz-ios#151). Per caller, so the answer stays `private, no-store`. If the flag cannot be decided (a database fault), it is answered `false` and `modules` still comes back: this call does not fail because of the flag.",
+        "security": [{}, { "bearerAuth": [] }],
         "responses": {
           "200": {
             "description": "The switches.",
@@ -32842,7 +32842,7 @@
           },
           "assistant": {
             "type": "boolean",
-            "description": "«Асистент» is open to this caller (#708): `ASSISTANT_ENABLED` is on AND the caller is a playing account (player or coach). False signed out, for a club account, and while the feature is off. True means POST /assistant/stream will not answer `ASSISTANT_DISABLED` or `ASSISTANT_PLAYERS_ONLY`; show the launcher exactly when it is true."
+            "description": "«Асистент» is open to this caller (#708): `ASSISTANT_ENABLED` is on AND the caller is a playing account (player or coach). False for a call without a bearer or with a dead one (so send the token to learn the value), for a club account, while the feature is off, and when it could not be decided. True means POST /assistant/stream will not answer `ASSISTANT_DISABLED` or `ASSISTANT_PLAYERS_ONLY`; show the launcher exactly when it is true."
           }
         }
       },

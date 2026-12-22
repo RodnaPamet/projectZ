@@ -90,4 +90,32 @@ describe('GET /api/v1/config: the assistant flag (#708)', () => {
     // The player beside it is unaffected: the flag is the caller's own.
     expect((await get(player)).body.data.assistant).toBe(true);
   });
+
+  it('a coach account, with the assistant on: true, as a coach plays too', async () => {
+    const coachUser = await asAppSuperuser(db, (tx) =>
+      tx.user.create({
+        data: {
+          email: `cfg-coach-${Math.random().toString(36).slice(2, 10)}@playerz.test`,
+          name: 'Треньор',
+          passwordHash: null,
+          accountKind: 'COACH',
+        },
+        select: { id: true },
+      }),
+    );
+    const coach = await signInAs(db, { userId: coachUser.id, memberships: [] });
+    expect((await get(coach)).body.data.assistant).toBe(true);
+  });
+
+  it('a revoked bearer: signed out, so 200 and false, never a 401', async () => {
+    expect((await get(player)).body.data.assistant).toBe(true);
+    // The token still decrypts; `checkSession` is what says no, as after
+    // "sign out everywhere".
+    await asAppSuperuser(db, (tx) =>
+      tx.user.update({ where: { id: player.userId }, data: { sessionVersion: { increment: 1 } } }),
+    );
+    const { res, body } = await get(player);
+    expect(res.status).toBe(200);
+    expect(body.data.assistant).toBe(false);
+  });
 });

@@ -82,7 +82,9 @@ export async function prepareAsk(userId: string): Promise<{ locale: AssistantLoc
  *
  * Signed out → false: the stream answers 401 before either check. Off → false
  * without a database read. Anything else `prepareAsk` throws is a real fault
- * and propagates, never a quiet "off".
+ * and propagates, never a quiet "off" here: the caller decides what a fault
+ * means. GET /config logs it and answers false, so its module switches still
+ * arrive.
  */
 export async function assistantAvailableTo(userId: string | null): Promise<boolean> {
   if (!userId || !assistantEnabled()) return false;

@@ -63,7 +63,10 @@ Whether to show the launcher is `assistant` in `GET /api/v1/config` (#708):
 true when the assistant is on AND the caller is a playing account, false
 signed out. It is the stream's own check (`assistantAvailableTo` calls
 `prepareAsk`), so it is false for a club account, which the memory route
-alone would have answered 200.
+alone would have answered 200. It is read from the bearer the call carries:
+without one it is always false, so the phone keeps its memory probe until it
+sends its token to `/config` (playerz-ios#151). A fault deciding it is logged
+and answered false; `modules` still comes back.
 
 ## The memory rules
 
