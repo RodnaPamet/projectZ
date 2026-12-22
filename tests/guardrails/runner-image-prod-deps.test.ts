@@ -16,9 +16,12 @@ import { globSync, readFileSync } from 'node:fs';
  *     devDependency back, and the image still starts, so nothing else notices;
  *   - a prune in `builder` itself would take tsx from playerz-migrator, the
  *     `--target builder` image every runbook runs its scripts in;
- *   - a runbook line that runs `npx`/`node`/`tsx` in the RUNTIME image fails
- *     at 03:00: it has no npm, no npx and no devDependencies. Those belong in
- *     playerz-migrator.
+ *   - a runbook line that runs `npx`, `npm` or `tsx` in the RUNTIME image
+ *     fails at 03:00: it has no npm, no npx and no devDependencies. Nor does
+ *     `node scripts/...`: node and the production packages are there, but
+ *     scripts/ is never copied into the runner. Those belong in
+ *     playerz-migrator. A plain `node -e "..."` against the production
+ *     packages works there, so it passes.
  */
 
 const DOCKERFILE = readFileSync('Dockerfile', 'utf8');
@@ -43,11 +46,35 @@ function nodeModulesSources(stage: string): string[] {
 
 /**
  * A command run in the runtime image, by tag (`docker run … playerz:local npx …`)
- * or in its container (`docker exec playerz-app npx …`): the one place it
- * cannot work.
+ * or in its container (`docker exec playerz-app npx …`), that cannot work
+ * there: npx, npm or tsx, or node running a file from scripts/.
  */
 const RUNS_IN_RUNTIME_IMAGE =
-  /\b(?:playerz:[\w.-]+|playerz(?:-staging)?-app)\s+(?:npx|npm|node|tsx)\b/;
+  /\b(?:playerz:[\w.-]+|playerz(?:-staging)?-app)\s+(?:(?:npx|npm|tsx)\b|node\b[^\n]*?\bscripts\/)/;
+
+/**
+ * A file's commands one per line, a backslash-continued command joined into
+ * one, so `playerz:local \` above `npx tsx …` is read as the one command it
+ * is. Each keeps the line number it starts on.
+ */
+function logicalLines(src: string): { line: string; n: number }[] {
+  const out: { line: string; n: number }[] = [];
+  let pending: { line: string; n: number } | null = null;
+  for (const [i, raw] of src.split('\n').entries()) {
+    const text = raw.trim();
+    const continues = text.endsWith('\\');
+    const part = continues ? text.slice(0, -1).trimEnd() : text;
+    pending = pending
+      ? { line: `${pending.line} ${part}`, n: pending.n }
+      : { line: part, n: i + 1 };
+    if (!continues) {
+      out.push(pending);
+      pending = null;
+    }
+  }
+  if (pending) out.push(pending);
+  return out;
+}
 
 describe('the runner image carries production dependencies only', () => {
   const byName = stages(DOCKERFILE);
@@ -73,7 +100,7 @@ describe('the runner image carries production dependencies only', () => {
     expect(byName.get('builder') ?? '').not.toMatch(/npm prune|--omit=dev/);
   });
 
-  it('no doc or ops script runs npx, npm, node or tsx in the runtime image', () => {
+  it('no doc or ops script runs npx, npm, tsx or a script in the runtime image', () => {
     const docs = [
       ...globSync('docs/**/*.md'),
       ...globSync('*.md'),
@@ -82,9 +109,7 @@ describe('the runner image carries production dependencies only', () => {
     ];
     expect(docs.length).toBeGreaterThan(10);
     const offending = docs.flatMap((file) =>
-      readFileSync(file, 'utf8')
-        .split('\n')
-        .map((line, i) => ({ line: line.trim(), n: i + 1 }))
+      logicalLines(readFileSync(file, 'utf8'))
         .filter(({ line }) => RUNS_IN_RUNTIME_IMAGE.test(line))
         .map(({ line, n }) => `${file}:${n}: ${line}`),
     );
@@ -105,7 +130,21 @@ describe('the runner image carries production dependencies only', () => {
     expect(RUNS_IN_RUNTIME_IMAGE.test('sudo docker exec playerz-app npx prisma migrate')).toBe(
       true,
     );
+    expect(RUNS_IN_RUNTIME_IMAGE.test('docker exec playerz-app node -e "require(\'sharp\')"')).toBe(
+      false,
+    );
     expect(RUNS_IN_RUNTIME_IMAGE.test('playerz-migrator:local npx tsx scripts/x.ts')).toBe(false);
     expect(RUNS_IN_RUNTIME_IMAGE.test('sudo docker tag playerz:staging playerz:local')).toBe(false);
+
+    // A command split over lines is read whole, from the line it starts on.
+    const split = logicalLines(
+      'sudo docker run --rm \\\n  --env-file .env \\\n  playerz:local \\\n  npx tsx scripts/x.ts\necho done\n',
+    );
+    expect(split[0]).toEqual({
+      line: 'sudo docker run --rm --env-file .env playerz:local npx tsx scripts/x.ts',
+      n: 1,
+    });
+    expect(split[1]).toEqual({ line: 'echo done', n: 5 });
+    expect(RUNS_IN_RUNTIME_IMAGE.test(split[0].line)).toBe(true);
   });
 });

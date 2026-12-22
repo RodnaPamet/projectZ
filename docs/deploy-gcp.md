@@ -146,9 +146,13 @@ cd /opt/playerz && sudo docker compose -f docker-compose.prod.yml up -d --force-
 So a command from a runbook that needs `npx`, `tsx` or any devDependency goes
 to `playerz-migrator`, never to `docker exec playerz-app`. The cron sweeps need
 neither: they are alpine containers that POST to the app's `/api/cron/*` routes.
-`tests/guardrails/runner-image-prod-deps.test.ts` fails the build for a runner
-that copies node_modules from anywhere but `prod-deps`, and for a doc that runs
-`npx`/`node`/`tsx` in a `playerz:` tag.
+`tests/guardrails/runner-image-prod-deps.test.ts` fails the test suite for a
+runner that copies node_modules from anywhere but `prod-deps`, and for a doc
+that runs `npx`, `npm`, `tsx` or `node scripts/…` in a `playerz:` tag or in
+`playerz-app` (scripts/ is not copied into the runner; `node -e` against the
+production packages works there). CI's trivy job also starts the image it
+builds and waits for `/api/health`, so a runtime package left in
+devDependencies fails the PR, not production.
 
 Measured locally on 2026-12-23 (linux/arm64): the runtime image went from 2.23
 to 1.99 GB, node_modules from 1.4 to 1.2 GB, 735 packages fewer, jest, jsdom

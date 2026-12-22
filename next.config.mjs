@@ -16,8 +16,12 @@ const nextConfig = {
   // P06 lands them. Revisit once the route tree is real.
   typedRoutes: false,
   // Loaded from node_modules at runtime rather than bundled (#366): the GCS
-  // client resolves its own files and protobufs relative to its package, and
-  // the runtime image ships the whole node_modules anyway. sharp is on Next's
+  // client resolves its own files and protobufs relative to its package. The
+  // runtime image ships the production node_modules (the Dockerfile's
+  // prod-deps stage, #781), which has it because it is in `dependencies`. So
+  // every package listed here must stay in `dependencies`: one moved to
+  // devDependencies is pruned from the image and the server fails where it
+  // first loads it (CI's "Smoke-start the image" loads it). sharp is on Next's
   // built-in list already.
   serverExternalPackages: ['@google-cloud/storage'],
   experimental: {

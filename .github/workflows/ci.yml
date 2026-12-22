@@ -707,6 +707,47 @@ jobs:
         if: needs.preflight.outputs.has_docker == 'true'
         run: docker build -t playerz:ci .
 
+      # ── Does the pruned image start? (#781) ─────────────────────────
+      #
+      # The runner carries production dependencies only (the prod-deps stage).
+      # Before that, the whole node_modules hid a missing runtime package; now
+      # a package Next loads from node_modules at runtime (its own external
+      # list, plus serverExternalPackages in next.config.mjs) that sits in
+      # devDependencies would first fail when production starts. The guardrail
+      # (tests/guardrails/runner-image-prod-deps.test.ts) reads the Dockerfile's
+      # text; this runs what it built.
+      #
+      # Two checks. The runtime packages load in the image as it ships, and
+      # `next start` answers /api/health. The database URL points at a port
+      # nothing listens on: liveness never touches Postgres, and the startup
+      # role check logs an unreachable database and yields
+      # (src/lib/db/assert-least-privilege.ts), so the server still comes up.
+      - name: Smoke-start the image
+        if: needs.preflight.outputs.has_docker == 'true'
+        env:
+          SMOKE_DATABASE_URL: 'postgresql://smoke:smoke@127.0.0.1:1/smoke' # pragma: allowlist secret
+        run: |
+          docker run --rm --entrypoint node playerz:ci -e "
+            for (const m of ['next', '@prisma/client', '@prisma/adapter-pg', 'sharp', '@google-cloud/storage', 'pino']) require(m);
+            console.log('runtime packages load');
+          "
+          docker run -d --name smoke \
+            -e SKIP_ENV_VALIDATION=1 \
+            -e DATABASE_URL="$SMOKE_DATABASE_URL" \
+            -p 127.0.0.1:3000:3000 playerz:ci
+          ok=0
+          for _ in $(seq 1 30); do
+            if curl -fsS --max-time 3 http://127.0.0.1:3000/api/health; then ok=1; break; fi
+            sleep 2
+          done
+          echo
+          docker logs smoke
+          docker rm -f smoke >/dev/null
+          if [ "$ok" != 1 ]; then
+            echo "::error::playerz:ci did not answer /api/health within 60 s; its log is above."
+            exit 1
+          fi
+
       - name: Trivy IMAGE scan (CRITICAL/HIGH blocks merge)
         if: needs.preflight.outputs.has_docker == 'true'
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
