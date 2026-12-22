@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 
-import type { SportType } from '@prisma/client';
+import { SportType } from '@prisma/client';
 
 import { prismaTestClient, resetDatabase, seedTenant, seedVenue } from '../helpers/db';
 import { asAppSuperuser } from '../helpers/rls';
@@ -80,5 +80,25 @@ describe('P103 fills a club’s sports from its courts', () => {
     expect(await sportsOf(club.tenantId)).toEqual(['TENNIS', 'PADEL', 'KARTING']);
     expect(await sportsOf(set.tenantId)).toEqual(['SQUASH']);
     expect(await sportsOf(bare.tenantId)).toEqual([]);
+  });
+
+  it('in the order the app writes, not the order Postgres added the enum’s values', async () => {
+    // Postgres sorts FOOTBALL5 (p04) before TABLE_TENNIS (added later); the
+    // schema, and so the app, puts TABLE_TENNIS first.
+    const club = await seedTenant({}, db);
+    // A PADEL court, then a football pitch and a table.
+    const { venueId } = await seedVenue(club.tenantId, {}, db);
+    await court(club.tenantId, venueId, 'FOOTBALL5', 'Pitch 1');
+    await court(club.tenantId, venueId, 'TABLE_TENNIS', 'Table 1');
+
+    // Every sport, newest first: the migration's list is the whole enum.
+    const all = await seedTenant({}, db);
+    const { venueId: allVenue } = await seedVenue(all.tenantId, {}, db);
+    const sports = Object.values(SportType);
+    for (const sport of [...sports].reverse()) await court(all.tenantId, allVenue, sport, sport);
+
+    runMigration();
+    expect(await sportsOf(club.tenantId)).toEqual(['PADEL', 'TABLE_TENNIS', 'FOOTBALL5']);
+    expect(await sportsOf(all.tenantId)).toEqual(sports);
   });
 });

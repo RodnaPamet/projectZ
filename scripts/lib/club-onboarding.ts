@@ -672,7 +672,8 @@ async function walk(db: PrismaClient, spec: ClubSpec, opts: WalkOptions): Promis
         specBps === undefined ? undefined : bpsToPercent(specBps),
       ],
       ['feeStartsOn', effectiveFeeStartsOn(org.feeStartsOn, org.createdAt), c.feeStartsOn],
-      ['sports', org.sports.join(', '), c.sports ? sports.join(', ') : undefined],
+      // As a set: a list stored in another order is the same sports.
+      ['sports', inSportOrder(org.sports).join(', '), c.sports ? sports.join(', ') : undefined],
     ]);
     if (diffs.length > 0) {
       const label = `club ${org.name} (${c.slug})`;

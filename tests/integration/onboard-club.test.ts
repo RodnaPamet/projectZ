@@ -308,6 +308,21 @@ describe('the club’s sports (#724)', () => {
     const org = await db.venueOrg.findUniqueOrThrow({ where: { slug: SLUG } });
     expect(org.sports).toEqual(['TENNIS', 'PADEL', 'FOOTBALL5', 'KARTING']);
   });
+
+  it('the same sports stored in another order are no change', async () => {
+    const spec = exampleSpec((raw) => {
+      raw.club.sports = ['TENNIS', 'PADEL', 'FOOTBALL5', 'TABLE_TENNIS'];
+    });
+    await onboardClub(db, spec);
+    // In Postgres's enum order, FOOTBALL5 before TABLE_TENNIS: the app writes
+    // TABLE_TENNIS first, but a list stored otherwise is the same sports.
+    await db.venueOrg.update({
+      where: { slug: SLUG },
+      data: { sports: ['TENNIS', 'PADEL', 'FOOTBALL5', 'TABLE_TENNIS'] },
+    });
+
+    expect((await onboardClub(db, spec)).outcome).toBe('no-op');
+  });
 });
 
 describe('re-running the spec', () => {
