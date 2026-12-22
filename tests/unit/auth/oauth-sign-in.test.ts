@@ -325,8 +325,22 @@ describe('Facebook sign-in (#361)', () => {
           userId: 'app-user-1',
           stored: EARLIER,
           picture: PICTURE,
+          providerPictureOff: false,
           save: expect.any(Function),
         },
+        STORAGE,
+      );
+    });
+
+    it('nothing is copied once the person chose their own picture or removed it (#668)', async () => {
+      upsert.mockResolvedValue({
+        id: 'app-user-1',
+        avatarUrl: null,
+        providerPictureOffAt: new Date('2026-12-22T10:00:00Z'),
+      });
+      await signIn(facebook());
+      expect(syncAvatarAtSignIn).toHaveBeenCalledWith(
+        expect.objectContaining({ stored: null, providerPictureOff: true }),
         STORAGE,
       );
     });
@@ -348,7 +362,13 @@ describe('Facebook sign-in (#361)', () => {
 
       await expect(save(KEY)).resolves.toBe(true);
       expect(updateMany).toHaveBeenCalledWith({
-        where: { id: 'app-user-1', avatarUrl: GOOGLE_PICTURE, deletedAt: null },
+        // An upload or a removal during the copy wins (#668).
+        where: {
+          id: 'app-user-1',
+          avatarUrl: GOOGLE_PICTURE,
+          providerPictureOffAt: null,
+          deletedAt: null,
+        },
         data: { avatarUrl: KEY },
       });
       updateMany.mockResolvedValue({ count: 0 });

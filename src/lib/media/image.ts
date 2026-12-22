@@ -168,22 +168,27 @@ async function checkedSize(
 export const AVATAR_SIZE = 256;
 
 /**
- * A profile picture as we keep it (#458): one square WebP, at most
+ * A profile picture as we keep it (#458, #668): one square WebP, at most
  * `AVATAR_SIZE` a side, cropped to the centre and never enlarged, re-encoded
  * from pixels, so no metadata of the original survives. The same format and
  * pixel checks as an upload, and one decode at a time with them; no minimum
  * size, since a provider's picture can be 50 px.
+ *
+ * Square at every size: a picture smaller than `AVATAR_SIZE` is cropped to
+ * its shorter side. `withoutEnlargement` alone would leave a 120×90 upload
+ * 120×90, since sharp then skips the resize, and the crop with it (#668).
  */
 export async function processAvatar(input: Buffer): Promise<Buffer> {
   if (input.length > MAX_UPLOAD_BYTES) throw new ImageRejectedError('TOO_LARGE');
   const format = sniffImageFormat(input);
   if (!format) throw new ImageRejectedError('UNSUPPORTED_TYPE');
   return serially(async () => {
-    await checkedSize(input, format);
+    const { width, height } = await checkedSize(input, format);
+    const side = Math.max(1, Math.min(AVATAR_SIZE, width, height));
     try {
       return await decoder(input)
         .rotate()
-        .resize(AVATAR_SIZE, AVATAR_SIZE, { fit: 'cover', withoutEnlargement: true })
+        .resize(side, side, { fit: 'cover' })
         .webp({ quality: 80, effort: 4 })
         .toBuffer();
     } catch {

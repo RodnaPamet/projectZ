@@ -64,7 +64,7 @@ export async function resolveProviderAccount(input: ProviderSignIn): Promise<{ u
         accountKind: null,
       },
       update: {},
-      select: { id: true, avatarUrl: true },
+      select: { id: true, avatarUrl: true, providerPictureOffAt: true },
     }),
   );
 
@@ -76,7 +76,9 @@ export async function resolveProviderAccount(input: ProviderSignIn): Promise<{ u
   // The first sign-in copies it; a Facebook sign-in re-reads Facebook's, since
   // it may have changed; nothing replaces a picture from the other provider
   // (`copiesAvatar`). Saved only over the value read above, so two sign-ins
-  // racing cannot write over each other.
+  // racing cannot write over each other. Nothing at all once the person has
+  // uploaded or removed a picture themselves (#668, `providerPictureOffAt`),
+  // and the save checks that again, so an upload during the copy wins.
   //
   // Contained: a picture is not worth failing a sign-in over, and one that was
   // not copied leaves the initials. `syncAvatarAtSignIn` never throws; loading
@@ -90,11 +92,17 @@ export async function resolveProviderAccount(input: ProviderSignIn): Promise<{ u
         userId: row.id,
         stored: row.avatarUrl,
         picture: input.picture,
+        providerPictureOff: Boolean(row.providerPictureOffAt),
         save: async (avatarUrl) =>
           (
             await runAsSuperuser((db) =>
               db.user.updateMany({
-                where: { id: row.id, avatarUrl: row.avatarUrl, deletedAt: null },
+                where: {
+                  id: row.id,
+                  avatarUrl: row.avatarUrl,
+                  providerPictureOffAt: null,
+                  deletedAt: null,
+                },
                 data: { avatarUrl: ownAvatar(avatarUrl) },
               }),
             )

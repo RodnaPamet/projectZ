@@ -7,6 +7,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { CardListSkeleton } from '@/components/loading/shapes';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
+import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { InlineNotice } from '@/components/ui/inline-notice';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -24,7 +25,8 @@ import { StepUpForm } from '../StepUpForm';
 
 /**
  * The moderation queue: reviews, (#375) reported messages and conversations,
- * and (#715) notices of illegal content from anyone, oldest first.
+ * (#715) notices of illegal content from anyone, and (#668) reported profile
+ * pictures, oldest first.
  *
  * ═══ IT CALLS THE PLATFORM API, AND HOLDS NOTHING ITSELF ═══
  *
@@ -145,7 +147,20 @@ interface NoticeCaseItem {
   };
 }
 
-type CaseItem = ReviewCaseItem | CoachReviewCaseItem | ChatCaseItem | NoticeCaseItem;
+/** A reported profile picture (#668): the picture as it is now, and the player. */
+interface PictureCaseItem {
+  subject: 'PROFILE';
+  caseId: string;
+  reason: string;
+  openedAt: string;
+  player: { id: string; name: string | null; deleted: boolean };
+  pictureUrl: string | null;
+  pictureSource: string | null;
+  reports: Array<{ reason: string; at: string }>;
+}
+
+type CaseItem =
+  ReviewCaseItem | CoachReviewCaseItem | ChatCaseItem | NoticeCaseItem | PictureCaseItem;
 
 const isReviewCase = (item: CaseItem): item is ReviewCaseItem | CoachReviewCaseItem =>
   item.subject === 'REVIEW' || item.subject === 'COACH_REVIEW';
@@ -229,7 +244,8 @@ export function ModerationQueue() {
   >({
     // A review's decision moves a venue's (or a coach's) rating; a message's
     // does not, and has its own route so the audit row names it (#375); a
-    // notice's tells its sender, and has its own too (#715).
+    // notice's tells its sender, and has its own too (#715). A reported
+    // picture (#668) is decided on the message route.
     url: ({ caseId, subject }) =>
       subject === 'REVIEW' || subject === 'COACH_REVIEW'
         ? V1.resolveCase(caseId)
@@ -364,6 +380,16 @@ export function ModerationQueue() {
             {items.map((item) =>
               isNoticeCase(item) ? (
                 <NoticeCaseCard
+                  key={item.caseId}
+                  item={item}
+                  note={notes[item.caseId] ?? ''}
+                  onNote={(v) => setNotes((prev) => ({ ...prev, [item.caseId]: v }))}
+                  error={cardErrors[item.caseId] ?? null}
+                  onDecide={(decision) => void decide(item, decision)}
+                />
+              ) : item.subject === 'PROFILE' ? (
+                // Decided on the message-case route, with no rule for the author.
+                <PictureCaseCard
                   key={item.caseId}
                   item={item}
                   note={notes[item.caseId] ?? ''}
@@ -817,6 +843,114 @@ function NoticeCaseCard({
             onClick={() => onDecide('REJECT')}
           >
             {tNotice('removed')}
+          </Button>
+        </div>
+        {error && <InlineNotice variant="error">{t(`error.${error}` as never)}</InlineNotice>}
+      </div>
+    </li>
+  );
+}
+
+/**
+ * A reported profile picture (#668): the picture as the player shows it now,
+ * their name, and what the reports said — never who reported. «Остави» keeps
+ * it; «Премахни снимката» removes it, the initials show, and no sign-in brings
+ * the Google or Facebook picture back.
+ */
+function PictureCaseCard({
+  item,
+  note,
+  onNote,
+  error,
+  onDecide,
+}: {
+  item: PictureCaseItem;
+  note: string;
+  onNote: (note: string) => void;
+  error: string | null;
+  onDecide: (decision: Decision) => void;
+}) {
+  const t = useTranslations('platform.moderation');
+  const tChat = useTranslations('platform.moderation.chat');
+  const tPicture = useTranslations('platform.moderation.picture');
+  const tCommon = useTranslations('common');
+  const format = useFormatter();
+  const noteReady = note.trim().length >= MIN_REASON;
+  const noteId = `note-${item.caseId}`;
+  const who = item.player.deleted ? tCommon('deletedUser') : (item.player.name ?? tChat('unnamed'));
+  const opened = format.dateTime(new Date(item.openedAt), {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: QUEUE_TIME_ZONE,
+  });
+
+  return (
+    <li
+      className="border-border-subtle bg-bg-default rounded-lg border p-4"
+      data-testid="moderation-picture-case"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-content-emphasis font-medium">{tPicture('title')}</p>
+          <p className="text-content-muted text-sm">
+            {who} · {t('opened', { when: opened })}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          <StatusBadge variant="warning">{t('flag.user_report')}</StatusBadge>
+          {item.pictureSource === 'upload' ? (
+            <StatusBadge variant="neutral">{tPicture('uploaded')}</StatusBadge>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="mt-3 flex items-center gap-3">
+        {item.pictureUrl ? (
+          <InitialsAvatar value={who} size="lg" imageUrl={item.pictureUrl} className="h-32 w-32" />
+        ) : (
+          <p className="text-content-muted text-sm italic" data-testid="moderation-picture-gone">
+            {tPicture('gone')}
+          </p>
+        )}
+      </div>
+
+      <ul className="mt-3 grid gap-1" aria-label={tChat('reportsLabel')}>
+        {item.reports.map((r, i) => {
+          const { category, words } = splitReport(r.reason);
+          return (
+            <li key={i} className="text-content-default text-sm">
+              <span className="font-medium">
+                {REPORT_CATEGORIES.has(category)
+                  ? tChat(`reason.${category}` as never)
+                  : tChat('reason.other')}
+              </span>
+              {words ? <span className="text-content-muted"> — {words}</span> : null}
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="border-border-subtle mt-4 grid gap-1.5 border-t pt-3">
+        <Label htmlFor={noteId}>{t('note.label')}</Label>
+        <Textarea
+          id={noteId}
+          rows={2}
+          value={note}
+          onChange={(e) => onNote(e.target.value)}
+          maxLength={500}
+        />
+        <p className="text-content-muted text-sm">{t('note.hint', { min: MIN_REASON })}</p>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" disabled={!noteReady} onClick={() => onDecide('APPROVE')}>
+            {tChat('keep')}
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={!noteReady}
+            onClick={() => onDecide('REJECT')}
+          >
+            {tPicture('remove')}
           </Button>
         </div>
         {error && <InlineNotice variant="error">{t(`error.${error}` as never)}</InlineNotice>}

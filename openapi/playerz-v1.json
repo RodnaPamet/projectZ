@@ -10463,7 +10463,7 @@
         "operationId": "resolvePlatformMessageCase",
         "summary": "Decide a reported message or conversation",
         "tags": ["Platform"],
-        "description": "A moderator decides a reported message or conversation (#375). `APPROVE` keeps it; `REJECT` removes the message (a tombstone keeps its place) or closes the conversation for both sides, for good. Same capability (REVIEW_MODERATE), step-up and note as deciding a review; the audit row is PLATFORM_MESSAGE_APPROVED or _REJECTED. A review case is `404 CASE_NOT_FOUND` here.",
+        "description": "A moderator decides a reported message or conversation (#375). `APPROVE` keeps it; `REJECT` removes the message (a tombstone keeps its place) or closes the conversation for both sides, for good; for a game's note it clears the note; for a player's picture (#668) it removes the picture, and no sign-in copies the provider's picture again. Same capability (REVIEW_MODERATE), step-up and note as deciding a review; the audit row is PLATFORM_MESSAGE_APPROVED or _REJECTED. A review case is `404 CASE_NOT_FOUND` here.",
         "security": [
           {
             "bearerAuth": []
@@ -21925,6 +21925,346 @@
           }
         }
       }
+    },
+    "/me/avatar": {
+      "put": {
+        "operationId": "uploadMyAvatar",
+        "summary": "Upload my profile picture",
+        "tags": ["Me"],
+        "description": "The player's own picture (#668), shown at once wherever `avatarUrl` is. A JPEG, PNG or WebP picture, 8 MB at most, accepted by what its first bytes say it is, never by its name or the type the client claimed. HEIC is not converted: send JPEG (iOS converts a picked photo when asked for one). The server keeps one square WebP of it, centre-cropped, at most 256 px a side and never enlarged, re-encoded from pixels with none of the original's metadata (EXIF, GPS).\n\nA new upload replaces the picture before it, a sign-in provider's copy included. From then on no Google or Facebook sign-in copies the provider's picture over it. Other players can report it (`POST /players/{id}/avatar/report`), and a moderator can remove it.\n\nOversized bodies are refused without being buffered. Rate limited twice: 30 uploads per 10 minutes per client address, and 10 an hour per account.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["file"],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "The picture: JPEG, PNG or WebP."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved. The picture's URL.",
+            "headers": {
+              "X-API-Version": {
+                "description": "Contract version marker. Stamped on every v1 response, success included.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "x-request-id": {
+                "description": "Correlation id; matches `error.requestId` on failures and the id in the server logs.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyAvatarEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`PICTURE_REFUSED` — `details.reason` says why: `EMPTY`, `TOO_LARGE` (over 8 MB), `UNSUPPORTED_TYPE` (not multipart, no `file`, or not a JPEG, PNG or WebP by its content), `TOO_MANY_PIXELS` (over 50 megapixels), `UNREADABLE` (the file does not decode, a HEIC among them).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` — no token, or a revoked or superseded session. The edge lets this path through, because it names no club, and the handler refuses it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`VIEWER_CHANGED` — web only: the `x-playerz-viewer` header names a different user from the live session's. Nothing was read or written. A native client never sends the header and never sees this; see openapi/NOTES.md.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED` — 30 uploads per 10 minutes from this client address, or 10 an hour for this account. The wait is in `Retry-After` when the address budget is spent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL`. The message is generic; the detail is in the server log under `x-request-id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`MEDIA_NOT_CONFIGURED` — picture uploads are not set up on this server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "removeMyAvatar",
+        "summary": "Remove my profile picture",
+        "tags": ["Me"],
+        "description": "Removes the picture (#668): `avatarUrl` is null and the initials show. A sign-in provider's picture is NOT fetched again: from now on no Google or Facebook sign-in copies it. With no picture there, nothing changes and the answer is still 200.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Removed. `avatarUrl` is null.",
+            "headers": {
+              "X-API-Version": {
+                "description": "Contract version marker. Stamped on every v1 response, success included.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "x-request-id": {
+                "description": "Correlation id; matches `error.requestId` on failures and the id in the server logs.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyAvatarEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` — no token, or a revoked or superseded session. The edge lets this path through, because it names no club, and the handler refuses it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`VIEWER_CHANGED` — web only: the `x-playerz-viewer` header names a different user from the live session's. Nothing was read or written. A native client never sends the header and never sees this; see openapi/NOTES.md.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Code `RATE_LIMITED`. 60 mutations per 60 seconds, keyed by client IP and shared across all v1 mutations from that IP. The body is the canonical `Error` envelope and omits `error.requestId`; the wait is in the `Retry-After` header.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying, minimum 1.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Requests permitted per window (60).",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Always `0` on this response.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Reset": {
+                "description": "Unix epoch seconds at which the window resets.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL`. The message is generic; the detail is in the server log under `x-request-id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/players/{id}/avatar/report": {
+      "post": {
+        "operationId": "reportPlayerAvatar",
+        "summary": "Report a player's profile picture.",
+        "description": "A signed-in player reports another player's picture (#668), as a message is reported: a `reason`, and `details` in their own words if they want. Only a player whose card the caller is shown (`GET /players/{id}`) can be reported. The report joins the platform's moderation queue: one open case per player however many people report them. The player is not told, and the moderator never learns who reported. Reporting the same picture again is not an error.\n\nA moderator can remove the picture; the player's account is untouched.",
+        "tags": ["Messages"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The player's id, as `PlayerCard.userId`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Filed. One case per subject however many report it; reporting twice is one report.",
+            "headers": {
+              "X-API-Version": {
+                "description": "Contract version marker. Stamped on every v1 response, success included.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "x-request-id": {
+                "description": "Correlation id; matches `error.requestId` on failures and the id in the server logs.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportedEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`REPORT_OWN_PICTURE` — the picture is the caller's own. `BAD_REQUEST` — the body fails the `.strict()` schema, or the id is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` — no token, or a token whose session has been revoked or superseded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`PLAYER_ACCOUNT_REQUIRED` — a club account, or one that has not chosen its kind.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`PLAYER_NOT_FOUND` — nobody the caller is shown the card of (as `GET /players/{id}`). `PICTURE_NOT_FOUND` — the player shows no picture.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL`. The message is generic; the detail is in the server log under `x-request-id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED` — 10 reports of pictures a day per account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -23495,7 +23835,7 @@
       },
       "PlatformModerationCase": {
         "title": "PlatformModerationCase",
-        "description": "One open case: a review of a venue or (#551) of a coach, (#375) a reported message or conversation, or (#715) a notice of illegal content from the public form. `subject` says which.",
+        "description": "One open case: a review of a venue or (#551) of a coach, (#375) a reported message or conversation, (#715) a notice of illegal content from the public form, or (#668) a reported profile picture. `subject` says which.",
         "oneOf": [
           {
             "$ref": "#/components/schemas/PlatformModerationReviewCase"
@@ -23508,6 +23848,9 @@
           },
           {
             "$ref": "#/components/schemas/PlatformModerationNoticeCase"
+          },
+          {
+            "$ref": "#/components/schemas/PlatformModerationPictureCase"
           }
         ],
         "discriminator": {
@@ -23688,7 +24031,7 @@
           },
           "avatarUrl": {
             "type": ["string", "null"],
-            "description": "Our copy of the sign-in provider's picture (Google, Facebook), served from our media bucket (#458), or null: show the initials. Not writable: it comes with the sign-in."
+            "description": "The profile picture, served from our media bucket (#458), or null: show the initials. The player's own upload (#668), or our copy of the sign-in provider's picture (Google, Facebook). Set with `PUT /me/avatar`, removed with `DELETE /me/avatar`."
           },
           "locale": {
             "type": "string",
@@ -27458,6 +27801,10 @@
                 "type": "integer",
                 "minimum": 0,
                 "description": "People in the chat now."
+              },
+              "logoUrl": {
+                "type": ["string", "null"],
+                "description": "The logo of the club whose venue it is (#668); null when it has none. Optional: older servers leave it out."
               }
             }
           },
@@ -28234,7 +28581,8 @@
           },
           "removed": {
             "type": ["string", "null"],
-            "enum": ["message", "conversation", null]
+            "enum": ["message", "conversation", "note", "picture", null],
+            "description": "What the decision removed: a message, a conversation (closed), a game's note (#526), a player's picture (#668), or nothing (`APPROVE`)."
           }
         }
       },
@@ -35679,6 +36027,99 @@
             "pattern": "^\\d{2}:\\d{2}$",
             "description": "`HH:MM`, after `open`, on the quarter hour. `24:00` means open until midnight.",
             "examples": ["22:00"]
+          }
+        }
+      },
+      "MyAvatar": {
+        "type": "object",
+        "title": "MyAvatar",
+        "required": ["avatarUrl"],
+        "properties": {
+          "avatarUrl": {
+            "type": ["string", "null"],
+            "description": "The picture as `Me.avatarUrl` now shows it, from our media bucket; null: show the initials."
+          }
+        }
+      },
+      "MyAvatarEnvelope": {
+        "type": "object",
+        "title": "MyAvatarEnvelope",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MyAvatar"
+          }
+        }
+      },
+      "PlatformModerationPictureCase": {
+        "type": "object",
+        "title": "PlatformModerationPictureCase",
+        "description": "A reported profile picture (#668): the player, the picture AS IT IS NOW, and what the reports said — never who reported. `pictureUrl` is null once it is gone (changed, removed, or the account deleted); the case is then closed with either decision.",
+        "required": [
+          "subject",
+          "caseId",
+          "reason",
+          "openedAt",
+          "player",
+          "pictureUrl",
+          "pictureSource",
+          "reports"
+        ],
+        "properties": {
+          "subject": {
+            "type": "string",
+            "const": "PROFILE"
+          },
+          "caseId": {
+            "type": "string",
+            "description": "Pass to `/platform/moderation/message-cases/{id}/resolve`. Also the cursor value."
+          },
+          "reason": {
+            "type": "string",
+            "description": "`user_report`."
+          },
+          "openedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "player": {
+            "type": "object",
+            "required": ["id", "name", "deleted"],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": ["string", "null"]
+              },
+              "deleted": {
+                "type": "boolean"
+              }
+            }
+          },
+          "pictureUrl": {
+            "type": ["string", "null"]
+          },
+          "pictureSource": {
+            "type": ["string", "null"],
+            "description": "`upload` (the player's own), `google` or `facebook`. An open string."
+          },
+          "reports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["reason", "at"],
+              "properties": {
+                "reason": {
+                  "type": "string",
+                  "description": "The category, and the reporter's words after ` — `."
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
           }
         }
       }

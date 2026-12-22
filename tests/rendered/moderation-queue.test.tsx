@@ -59,6 +59,7 @@ const moderation = (messages as unknown as { platform: { moderation: Record<stri
     anonymous: string;
     removed: string;
   };
+  picture: { title: string; uploaded: string; gone: string; remove: string };
 };
 
 const REASON = 'review moderation shift 2026-09-29';
@@ -556,6 +557,81 @@ describe('a reported message (#375)', () => {
   });
 });
 
+describe('a reported profile picture (#668)', () => {
+  it('shows the picture as it is now, the player and the reports, and is removed through the message route', async () => {
+    const picture = {
+      subject: 'PROFILE' as const,
+      caseId: 'pp1',
+      reason: 'user_report',
+      openedAt: '2026-12-22T10:00:00Z',
+      player: { id: 'u2', name: 'Мария', deleted: false },
+      pictureUrl: 'https://media.playerz.test/avatars/u2/upload-x.webp',
+      pictureSource: 'upload',
+      reports: [{ reason: 'inappropriate — грозно', at: '2026-12-22T10:00:00Z' }],
+    };
+    const calls = installFakeFetch((c) =>
+      c.method === 'POST'
+        ? ok({ caseId: 'pp1', status: 'REJECTED', removed: 'picture' })
+        : ok({ items: [picture], nextCursor: null }),
+    );
+    mount();
+    await userEvent.type(screen.getByLabelText(moderation.reason.label), REASON);
+    await userEvent.click(screen.getByRole('button', { name: moderation.open }));
+    const card = await screen.findByTestId('moderation-picture-case');
+
+    expect(card).toHaveTextContent(moderation.picture.title);
+    expect(card).toHaveTextContent('Мария');
+    expect(card).toHaveTextContent(moderation.picture.uploaded);
+    expect(card).toHaveTextContent('Неподходящо съдържание');
+    expect(card).toHaveTextContent('грозно');
+    expect(within(card).getByTestId('initials-avatar-image')).toHaveAttribute(
+      'src',
+      picture.pictureUrl,
+    );
+
+    await userEvent.type(within(card).getByLabelText(moderation.note.label), 'offensive, removed');
+    await userEvent.click(within(card).getByRole('button', { name: moderation.picture.remove }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === 'POST')?.url).toBe(
+        '/api/v1/platform/moderation/message-cases/pp1/resolve',
+      ),
+    );
+    // A picture's decision names no rule: that is a review author's.
+    expect(calls.find((c) => c.method === 'POST')?.body).toEqual({
+      decision: 'REJECT',
+      note: 'offensive, removed',
+    });
+  });
+
+  it('a picture already gone says so', async () => {
+    installFakeFetch(() =>
+      ok({
+        items: [
+          {
+            subject: 'PROFILE',
+            caseId: 'pp2',
+            reason: 'user_report',
+            openedAt: '2026-12-22T10:00:00Z',
+            player: { id: 'u3', name: null, deleted: true },
+            pictureUrl: null,
+            pictureSource: null,
+            reports: [{ reason: 'abuse', at: '2026-12-22T10:00:00Z' }],
+          },
+        ],
+        nextCursor: null,
+      }),
+    );
+    mount();
+    await userEvent.type(screen.getByLabelText(moderation.reason.label), REASON);
+    await userEvent.click(screen.getByRole('button', { name: moderation.open }));
+    const card = await screen.findByTestId('moderation-picture-case');
+    expect(within(card).getByTestId('moderation-picture-gone')).toHaveTextContent(
+      moderation.picture.gone,
+    );
+    expect(card).toHaveTextContent(messages.common.deletedUser);
+  });
+});
+
 describe('a review of a coach (#551)', () => {
   it('names the coach where a venue review names the venue, and is decided through the review route', async () => {
     const coachCase = {
@@ -643,6 +719,53 @@ describe('a notice of illegal content (#715)', () => {
     expect(post.url).toBe('/api/v1/platform/moderation/notice-cases/n1/resolve');
     // No rule: that is what a review's author reads, and a notice has none.
     expect(post.body).toEqual({ decision: 'REJECT', note: 'removed the photo from the club page' });
+  });
+
+  it('sits beside a reported picture (#668), and each is decided through its own route', async () => {
+    const picture = {
+      subject: 'PROFILE' as const,
+      caseId: 'pp1',
+      reason: 'user_report',
+      openedAt: '2026-12-22T11:00:00Z',
+      player: { id: 'u2', name: 'Мария', deleted: false },
+      pictureUrl: 'https://media.playerz.test/avatars/u2/upload-x.webp',
+      pictureSource: 'upload',
+      reports: [{ reason: 'inappropriate', at: '2026-12-22T11:00:00Z' }],
+    };
+    const calls = installFakeFetch((c) => {
+      if (c.method === 'POST') return ok({ caseId: 'x', status: 'REJECTED' });
+      return ok({
+        items: [item('c1', 'the owner is a thief'), noticeCase('maria@example.test'), picture],
+        nextCursor: null,
+      });
+    });
+    mount();
+    await openQueue();
+    const noticeCard = screen.getByTestId('moderation-notice-case');
+    const pictureCard = screen.getByTestId('moderation-picture-case');
+
+    await userEvent.type(
+      within(noticeCard).getByLabelText(moderation.note.label),
+      'removed the photo from the club page',
+    );
+    await userEvent.click(
+      within(noticeCard).getByRole('button', { name: moderation.notice.removed }),
+    );
+    await userEvent.type(
+      within(pictureCard).getByLabelText(moderation.note.label),
+      'offensive, removed',
+    );
+    await userEvent.click(
+      within(pictureCard).getByRole('button', { name: moderation.picture.remove }),
+    );
+    await waitFor(() =>
+      expect(calls.filter((c) => c.method === 'POST').map((c) => c.url)).toEqual([
+        '/api/v1/platform/moderation/notice-cases/n1/resolve',
+        '/api/v1/platform/moderation/message-cases/pp1/resolve',
+      ]),
+    );
+    // The review was left alone, and its card stays.
+    expect(screen.getByText('the owner is a thief')).toBeInTheDocument();
   });
 
   it('an anonymous notice says nobody will be told', async () => {

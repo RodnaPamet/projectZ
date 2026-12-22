@@ -106,14 +106,27 @@ describe('the game chat (#376)', () => {
           venueName: 'Алфа Кортове',
           bookingId: s.bookingId,
           members: 2,
+          // The club has no logo yet: the initials show.
+          logoUrl: null,
         }),
       }),
     ]);
 
+    // With one, the game chat's row shows the logo of the club it is played at (#668).
+    await asAppSuperuser(db, (tx) =>
+      tx.venueOrg.update({
+        where: { id: s.club.tenantId },
+        data: { logoUrl: 'https://cdn.test/alfa.webp' },
+      }),
+    );
     await s.join(s.b);
     const view = await getConversation({ kind: 'player', userId: s.b }, chatId);
     expect(view).toMatchObject({ kind: 'game', state: 'active', canSend: true });
-    expect(view.counterpart).toMatchObject({ kind: 'game', members: 3 });
+    expect(view.counterpart).toMatchObject({
+      kind: 'game',
+      members: 3,
+      logoUrl: 'https://cdn.test/alfa.webp',
+    });
 
     // A message is news to every other member, bell and unread count.
     await sendMessage({ kind: 'player', userId: s.a }, chatId, 'Ще донеса топки');
@@ -243,7 +256,8 @@ describe('the game chat (#376)', () => {
       .flatMap((i) =>
         i.subject === 'REVIEW' ||
         i.subject === 'COACH_REVIEW' ||
-        i.subject === 'ILLEGAL_CONTENT_NOTICE'
+        i.subject === 'ILLEGAL_CONTENT_NOTICE' ||
+        i.subject === 'PROFILE'
           ? []
           : [i],
       )

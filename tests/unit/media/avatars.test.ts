@@ -22,6 +22,7 @@ import {
   AvatarCopyError,
   copyProviderPicture,
   fetchProviderPicture,
+  storeUploadedAvatar,
   syncAvatarAtSignIn,
 } from '@/lib/media/avatars';
 import { AVATAR_SIZE, processAvatar } from '@/lib/media/image';
@@ -222,6 +223,22 @@ describe('the copy we keep', () => {
     });
   });
 
+  it('is square even when smaller than AVATAR_SIZE: cropped to the shorter side (#668)', async () => {
+    const meta = await sharp(await processAvatar(await jpeg(120, 90))).metadata();
+    expect([meta.width, meta.height]).toEqual([90, 90]);
+  });
+
+  it('a picture the person uploads is stored as `upload-…`, and copiesAvatar leaves it (#668)', async () => {
+    const storage = memoryStorage();
+    const key = await storeUploadedAvatar(storage, USER, await jpeg());
+    expect(key).toMatch(new RegExp(`^avatars/${USER}/upload-[0-9a-f]{32}\\.webp$`));
+    expect(isObjectKey(key)).toBe(true);
+    expect(avatarSourceOf(key)).toBe('upload');
+    expect(copiesAvatar('facebook', key)).toBe(false);
+    expect(copiesAvatar('google', key)).toBe(false);
+    expect(ownAvatar(key)).toBe(key);
+  });
+
   it('is named by its bytes: the same picture twice is one object', async () => {
     const storage = memoryStorage();
     const { fn } = fakeFetch({ [FACEBOOK]: image(await jpeg()) });
@@ -242,10 +259,11 @@ describe('at sign-in', () => {
     body?: () => Response;
     saves?: boolean;
     storage?: ReturnType<typeof memoryStorage>;
+    providerPictureOff?: boolean;
   }) {
     const storage = over.storage ?? memoryStorage();
     const picture = over.picture === undefined ? FACEBOOK : over.picture;
-    const { fn } = fakeFetch(
+    const { fn, calls } = fakeFetch(
       picture ? { [atOurSize(picture)]: over.body ?? image(await jpeg()) } : {},
     );
     const save = jest.fn(async () => over.saves ?? true);
@@ -255,13 +273,23 @@ describe('at sign-in', () => {
         userId: USER,
         stored: over.stored ?? null,
         picture,
+        providerPictureOff: over.providerPictureOff,
         save,
       },
       storage,
       { fetch: fn },
     );
-    return { storage, save };
+    return { storage, save, calls };
   }
+
+  it('once the person chose their own picture or removed it, nothing is fetched or saved (#668)', async () => {
+    for (const stored of [null, avatarKey(USER, 'upload', HASH)]) {
+      const { storage, save, calls } = await signIn({ stored, providerPictureOff: true });
+      expect(calls).toEqual([]);
+      expect(save).not.toHaveBeenCalled();
+      expect(storage.objects.size).toBe(0);
+    }
+  });
 
   it('a first sign-in keeps a copy and saves its key', async () => {
     const { storage, save } = await signIn({ provider: 'google', picture: GOOGLE });

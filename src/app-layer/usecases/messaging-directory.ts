@@ -311,12 +311,18 @@ export interface GameChatFacts {
   startTs: string;
   endTs: string;
   timezone: string;
+  /**
+   * The logo of the club whose venue it is (#668), for the inbox row as a
+   * club conversation has its club's; null when the club has none.
+   */
+  logoUrl: string | null;
 }
 
 /**
  * The games of these game chats (#376), by conversation id. The ids come from
  * conversations RLS already let the caller read, so this tells them nothing
- * more than where and when the game they are in is.
+ * more than where and when the game they are in is, and the logo of the club
+ * it is played at (#668), which its public page shows anyway.
  */
 export async function gameChatsFor(
   conversationIds: readonly string[],
@@ -338,13 +344,26 @@ export async function gameChatsFor(
             startTs: true,
             endTs: true,
             resource: {
-              select: { sport: true, venue: { select: { name: true, timezone: true } } },
+              select: {
+                sport: true,
+                venue: { select: { name: true, timezone: true, tenantId: true } },
+              },
             },
           },
         },
       },
       take: ids.length,
     });
+    // The clubs' logos, one read for the page (#668).
+    const tenantIds = [...new Set(rows.map((g) => g.booking.resource.venue.tenantId))];
+    const clubs = tenantIds.length
+      ? await db.venueOrg.findMany({
+          where: { id: { in: tenantIds } },
+          select: { id: true, logoUrl: true },
+          take: tenantIds.length,
+        })
+      : [];
+    const logoOf = new Map(clubs.map((c) => [c.id, c.logoUrl]));
     return new Map(
       rows.flatMap((g) =>
         g.conversationId
@@ -359,6 +378,7 @@ export async function gameChatsFor(
                   startTs: g.booking.startTs.toISOString(),
                   endTs: g.booking.endTs.toISOString(),
                   timezone: g.booking.resource.venue.timezone,
+                  logoUrl: logoOf.get(g.booking.resource.venue.tenantId) ?? null,
                 },
               ] as const,
             ]
@@ -569,10 +589,11 @@ export async function coPlayerAt(
  * report, and the one OPEN case for the subject (`reportContent`, the review
  * queue's own writer). Platform-level, with no club: a report about a club's
  * reply is for the platform to judge, not for that club's staff to read. The
- * caller has already proved the reporter can read the subject.
+ * caller has already proved the reporter can read the subject. A player's
+ * picture (#668) is a `PROFILE` case whose subject is the player's id.
  */
 export async function fileChatReport(input: {
-  subjectType: 'CHAT_MESSAGE' | 'CONVERSATION' | 'OPEN_GAME_NOTE';
+  subjectType: 'CHAT_MESSAGE' | 'CONVERSATION' | 'OPEN_GAME_NOTE' | 'PROFILE';
   subjectId: string;
   reporterUserId: string;
   reason: string;

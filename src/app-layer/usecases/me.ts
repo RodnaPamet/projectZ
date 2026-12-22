@@ -48,7 +48,7 @@ export interface Me {
   id: string;
   name: string | null;
   email: string;
-  /** The sign-in provider's picture (Google, Facebook), or null. */
+  /** The player's own picture (#668), or the sign-in provider's (Google, Facebook), or null. */
   avatarUrl: string | null;
   locale: Locale;
   /**

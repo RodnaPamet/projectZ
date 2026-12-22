@@ -14,8 +14,8 @@ import { REPORT_DETAILS_MAX, REPORT_REASONS, type ReportReason } from '@/lib/mes
 import { ILLEGAL_CONTENT_NOTICE_HREF } from '@/lib/moderation/illegal-content';
 
 /**
- * "Подай сигнал" (#375): report a message, a whole conversation or the public
- * note on a game (#526) to the platform's moderators — a reason, and the person's own words if they want.
+ * "Подай сигнал" (#375): report a message, a whole conversation, the public
+ * note on a game (#526) or a player's picture (#668) to the platform's moderators — a reason, and the person's own words if they want.
  * The vendored Modal (a dialog from `sm`, a drawer on a phone) over the
  * vendored RadioGroup and Textarea. The other side is never told; the
  * moderator never learns who reported. Mounted afresh for each report (the
@@ -35,9 +35,9 @@ export function ReportDialog({
   setOpen: Dispatch<SetStateAction<boolean>>;
   /**
    * What is reported: one message, the whole conversation, a game's public
-   * note (#526), or a review on a coach's page (#551).
+   * note (#526), a review on a coach's page (#551), or a player's picture (#668).
    */
-  subject: 'message' | 'conversation' | 'note' | 'review';
+  subject: 'message' | 'conversation' | 'note' | 'review' | 'picture';
   /** Sends the report; rejects on a refusal. */
   onSubmit: (report: { reason: ReportReason; details: string }) => Promise<unknown>;
 }) {
@@ -49,7 +49,9 @@ export function ReportDialog({
         ? t('titleNote')
         : subject === 'review'
           ? t('titleReview')
-          : t('titleConversation');
+          : subject === 'picture'
+            ? t('titlePicture')
+            : t('titleConversation');
   const ids = useId();
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [details, setDetails] = useState('');

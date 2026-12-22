@@ -1,5 +1,6 @@
 import { Prisma, type ModerationCaseStatus, type PrismaClient } from '@prisma/client';
 
+import { avatarSourceOf, avatarUrlOf, isAvatarKey } from '@/lib/media/avatar-url';
 import { logger } from '@/lib/observability/logger';
 import { decryptField } from '@/lib/security/encryption';
 
@@ -34,7 +35,16 @@ import { CaseAlreadyResolvedError, ModerationCaseNotFoundError } from './reviews
  *                      as a retraction does; a conversation: closed for both
  *                      sides (`blockedSide` PLATFORM), and nobody in it can
  *                      lift that; a game's public note (#526): cleared, and
- *                      the game stays
+ *                      the game stays; a player's picture (#668): gone, the
+ *                      initials show, and no sign-in brings the provider's
+ *                      picture back (`providerPictureOffAt`)
+ *
+ * ═══ A PLAYER'S PICTURE (#668) ═══
+ *
+ * A `PROFILE` case, whose subject is the player's id: one open case per player
+ * however many report them. The moderator sees the picture AS IT IS NOW, with
+ * the player's name and what the reports said; a player who has changed or
+ * removed it since has already changed what there is to judge.
  */
 
 /** The latest messages of a conversation a case shows around what was reported. */
@@ -97,10 +107,28 @@ function gameOf(
 }
 
 /**
+ * A reported profile picture (#668): the player, the picture as it is now (our
+ * media URL, or null once it is gone: changed, removed, or the account
+ * deleted), where it came from, and what the reports said. Never who reported.
+ */
+export interface PictureQueueItem {
+  subject: 'PROFILE';
+  caseId: string;
+  reason: string;
+  openedAt: Date;
+  player: { id: string; name: string | null; deleted: boolean };
+  pictureUrl: string | null;
+  /** `upload` (the player's own), `google` or `facebook`; null with no picture. */
+  pictureSource: 'google' | 'facebook' | 'upload' | null;
+  reports: Array<{ reason: string; at: Date }>;
+}
+
+/**
  * The chat cases among `cases` (one page of the queue, in its order), each with
  * its conversation's context. Seven reads at most for the whole page, never
  * one per case. A case whose subject is gone — a conversation deleted with its people,
  * a message id that names nothing — has nothing to decide and is left out.
+ * The reported pictures among them (#668) come with it: two reads more.
  */
 export async function chatCaseItems(
   db: PrismaClient,
@@ -111,9 +139,10 @@ export async function chatCaseItems(
     reason: string;
     createdAt: Date;
   }>,
-): Promise<Map<string, ChatQueueItem>> {
-  const out = new Map<string, ChatQueueItem>();
+): Promise<Map<string, ChatQueueItem | PictureQueueItem>> {
+  const out = new Map<string, ChatQueueItem | PictureQueueItem>();
   await gameNoteItems(db, cases, out);
+  await pictureItems(db, cases, out);
   const chat = cases.filter(
     (c) => c.subjectType === 'CHAT_MESSAGE' || c.subjectType === 'CONVERSATION',
   );
@@ -264,7 +293,7 @@ async function gameNoteItems(
     reason: string;
     createdAt: Date;
   }>,
-  out: Map<string, ChatQueueItem>,
+  out: Map<string, ChatQueueItem | PictureQueueItem>,
 ): Promise<void> {
   const notes = cases.filter((c) => c.subjectType === 'OPEN_GAME_NOTE');
   if (notes.length === 0) return;
@@ -355,18 +384,92 @@ async function gameNoteItems(
   }
 }
 
+/**
+ * The reported pictures among `cases` (#668), as the moderator judges them:
+ * the picture as it is now. Two reads for the page. A case whose account row
+ * is gone altogether (never: a deleted account is a tombstone) is left out.
+ */
+async function pictureItems(
+  db: PrismaClient,
+  cases: ReadonlyArray<{
+    id: string;
+    subjectType: string;
+    subjectId: string;
+    reason: string;
+    createdAt: Date;
+  }>,
+  out: Map<string, ChatQueueItem | PictureQueueItem>,
+): Promise<void> {
+  const pictures = cases.filter((c) => c.subjectType === 'PROFILE');
+  if (pictures.length === 0) return;
+  const userIds = [...new Set(pictures.map((c) => c.subjectId))];
+
+  const [users, reports] = await Promise.all([
+    // guardrail-allow: cross-tenant — the players the page's cases name, by
+    // id; app_user is global.
+    db.user.findMany({
+      where: { id: { in: userIds } },
+      select: { id: true, name: true, avatarUrl: true, deletedAt: true },
+      take: userIds.length,
+    }),
+    // guardrail-allow: cross-tenant — what the reports on these pictures said.
+    db.contentReport.findMany({
+      where: { subjectType: 'PROFILE', subjectId: { in: userIds } },
+      select: { subjectId: true, reason: true, createdAt: true },
+      orderBy: { createdAt: 'asc' },
+      take: userIds.length * 50,
+    }),
+  ]);
+  const userById = new Map(users.map((u) => [u.id, u]));
+
+  for (const c of pictures) {
+    const u = userById.get(c.subjectId);
+    if (!u) continue;
+    const deleted = u.deletedAt !== null;
+    const url = deleted ? null : avatarUrlOf(u.avatarUrl);
+    out.set(c.id, {
+      subject: 'PROFILE',
+      caseId: c.id,
+      reason: c.reason,
+      openedAt: c.createdAt,
+      player: { id: u.id, name: deleted ? null : u.name, deleted },
+      pictureUrl: url,
+      pictureSource: url ? avatarSourceOf(u.avatarUrl) : null,
+      reports: reports
+        .filter((r) => r.subjectId === c.subjectId)
+        .map((r) => ({ reason: r.reason, at: r.createdAt })),
+    });
+  }
+}
+
 export interface ChatCaseResolution {
   caseId: string;
   status: ModerationCaseStatus;
-  /** What the decision removed: the message, the conversation (closed), a game's note, or nothing. */
-  removed: 'message' | 'conversation' | 'note' | null;
+  /**
+   * What the decision removed: the message, the conversation (closed), a
+   * game's note, a player's picture (#668), or nothing.
+   */
+  removed: 'message' | 'conversation' | 'note' | 'picture' | null;
+  /**
+   * The picture's object, which the caller deletes from media storage once
+   * this has committed. Not for the response: the route drops it.
+   */
+  removedPictureKey?: string | null;
 }
 
+/** The subjects this route decides; reviews are `resolveCase`'s. */
+const CHAT_SUBJECTS: Array<'CHAT_MESSAGE' | 'CONVERSATION' | 'OPEN_GAME_NOTE' | 'PROFILE'> = [
+  'CHAT_MESSAGE',
+  'CONVERSATION',
+  'OPEN_GAME_NOTE',
+  'PROFILE',
+];
+
 /**
- * A moderator decides a reported message or conversation. Closed by an UPDATE
- * that only matches an OPEN case about a message or a conversation, so two
- * moderators deciding at once cannot both win, and this route cannot decide a
- * review (whose decision moves a venue's rating; that is `resolveCase`).
+ * A moderator decides a reported message or conversation, a game's note, or a
+ * player's picture. Closed by an UPDATE that only matches an OPEN case about
+ * one of those, so two moderators deciding at once cannot both win, and this
+ * route cannot decide a review (whose decision moves a venue's rating; that is `resolveCase`).
  */
 export async function resolveChatCase(
   db: PrismaClient,
@@ -378,7 +481,7 @@ export async function resolveChatCase(
       where: {
         id: input.caseId,
         status: 'OPEN',
-        subjectType: { in: ['CHAT_MESSAGE', 'CONVERSATION', 'OPEN_GAME_NOTE'] },
+        subjectType: { in: CHAT_SUBJECTS },
       },
       data: {
         status: input.approve ? 'APPROVED' : 'REJECTED',
@@ -393,7 +496,7 @@ export async function resolveChatCase(
       const exists = await tx.moderationCase.count({
         where: {
           id: input.caseId,
-          subjectType: { in: ['CHAT_MESSAGE', 'CONVERSATION', 'OPEN_GAME_NOTE'] },
+          subjectType: { in: CHAT_SUBJECTS },
         },
       });
       throw exists > 0 ? new CaseAlreadyResolvedError() : new ModerationCaseNotFoundError();
@@ -414,6 +517,28 @@ export async function resolveChatCase(
       // guardrail-allow: cross-tenant — the one reported game, by id.
       await tx.openGame.updateMany({ where: { id: closed.subjectId }, data: { note: null } });
       return { caseId: closed.id, status: closed.status, removed: 'note' };
+    }
+    if (closed.subjectType === 'PROFILE') {
+      // The picture goes, and stays gone: no sign-in copies the provider's
+      // picture over the initials again (#668). The object is the caller's to
+      // delete once this commits; the row first, so a failure leaves only an
+      // object nobody names, which the daily sweep deletes.
+      // guardrail-allow: cross-tenant — the one reported player, by id; app_user is global.
+      const player = await tx.user.findUnique({
+        where: { id: closed.subjectId },
+        select: { avatarUrl: true },
+      });
+      // guardrail-allow: cross-tenant — the same player.
+      await tx.user.updateMany({
+        where: { id: closed.subjectId, deletedAt: null },
+        data: { avatarUrl: null, providerPictureOffAt: now },
+      });
+      return {
+        caseId: closed.id,
+        status: closed.status,
+        removed: 'picture',
+        removedPictureKey: isAvatarKey(player?.avatarUrl) ? player!.avatarUrl : null,
+      };
     }
     // guardrail-allow: cross-tenant — the one reported conversation, by id.
     await tx.conversation.updateMany({
