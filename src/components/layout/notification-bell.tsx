@@ -207,7 +207,14 @@ export function NotificationBell() {
         variant="ghost"
         size="icon"
         className="relative"
-        aria-label={unread > 0 ? t('notificationsUnread', { count: unread }) : t('notifications')}
+        // The name STARTS with what the bell shows, the badge's count, "9+"
+        // past nine, not the real one (WCAG 2.5.3, Label in Name, #727):
+        // "Известия, 12 непрочетени" named a bell that shows "9+", so saying
+        // what is on screen ("9+") reached nothing. Hence "9+ непрочетени
+        // известия"; with nothing unread the bell shows no text at all.
+        aria-label={
+          unread > 0 ? t('notificationsUnread', { count: badgeLabel(unread) }) : t('notifications')
+        }
         aria-haspopup="dialog"
         aria-expanded={open}
         icon={<Bell aria-hidden="true" />}

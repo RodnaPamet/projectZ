@@ -148,7 +148,7 @@ async function expectAxeClean(page: Page) {
 }
 
 const noShowButton = (page: Page, who: string) =>
-  page.getByRole('button', { name: new RegExp(`^${who}, `) });
+  page.getByRole('button', { name: new RegExp(`^${who} `) });
 
 test.describe('club admin diary — desktop', () => {
   test('steps the day with the keyboard, and focus stays on the day links', async ({

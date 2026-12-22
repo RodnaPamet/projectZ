@@ -15,6 +15,8 @@ updates:
         patterns: ['next', 'eslint-config-next', '@next/*']
       prisma:
         patterns: ['prisma', '@prisma/*']
+      # The E2E gate's axe and the engine it runs are testing tools too, and
+      # move with them: a rule axe turns on fails the gate (#727).
       testing:
         patterns:
           [
@@ -25,7 +27,18 @@ updates:
             '@testing-library/*',
             '@playwright/*',
             'playwright',
+            '@axe-core/*',
+            'axe-core',
           ]
+      # ONE TRAIN. Radix's packages share internals (dismissable-layer,
+      # focus-scope, portal, popper) at exact versions, and one bumped alone
+      # pulls a second copy of them in. dismissable-layer keeps the stack of
+      # open layers, so two copies are two stacks: a popover inside a dialog
+      # stopped opening (inflect #4020). Bumped one by one (#655, #660, #770,
+      # #772) the PRs could only fail; bumped together they dedupe to one
+      # copy, which tests/guardrails/radix-one-layer-stack.test.ts holds.
+      radix:
+        patterns: ['@radix-ui/*']
       opentelemetry:
         patterns: ['@opentelemetry/*']
     labels: ['dependencies']

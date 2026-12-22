@@ -9,6 +9,7 @@ import { DataProvider, ViewerScope } from '@/lib/data/provider';
 import { __resetViewerForTests } from '@/lib/data/viewer';
 
 import { messages, withIntl } from '../helpers/intl';
+import { labelInNameViolations } from '../helpers/label-in-name';
 import { fail, installFakeFetch, ok, tick, type FakeCall } from '../unit/data/fake-v1';
 
 /**
@@ -226,5 +227,24 @@ describe('«Създай игра» (#697)', () => {
     const hours = await screen.findByTestId('new-game-hours');
     expect(within(hours).getByRole('button', { name: /^09:00/ })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: t.tomorrow })).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('names each hour by what it shows, in the order it shows it (WCAG 2.5.3, #727)', async () => {
+    server();
+    mount();
+    const clubs = await screen.findByTestId('new-game-clubs');
+    await userEvent.click(within(clubs).getByRole('button', { name: /Алфа Кортове/ }));
+    const hours = await screen.findByTestId('new-game-hours');
+
+    const slots = within(hours)
+      .getAllByRole('button')
+      .filter((b) => b.hasAttribute('aria-pressed'));
+    expect(slots.length).toBeGreaterThan(0);
+    for (const button of slots) {
+      const shown = button.textContent!;
+      expect(shown).toMatch(/^\d\d:\d\d \d+\s€$/);
+      expect(button.getAttribute('aria-label')!.replace(' · ', ' ')).toBe(shown);
+    }
+    expect(await labelInNameViolations(hours)).toEqual([]);
   });
 });

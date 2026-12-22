@@ -9,6 +9,7 @@ import { DataProvider, ViewerScope } from '@/lib/data/provider';
 import { __resetViewerForTests } from '@/lib/data/viewer';
 
 import { messages, withIntl } from '../helpers/intl';
+import { labelInNameViolations } from '../helpers/label-in-name';
 import { fail, installFakeFetch, ok, tick, type FakeAnswer } from '../unit/data/fake-v1';
 
 /**
@@ -110,6 +111,8 @@ describe('the bell', () => {
 
     expect(await screen.findByTestId('notifications-count')).toHaveTextContent('2');
     expect(bell()).toHaveAccessibleName(n.notificationsUnread.replace('{count}', '2'));
+    // Spoken as it is seen: the name starts with the count on the badge.
+    expect(screen.getByRole('button', { name: /^2 непрочетени/ })).toBe(bell());
   });
 
   it('opening lists newest first, links each to its booking, marks all read and clears the count', async () => {
@@ -179,11 +182,15 @@ describe('the bell', () => {
     expect(calls.length).toBeGreaterThan(before);
   });
 
-  it('more than nine reads "9+"', async () => {
+  it('more than nine reads "9+", on the badge and in the name (WCAG 2.5.3, #727)', async () => {
     installFakeFetch(() => page([row('a')], 12));
     mount();
     expect(await screen.findByTestId('notifications-count')).toHaveTextContent('9+');
-    expect(bell()).toHaveAccessibleName(n.notificationsUnread.replace('{count}', '12'));
+    expect(bell()).toHaveAccessibleName(n.notificationsUnread.replace('{count}', '9+'));
+    // The name starts with the text the bell shows, not the real twelve.
+    expect(screen.getByRole('button', { name: /^9\+ / })).toBe(bell());
+    expect(screen.queryByRole('button', { name: /12/ })).toBeNull();
+    expect(await labelInNameViolations(bell())).toEqual([]);
     expect([badgeLabel(1), badgeLabel(9), badgeLabel(10)]).toEqual(['1', '9', '9+']);
   });
 

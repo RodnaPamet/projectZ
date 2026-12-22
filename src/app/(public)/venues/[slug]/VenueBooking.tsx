@@ -391,7 +391,9 @@ export function VenueBooking({
                     >
                       {grid.map((g) => (
                         <div key={g.part} className="flex flex-col gap-2">
-                          <p className="text-content-muted text-sm font-semibold">{t(`slots.${g.part}`)}</p>
+                          <p className="text-content-muted text-sm font-semibold">
+                            {t(`slots.${g.part}`)}
+                          </p>
                           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                             {g.cells.map(({ startTs, offer: o }) => {
                               if (!o) {
@@ -404,7 +406,9 @@ export function VenueBooking({
                                     <span className="font-display text-content-muted text-xl leading-none font-extrabold tabular-nums">
                                       {time(startTs)}
                                     </span>
-                                    <span className="text-content-muted text-xs">{t('slots.taken')}</span>
+                                    <span className="text-content-muted text-xs">
+                                      {t('slots.taken')}
+                                    </span>
                                   </div>
                                 );
                               }
@@ -418,6 +422,10 @@ export function VenueBooking({
                                   type="button"
                                   aria-pressed={selected}
                                   // One utterance: the time and its price, as before the grid.
+                                  // WCAG 2.5.3 wants it to start with what the button shows,
+                                  // in the same order, and the {' '} between the two spans is
+                                  // part of that: without it the button's text is "21:0024 €",
+                                  // one run no label contains (axe 4.14, #727).
                                   aria-label={`${time(o.startTs)} · ${price(o.priceCents, r.currency)}`}
                                   className={cn(
                                     'flex min-h-14 flex-col justify-center rounded-[11px] border px-2.5 py-2 text-left transition-colors',
@@ -441,7 +449,7 @@ export function VenueBooking({
                                 >
                                   <span className="font-display text-content-emphasis text-xl leading-none font-extrabold tabular-nums">
                                     {time(o.startTs)}
-                                  </span>
+                                  </span>{' '}
                                   <span
                                     className={cn(
                                       'text-xs tabular-nums',

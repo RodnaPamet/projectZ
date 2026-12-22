@@ -145,7 +145,7 @@ async function expectAxeClean(page: Page) {
 }
 
 const noShowButton = (page: Page, who: string) =>
-  page.getByRole('button', { name: new RegExp(`^${who}, `) });
+  page.getByRole('button', { name: new RegExp(`^${who} `) });
 
 async function expectTarget(target: Locator) {
   const box = (await target.boundingBox())!;
@@ -224,7 +224,9 @@ test.describe('club admin diary — phone', () => {
     const today = todayAtClub();
     const target = shiftDay(today, 9);
     await page.goto(calendar);
-    const picker = page.getByRole('button', { name: c.nav.pickDay });
+    // Named by the day it shows, then what it does (WCAG 2.5.3, #727).
+    const pickDay = new RegExp(`${c.nav.pickDayNamed.split('{day}')[1]}$`);
+    const picker = page.getByRole('button', { name: pickDay });
     await picker.click();
     // The calendar opens at the current month; nine days on may be the next.
     if (target.slice(0, 7) !== today.slice(0, 7)) {
@@ -232,10 +234,7 @@ test.describe('club admin diary — phone', () => {
     }
     await page.locator(`[data-day="${target}"] button`).click();
     await expect(page).toHaveURL(`${calendar}?day=${target}`);
-    await expect(page.getByRole('button', { name: c.nav.pickDay })).toHaveAttribute(
-      'data-value',
-      target,
-    );
+    await expect(page.getByRole('button', { name: pickDay })).toHaveAttribute('data-value', target);
     await expect(page.getByRole('link', { name: c.nav.today })).toBeVisible();
     await expectNoDrift(page);
   });

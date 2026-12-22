@@ -96,7 +96,7 @@ describe('DayGrid: marking a no-show', () => {
       booking({ id: 'future', who: 'Maria', canMarkNoShow: false, startOffsetMinutes: 720 }),
     ]);
 
-    expect(screen.getByRole('button', { name: /Ivo, 18:00–19:00/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Ivo 18:00–19:00/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Maria/ })).not.toBeInTheDocument();
     expect(screen.getByText('Maria')).toBeInTheDocument();
   });

@@ -5,6 +5,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import type { DiaryDay } from '@/app/(app)/t/[slug]/admin/calendar/diary-day';
 
 import { messages as bg, withIntl } from '../helpers/intl';
+import { labelInNameViolations } from '../helpers/label-in-name';
 import { fail, installFakeFetch, ok } from '../unit/data/fake-v1';
 
 /**
@@ -135,7 +136,7 @@ describe('DayGrid on the primitives', () => {
     // The booking sits on its own court's card.
     expect(
       within(screen.getByRole('region', { name: 'Корт 1' })).getByRole('button', {
-        name: /Иван, 18:00–19:00/,
+        name: /^Иван (.+ )?18:00–19:00/,
       }),
     ).toBeInTheDocument();
   });
@@ -174,7 +175,7 @@ describe('DayGrid on the primitives', () => {
       });
     const p = c.players;
     const openLesson = async () => {
-      fireEvent.click(screen.getByRole('button', { name: /Иван, 18:00–19:00/ }));
+      fireEvent.click(screen.getByRole('button', { name: /^Иван (.+ )?18:00–19:00/ }));
       return (await screen.findByRole('dialog')) as HTMLElement;
     };
 
@@ -254,7 +255,7 @@ describe('DayGrid on the primitives', () => {
     markNoShowAction.mockResolvedValue({ ok: false, error: 'REVIEWED' });
     grid(nextClub(), dayOf());
 
-    fireEvent.click(screen.getByRole('button', { name: /Иван, 18:00–19:00/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Иван (.+ )?18:00–19:00/ }));
     const dialog = await screen.findByRole('dialog', { name: c.noShow.confirmTitle });
     fireEvent.click(within(dialog).getByRole('button', { name: c.noShow.confirm }));
 
@@ -262,7 +263,7 @@ describe('DayGrid on the primitives', () => {
     expect(alert).toHaveTextContent(c.noShow.error.REVIEWED);
     expect(markNoShowAction).toHaveBeenCalledWith(expect.any(String), 'b1');
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(screen.getByRole('button', { name: /Иван, 18:00–19:00/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Иван (.+ )?18:00–19:00/ })).toBeInTheDocument();
 
     fireEvent.click(within(alert).getByRole('button', { name: bg.common.ui.dismiss }));
     expect(screen.queryByRole('alert')).toBeNull();
@@ -274,7 +275,7 @@ describe('DayGrid on the primitives', () => {
     const day = dayOf();
     const { rerender } = grid(slug, day);
 
-    fireEvent.click(screen.getByRole('button', { name: /Иван, 18:00–19:00/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Иван (.+ )?18:00–19:00/ }));
     const dialog = await screen.findByRole('dialog', { name: c.noShow.confirmTitle });
     fireEvent.click(within(dialog).getByRole('button', { name: c.noShow.confirm }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
@@ -340,9 +341,14 @@ describe('getting around the diary (audit C07, C08)', () => {
     const slug = nextClub();
     grid(slug, dayOf());
 
-    // The vendored picker's trigger: named by the field, showing the day.
-    const trigger = screen.getByRole('button', { name: c.nav.pickDay });
+    // The vendored picker's trigger: showing the day, and named starting with
+    // it (WCAG 2.5.3, #727), then what it does.
+    const trigger = screen.getByRole('button', {
+      name: c.nav.pickDayNamed.replace('{day}', '29.09.2026 г.'),
+    });
     expect(trigger).toHaveAttribute('data-value', '2026-09-29');
+    expect(trigger).toHaveTextContent(/^29\.09\.2026 г\.$/);
+    expect(await labelInNameViolations(trigger.parentElement!)).toEqual([]);
 
     // The calendar opens at the chosen day's month (#585, inflect #3532),
     // September 2026 here, wherever today is: its 15th is on screen.
@@ -453,12 +459,43 @@ describe('the desk in the diary (#364)', () => {
     expect(screen.getByRole('button', { name: d.new })).toBeInTheDocument();
   });
 
+  it('a block that opens something is named by what it shows, then what it does (WCAG 2.5.3, #727)', async () => {
+    const { container } = grid(
+      nextClub(),
+      dayOf({
+        bookings: [
+          booking({ id: 'n1' }),
+          booking({
+            id: 'd1',
+            desk: true,
+            seriesId: 's1',
+            canMarkNoShow: false,
+            startLabel: '20:00',
+            endLabel: '21:00',
+            startOffsetMinutes: 720,
+          }),
+        ],
+      }),
+    );
+    // The parts are words, not one run: "Иван 18:00–19:00 24,00 €".
+    const noShow = screen.getByRole('button', {
+      name: `Иван 18:00–19:00 24,00 € ${c.noShow.openAction}`,
+    });
+    expect(noShow).not.toHaveAttribute('aria-label');
+    expect(noShow).toHaveTextContent(`Иван 18:00–19:00 24,00 € ${c.noShow.openAction}`);
+    const desk = screen.getByRole('button', {
+      name: `Иван 20:00–21:00 24,00 € ${d.seriesMark} ${d.openAction}`,
+    });
+    expect(desk).toHaveAttribute('data-booking-desk');
+    expect(await labelInNameViolations(container)).toEqual([]);
+  });
+
   it('a desk booking is drawn in the info tokens, a series week is marked, and it opens its detail', () => {
     grid(
       nextClub(),
       dayOf({ bookings: [booking({ desk: true, seriesId: 's1', canMarkNoShow: false })] }),
     );
-    const block = screen.getByRole('button', { name: /Иван, 18:00–19:00/ });
+    const block = screen.getByRole('button', { name: /^Иван (.+ )?18:00–19:00/ });
     expect(block.className).toMatch(/bg-bg-info/);
     expect(block).toHaveAttribute('data-booking-desk');
     expect(within(block).getByText(d.seriesMark)).toBeInTheDocument();
@@ -504,7 +541,7 @@ describe('who plays an online booking (#358, #376)', () => {
       ),
     );
 
-    const block = screen.getByRole('button', { name: /Иван, 18:00–19:00/ });
+    const block = screen.getByRole('button', { name: /^Иван (.+ )?18:00–19:00/ });
     expect(within(block).getByText('+2')).toBeInTheDocument();
     fireEvent.click(block);
 
@@ -546,7 +583,7 @@ describe('the booker’s number on an upcoming booking (#500)', () => {
       ),
     );
     // No other players on it: the number alone makes the block a button.
-    fireEvent.click(screen.getByRole('button', { name: /Иван, 18:00–19:00/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Иван (.+ )?18:00–19:00/ }));
 
     const sheet = await screen.findByRole('dialog', { name: 'Иван' });
     const link = within(sheet).getByRole('link', {
@@ -558,7 +595,7 @@ describe('the booker’s number on an upcoming booking (#500)', () => {
 
   it('without one, a booking with nobody else on it is not a button at all', () => {
     grid(nextClub(), dayOf({ bookings: [booking({ canMarkNoShow: false })] }));
-    expect(screen.queryByRole('button', { name: /Иван, 18:00–19:00/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Иван (.+ )?18:00–19:00/ })).toBeNull();
     expect(document.querySelector('[data-diary-booker-phone]')).toBeNull();
   });
 });
@@ -587,7 +624,7 @@ describe('who plays a desk booking (#513)', () => {
         </TooltipProvider>,
       ),
     );
-    fireEvent.click(screen.getByRole('button', { name: /Иван, 18:00–19:00/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Иван (.+ )?18:00–19:00/ }));
     return screen.findByRole('dialog', { name: d.title });
   };
 

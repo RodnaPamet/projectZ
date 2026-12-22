@@ -18,6 +18,7 @@ import { KeyboardShortcutProvider } from '@/lib/hooks/use-keyboard-shortcut';
 
 import bg from '../../messages/bg.json';
 import { withIntl } from '../helpers/intl';
+import { labelInNameViolations } from '../helpers/label-in-name';
 import { installFakeFetch, ok } from '../unit/data/fake-v1';
 
 /**
@@ -364,6 +365,31 @@ describe('The sidebar’s foot (owner, 2026-10-08: upstream’s user block)', ()
     const foot = within(rail()).getByTestId('sidebar-account');
     expect(within(foot).queryByTestId('nav-admin-icon')).not.toBeInTheDocument();
     expect(within(foot).getByRole('button', { name: bg.common.signOut })).toBeInTheDocument();
+  });
+
+  it('the collapse toggle is named by the club it shows, then what it does (WCAG 2.5.3, #727)', async () => {
+    renderClub('OWNER');
+    const toggle = within(rail()).getByTestId('sidebar-collapse-toggle');
+    // Expanded it shows the club's name, and its name starts with it.
+    expect(toggle).toHaveTextContent('Sofia Padel');
+    expect(toggle).toHaveAccessibleName(
+      bg.nav.collapseSidebarNamed.replace('{name}', 'Sofia Padel'),
+    );
+    expect(await labelInNameViolations(toggle.parentElement!)).toEqual([]);
+
+    // Collapsed it is an icon with no text, so the plain label stands.
+    fireEvent.click(toggle);
+    expect(toggle).toHaveTextContent('');
+    expect(toggle).toHaveAccessibleName(bg.nav.expandSidebar);
+  });
+
+  it('the account avatar is named starting with the initials it shows (WCAG 2.5.3, #727)', () => {
+    renderClub('OWNER');
+    const trigger = screen.getByTestId('top-chrome-user-menu');
+    expect(trigger).toHaveTextContent('M');
+    expect(trigger).toHaveAccessibleName(
+      bg.nav.accountMenuForNamed.replace('{initials}', 'M').replace('{name}', 'Mira'),
+    );
   });
 
   it('collapsed: the identity goes, and the two icons stack centred', () => {
