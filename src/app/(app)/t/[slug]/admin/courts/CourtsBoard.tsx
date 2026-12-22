@@ -77,6 +77,7 @@ export function CourtsBoard({
   courts,
   venues,
   clubNouns = null,
+  clubSports = [],
 }: {
   slug: string;
   courts: readonly CourtRow[];
@@ -87,6 +88,12 @@ export function CourtsBoard({
    * «Още няма писти» at a karting club, «…места за игра» at an unknown one.
    */
   clubNouns?: ResourceNouns | null;
+  /**
+   * The sports that club is known to offer (`clubKnownSports`), for its "add"
+   * form to open on: a karting club told «Първо добавете писта» gets a form
+   * for a track, not a padel court. Empty once it has a resource.
+   */
+  clubSports?: readonly string[];
 }) {
   const t = useTranslations('admin.courts');
   const tNouns = useTranslations('nouns');
@@ -105,7 +112,12 @@ export function CourtsBoard({
       <div>
         {adding ? (
           <Card density="compact" elevation="flat" className="bg-bg-default">
-            <CourtForm slug={slug} venues={venues} onDone={() => setAdding(false)} />
+            <CourtForm
+              slug={slug}
+              venues={venues}
+              clubSports={clubSports}
+              onDone={() => setAdding(false)}
+            />
           </Card>
         ) : (
           // A club with no venue has nowhere to put a court, and a form whose

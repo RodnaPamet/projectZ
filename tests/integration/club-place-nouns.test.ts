@@ -1,6 +1,10 @@
 import type { SportType, TournamentStatus } from '@prisma/client';
 
-import { clubPlaceNouns, clubResourceNouns } from '@/app-layer/usecases/club-nouns';
+import {
+  clubKnownSports,
+  clubPlaceNouns,
+  clubResourceNouns,
+} from '@/app-layer/usecases/club-nouns';
 
 import { prismaTestClient, resetDatabase, seedAccount, seedTenant, seedVenue } from '../helpers/db';
 import { asAppSuperuser } from '../helpers/rls';
@@ -85,6 +89,7 @@ describe('clubPlaceNouns', () => {
     const club = await seedTenant({}, db);
     expect(await clubPlaceNouns(club.tenantId)).toBeNull();
     expect(await clubResourceNouns(club.tenantId)).toBe('court');
+    expect(await clubKnownSports(club.tenantId)).toEqual([]);
   });
 
   it('a karting tournament makes a club with no track a karting club', async () => {
@@ -116,6 +121,12 @@ describe('clubPlaceNouns', () => {
     await tournament(club.tenantId, 'KARTING');
     await coach(venue, ['FOOTBALL', 'PADEL']);
     expect(await clubPlaceNouns(club.tenantId)).toBe('courtPitchTrack');
+    // The sports themselves, each once, tournaments first (a coach's in the
+    // order their card lists them): the courts screen's "add" form opens on
+    // the first it offers, karting.
+    const sports = await clubKnownSports(club.tenantId);
+    expect(sports[0]).toBe('KARTING');
+    expect([...sports].sort()).toEqual(['FOOTBALL', 'KARTING', 'PADEL']);
   });
 
   it("the resources decide alone once there are any, and another club's are not read", async () => {

@@ -115,12 +115,20 @@ export function CourtForm({
   slug,
   venues,
   court,
+  clubSports = [],
   onDone,
 }: {
   slug: string;
   /** Only needed when creating — an edit cannot move a court between sites. */
   venues?: ReadonlyArray<{ id: string; name: string }>;
   court?: CourtFormValues;
+  /**
+   * The sports the club is known to offer, when it has no resource yet
+   * (#724): a new resource starts on the first one this form offers, so the
+   * karting club its screen asked for a track gets a karting track. Padel
+   * when none of them is offered (a football club: a FIELD is not made here).
+   */
+  clubSports?: readonly string[];
   onDone?: () => void;
 }) {
   const t = useTranslations('admin.courts');
@@ -152,7 +160,10 @@ export function CourtForm({
   }));
 
   const venue = useRequiredChoice(venueOptions, venues?.[0]?.id);
-  const sport = useRequiredChoice(sportOptions, court?.sport ?? 'PADEL');
+  const sport = useRequiredChoice(
+    sportOptions,
+    court?.sport ?? clubSports.find((s) => COURT_SPORTS.includes(s)) ?? 'PADEL',
+  );
   const surface = useRequiredChoice(surfaceOptions, court?.surface ?? 'ARTIFICIAL_GRASS');
 
   // The copy follows the sport picked, as the saved type will (P51): karting

@@ -3,7 +3,11 @@ import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 import { COURT_LIST_LIMIT, courtsWereTruncated } from '@/app-layer/repositories/court';
-import { clubPlaceNouns, clubResourceNouns } from '@/app-layer/usecases/club-nouns';
+import {
+  clubKnownSports,
+  clubPlaceNouns,
+  clubResourceNouns,
+} from '@/app-layer/usecases/club-nouns';
 import { loadCourtsScreen } from '@/app-layer/usecases/courts';
 import { clubAdminCrumbs } from '@/components/layout/crumbs';
 import { PageBreadcrumbs } from '@/components/layout/PageBreadcrumbs';
@@ -115,12 +119,16 @@ export default async function CourtsPage({ params }: { params: Promise<{ slug: s
   // nav name the screen (#362). A club with no resource yet is named by the
   // sports it is known to offer (#724), as the nav names it then too; the
   // empty notices are neutral only when nothing is known (`clubPlaceNouns`).
-  const [tNav, tNouns, locale, clubNouns] = await Promise.all([
+  // Its "add" form opens on the first of those sports it offers, so the track
+  // the notice asks for is a track in the form too.
+  const [tNav, tNouns, locale, clubNouns, clubSports] = await Promise.all([
     getTranslations('common.nav'),
     getTranslations('nouns'),
     getLocale(),
-    // Request-cached: the admin layout's nav asked already.
+    // Request-cached: the admin layout's nav asked already, and
+    // `clubPlaceNouns` read the sports through the same cache.
     clubPlaceNouns(ctx.tenantId),
+    rows.length > 0 ? [] : clubKnownSports(ctx.tenantId),
   ]);
   const nouns =
     rows.length > 0 ? resourceNouns(rows.map((r) => r.resourceType)) : (clubNouns ?? 'court');
@@ -163,7 +171,13 @@ export default async function CourtsPage({ params }: { params: Promise<{ slug: s
         </InlineNotice>
       )}
 
-      <CourtsBoard slug={slug} courts={rows} venues={venues} clubNouns={clubNouns} />
+      <CourtsBoard
+        slug={slug}
+        courts={rows}
+        venues={venues}
+        clubNouns={clubNouns}
+        clubSports={clubSports}
+      />
     </section>
   );
 }

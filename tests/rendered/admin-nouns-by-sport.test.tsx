@@ -13,7 +13,7 @@ import { __resetViewerForTests } from '@/lib/data/viewer';
 import type { ResourceNouns } from '@/lib/sports/resource-kinds';
 import { sportNouns } from '@/lib/sports/resources';
 
-import { messages as bg, withIntl } from '../helpers/intl';
+import { messages as bg, enMessages as en, withIntl } from '../helpers/intl';
 
 /**
  * A CLUB WITH NO COURT YET STILL HEARS WHAT IT OFFERS (#724).
@@ -25,7 +25,8 @@ import { messages as bg, withIntl } from '../helpers/intl';
  * the club's tournaments and coaches) to the notice the screen shows, against
  * the real Bulgarian catalogue: karting reads «писта», football «игрище»,
  * padel «корт», table tennis «маса», and several sports a list. Only a club
- * none of whose sports is known reads the neutral wording.
+ * none of whose sports is known reads the neutral wording. The English
+ * catalogue is rendered too, for one noun, a list and the neutral wording.
  */
 
 jest.mock('next/navigation', () => ({
@@ -132,20 +133,29 @@ const NEUTRAL = {
   tournaments: bg.admin.tournaments.neutral.noVenues,
 };
 
-function courtsBoard(clubNouns: ResourceNouns | null, venues = [{ id: 'v1', name: 'Основен' }]) {
+type Locale = 'bg' | 'en';
+
+function courtsBoard(
+  clubNouns: ResourceNouns | null,
+  venues = [{ id: 'v1', name: 'Основен' }],
+  locale: Locale = 'bg',
+) {
   return render(
-    withIntl(<CourtsBoard slug="club" courts={[]} venues={venues} clubNouns={clubNouns} />),
+    withIntl(<CourtsBoard slug="club" courts={[]} venues={venues} clubNouns={clubNouns} />, locale),
   );
 }
 
-function pricingBoard(clubNouns: ResourceNouns | null) {
+function pricingBoard(clubNouns: ResourceNouns | null, locale: Locale = 'bg') {
   return render(
-    withIntl(<PricingBoard slug="club" courts={[]} rulesByCourt={{}} clubNouns={clubNouns} />),
+    withIntl(
+      <PricingBoard slug="club" courts={[]} rulesByCourt={{}} clubNouns={clubNouns} />,
+      locale,
+    ),
   );
 }
 
 let club = 0;
-function dayGrid(clubNouns: ResourceNouns | null) {
+function dayGrid(clubNouns: ResourceNouns | null, locale: Locale = 'bg') {
   return render(
     withIntl(
       <DayGrid
@@ -166,11 +176,12 @@ function dayGrid(clubNouns: ResourceNouns | null) {
         }}
         clubNouns={clubNouns}
       />,
+      locale,
     ),
   );
 }
 
-function tournaments(clubNouns: ResourceNouns | null) {
+function tournaments(clubNouns: ResourceNouns | null, locale: Locale = 'bg') {
   return render(
     withIntl(
       <DataProvider>
@@ -188,6 +199,7 @@ function tournaments(clubNouns: ResourceNouns | null) {
           </TooltipProvider>
         </SWRConfig>
       </DataProvider>,
+      locale,
     ),
   );
 }
@@ -244,5 +256,65 @@ describe('a club none of whose sports is known', () => {
 
     tournaments(null);
     expect(screen.getByText(NEUTRAL.tournaments)).toBeInTheDocument();
+  });
+});
+
+/**
+ * The same notices in English. The placeholder-parity guardrail only proves
+ * the keys and slots match; this proves the English sentences a club reads.
+ * `null` is the neutral wording.
+ */
+const EN_CASES: Array<{
+  nouns: ResourceNouns | null;
+  empty: string;
+  needVenue: string;
+  pricing: string;
+  calendar: string;
+  tournaments: string;
+}> = [
+  {
+    nouns: 'track',
+    empty: 'No tracks yet',
+    needVenue: 'Add a venue first. Tracks are added to a venue.',
+    pricing: 'Add a track first',
+    calendar: 'Add a track first — the calendar has a column for each one.',
+    tournaments: 'Add a venue with tracks first: the tournament is played there.',
+  },
+  {
+    nouns: 'courtPitchTrack',
+    empty: 'No courts, pitches and tracks yet',
+    needVenue: 'Add a venue first. Courts, pitches and tracks are added to a venue.',
+    pricing: 'Add a court, pitch or track first',
+    calendar: 'Add a court, pitch or track first — the calendar has a column for each one.',
+    tournaments:
+      'Add a venue with courts, pitches and tracks first: the tournament is played there.',
+  },
+  {
+    nouns: null,
+    empty: en.admin.courts.neutral.empty.title,
+    needVenue: en.admin.courts.neutral.needVenue,
+    pricing: en.admin.pricing.neutral.noCourts.title,
+    calendar: en.admin.calendar.neutral.noCourts,
+    tournaments: en.admin.tournaments.neutral.noVenues,
+  },
+];
+
+describe.each(EN_CASES)('in English, a club known as $nouns', (c) => {
+  it('the courts screen, pricing, the calendar and tournaments say so', () => {
+    const b = courtsBoard(c.nouns, [], 'en');
+    expect(screen.getByText(c.empty)).toBeInTheDocument();
+    expect(screen.getByText(c.needVenue)).toBeInTheDocument();
+    b.unmount();
+
+    const p = pricingBoard(c.nouns, 'en');
+    expect(screen.getByText(c.pricing)).toBeInTheDocument();
+    p.unmount();
+
+    const d = dayGrid(c.nouns, 'en');
+    expect(screen.getByText(c.calendar)).toBeInTheDocument();
+    d.unmount();
+
+    tournaments(c.nouns, 'en');
+    expect(screen.getByText(c.tournaments)).toBeInTheDocument();
   });
 });

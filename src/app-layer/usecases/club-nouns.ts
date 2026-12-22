@@ -1,3 +1,4 @@
+import type { SportType } from '@prisma/client';
 import { cache } from 'react';
 
 import { coachCards } from '@/app-layer/usecases/coach-directory';
@@ -58,7 +59,21 @@ export const clubPlaceNouns = cache(async (tenantId: string): Promise<ResourceNo
     }),
   );
   if (types.length > 0) return resourceNouns(types.map((r) => r.resourceType));
+  return sportNouns(await clubKnownSports(tenantId));
+});
 
+/**
+ * The sports a club is known to offer where it has said them other than on a
+ * resource (#724): its tournaments, but a cancelled one, then the sports on
+ * the cards of the coaches it took on (see `clubPlaceNouns`). Each sport once,
+ * in that order; empty when nothing says.
+ *
+ * `clubPlaceNouns` names a club with no resource by them; the courts screen
+ * also opens its "add" form on the first one the form offers, so a karting
+ * club told «Първо добавете писта» gets a form for a karting track, not a
+ * padel court (`CourtForm`'s `clubSports`). Request-cached as that is.
+ */
+export const clubKnownSports = cache(async (tenantId: string): Promise<SportType[]> => {
   // Two reads one after the other, never one inside the other: the club's
   // own rows, bound to it; then the coaches' cards, which are a person's.
   const { tournaments, coaches } = await runInTenantContext(tenantId, async (db) => ({
@@ -79,10 +94,12 @@ export const clubPlaceNouns = cache(async (tenantId: string): Promise<ResourceNo
   }));
   // No link, no read: `coachCards` answers an empty list without one.
   const cards = await coachCards(coaches.map((c) => c.userId));
-  return sportNouns([
-    ...tournaments.map((t) => t.sport),
-    ...[...cards.values()].flatMap((c) => c.sports.map((s) => s.sport)),
-  ]);
+  return [
+    ...new Set([
+      ...tournaments.map((t) => t.sport),
+      ...[...cards.values()].flatMap((c) => c.sports.map((s) => s.sport)),
+    ]),
+  ];
 });
 
 /**
