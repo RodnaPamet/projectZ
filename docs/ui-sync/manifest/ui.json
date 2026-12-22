@@ -4,10 +4,10 @@
     {
       "path": "src/components/ui/FileDropzone.tsx",
       "inflectPath": "src/components/ui/FileDropzone.tsx",
-      "baseSha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
-      "sha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
       "status": "local-diff",
-      "sha256": "1e4ef2ce6bc97f9adfb70c253c87d64b1e252c95113aed4be2a784279e843c22",
+      "sha256": "841ae29791583f19242a879fe1ceec31acbb4826af239ea05ea8ac4108631e8e",
       "reason": "WCAG 2.5.3 (playerz #727): no aria-label on the drop area, so its name is the title and hint it shows; a label of the title alone failed axe 4.14's label-content-name-mismatch",
       "upstream": "https://github.com/RodnaPamet/inflect-compliance/issues/6690"
     },
@@ -22,10 +22,10 @@
     {
       "path": "src/components/ui/breadcrumbs.tsx",
       "inflectPath": "src/components/ui/breadcrumbs.tsx",
-      "baseSha": "f1d954d876a74a355390e366c2cdfc4a233290d2",
-      "sha": "f1d954d876a74a355390e366c2cdfc4a233290d2",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
       "status": "vendored",
-      "sha256": "91e69ac7d9c12042eb07b5a28e30e38bbbf5177b95bb241decdc013292d85997"
+      "sha256": "436a8b0b6f70bf57555a5d7d819acc9c709baf99f3a6bf37adcba87476b5021a"
     },
     {
       "path": "src/components/ui/button-like-keys.ts",
@@ -46,10 +46,10 @@
     {
       "path": "src/components/ui/button.tsx",
       "inflectPath": "packages/ui/src/components/ui/button.tsx",
-      "baseSha": "750d7d09580e7e2b41da83d415b1b41903c7a111",
-      "sha": "750d7d09580e7e2b41da83d415b1b41903c7a111",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
       "status": "vendored",
-      "sha256": "0fca30123dc44e890735dd93bd1215d84134da42d173a4dce1f9de8cd3ef62be"
+      "sha256": "a62f2f337ad2b135e62c18ea7e1c1943ab4ff8f23dece3356b56b14b096b100b"
     },
     {
       "path": "src/components/ui/card-variants.ts",
@@ -118,10 +118,10 @@
     {
       "path": "src/components/ui/date-picker/date-picker.tsx",
       "inflectPath": "src/components/ui/date-picker/date-picker.tsx",
-      "baseSha": "1d707f74f9c7619f4ddf2b611f6b2a4b61f7f243",
-      "sha": "1d707f74f9c7619f4ddf2b611f6b2a4b61f7f243",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
       "status": "vendored",
-      "sha256": "c6a6dd42d28851f0d9ac5ebeda96a757aa01007aa3be9afe38ab123676dcb6dc"
+      "sha256": "5b03b0c45e9a277595a15fee699c2aae2198f41ec10f3d717d434eb77e7fd941"
     },
     {
       "path": "src/components/ui/date-picker/date-utils.ts",
@@ -150,10 +150,10 @@
     {
       "path": "src/components/ui/date-picker/types.ts",
       "inflectPath": "src/components/ui/date-picker/types.ts",
-      "baseSha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
-      "sha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
       "status": "vendored",
-      "sha256": "973c54253e7aada5eaf8761bacfebcaea29de61c046f9c1cea1d62b2728a5115"
+      "sha256": "6ef7085f11f90105db723f121a08552864f3b29dd27a40c391113a4af875b331"
     },
     {
       "path": "src/components/ui/date-picker/week-start.ts",
@@ -230,18 +230,18 @@
     {
       "path": "src/components/ui/hit-area.ts",
       "inflectPath": "packages/ui/src/components/ui/hit-area.ts",
-      "baseSha": "92d2ce907d9a386d20d4930c765f94259a322e1a",
-      "sha": "92d2ce907d9a386d20d4930c765f94259a322e1a",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
       "status": "vendored",
-      "sha256": "0453d085abb5e55d43de81b1de665c6fe12798412c85859d5de03d415bfe765b"
+      "sha256": "ef63f09c43847d45294dcfd0801acc999d1d4489a039642b8bdd4d30d0352f78"
     },
     {
       "path": "src/components/ui/initials-avatar.tsx",
       "inflectPath": "src/components/ui/initials-avatar.tsx",
-      "baseSha": "595e41dc44be4b1ae7b3f360b1e2694e3b647a31",
-      "sha": "595e41dc44be4b1ae7b3f360b1e2694e3b647a31",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
       "status": "vendored",
-      "sha256": "9a5704ba6b4ff47e005d47534dda6314c17753468e29abad12d5b94a95730177"
+      "sha256": "637660976854ae7be63b4b4f9852e394361fa75016fd71c81d80ff90a75e8890"
     },
     {
       "path": "src/components/ui/inline-notice.tsx",
@@ -270,10 +270,10 @@
     {
       "path": "src/components/ui/modal.tsx",
       "inflectPath": "src/components/ui/modal.tsx",
-      "baseSha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
-      "sha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
       "status": "vendored",
-      "sha256": "64f63d88c22a0da0bca7681b9dc5a51110a5249675d06fcfa9b10fe1023ae4be"
+      "sha256": "ec46b9cfd7292fabe745478cb958475f4dc3d065cfd4cc0bef0860f9571db3ae"
     },
     {
       "path": "src/components/ui/overlay-depth.tsx",
@@ -286,10 +286,10 @@
     {
       "path": "src/components/ui/popover.tsx",
       "inflectPath": "src/components/ui/popover.tsx",
-      "baseSha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
-      "sha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
       "status": "vendored",
-      "sha256": "4cbe6f48f09e2bdd819078a6cf1c5a28ece2458083507c280f1b4f277f159b53"
+      "sha256": "b6a6216972e0851e22aa14c3461c1fb58bd719b933b4ed57b3adfd688a084b2c"
     },
     {
       "path": "src/components/ui/progressive-blur.tsx",
@@ -324,12 +324,20 @@
       "sha256": "da737a4eeb8704d9c5c790613b6fa770f3b7bc1af6d7f47bcaaf51994bdcb462"
     },
     {
+      "path": "src/components/ui/shaded-row.tsx",
+      "inflectPath": "src/components/ui/shaded-row.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "7061c65db6cc77d6839d33c12ea421989d440ab86f1a5df4f49eec68b0d79ace"
+    },
+    {
       "path": "src/components/ui/sheet.tsx",
       "inflectPath": "src/components/ui/sheet.tsx",
-      "baseSha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
-      "sha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
       "status": "vendored",
-      "sha256": "e35ce101072470bce359e2c7abb3e467f39700f1abe04d72c188c5a6c4768711"
+      "sha256": "5d1639c7a34d6c8d1fd6883834f9c9e07e4885b2a140f161ffcfbeed7f3122df"
     },
     {
       "path": "src/components/ui/skeleton.tsx",
@@ -358,26 +366,34 @@
     {
       "path": "src/components/ui/textarea.tsx",
       "inflectPath": "src/components/ui/textarea.tsx",
-      "baseSha": "595e41dc44be4b1ae7b3f360b1e2694e3b647a31",
-      "sha": "595e41dc44be4b1ae7b3f360b1e2694e3b647a31",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
       "status": "vendored",
-      "sha256": "ca3700ca0193e788b5460f376c475b114c7339813e201a05f2af107438b0034b"
+      "sha256": "99f0a64a3b241480560995c493fd8d29982f2353ea8df5856c946110ba7efef5"
+    },
+    {
+      "path": "src/components/ui/toggle-group-select.tsx",
+      "inflectPath": "src/components/ui/toggle-group-select.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "9e997ccbd415f86b80d584680cb53849cb0ba24f9a9a274a891e111badfdb155"
     },
     {
       "path": "src/components/ui/toggle-group.tsx",
       "inflectPath": "src/components/ui/toggle-group.tsx",
-      "baseSha": "63ae2cbd728a483581cd3311b117ca40e64304ea",
-      "sha": "63ae2cbd728a483581cd3311b117ca40e64304ea",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
       "status": "vendored",
-      "sha256": "aa322f64107766b5478107d7d5909b7d8d3973c1f8355f0a64b11fc4083e9939"
+      "sha256": "c96dd6ad85df893a575f7e037595b61edbab33a4a541bab3d305492ade14c95b"
     },
     {
       "path": "src/components/ui/tooltip.tsx",
       "inflectPath": "packages/ui/src/components/ui/tooltip.tsx",
-      "baseSha": "0be3d3620a27979621dbd20d46e21b7d32627464",
-      "sha": "0be3d3620a27979621dbd20d46e21b7d32627464",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
       "status": "vendored",
-      "sha256": "2bfdd5fc1b8f0267122b28a904eec62b9a070356e85eed329d21514b521b0384"
+      "sha256": "6b24cd46192491bffa362be437d71dd09287391991b2a045b407db67213d29d3"
     },
     {
       "path": "src/components/ui/typography.tsx",

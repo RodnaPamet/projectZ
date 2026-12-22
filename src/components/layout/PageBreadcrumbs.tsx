@@ -37,7 +37,7 @@
  *     behaviour for free; they don't need to swap.
  */
 import { Breadcrumbs, type BreadcrumbItem } from '@/components/ui/breadcrumbs';
-import { useBreadcrumbs } from './breadcrumbs-store';
+import { PHONE_TRAIL_CLASS, useBreadcrumbs } from './breadcrumbs-store';
 
 export interface PageBreadcrumbsProps {
   items: ReadonlyArray<BreadcrumbItem>;
@@ -62,9 +62,10 @@ export function PageBreadcrumbs({
   // Mobile fallback. The chrome is `hidden md:flex`, so on <md
   // the user only sees this inline rendering. Wrapping in
   // `md:hidden` ensures desktop doesn't double-render the same
-  // trail (chrome + page-body).
+  // trail (chrome + page-body). And a phone hides it where a back link is
+  // showing — one way back, in one place (`PHONE_TRAIL_CLASS`).
   return (
-    <div className={`md:hidden ${className}`}>
+    <div className={`${PHONE_TRAIL_CLASS} ${className}`}>
       <Breadcrumbs items={items} data-testid={dataTestId} />
     </div>
   );

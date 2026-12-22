@@ -45,10 +45,15 @@ export function useInViewport(
     const node = elementRef.current;
     if (!node) return;
 
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {
-      root: root?.current ?? null,
-      rootMargin,
-    });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        // One node is observed, so the first entry is its entry. The
+        // browser never delivers an empty batch; if one came, it would
+        // say nothing about the node, so it changes nothing.
+        if (entry) setVisible(entry.isIntersecting);
+      },
+      { root: root?.current ?? null, rootMargin },
+    );
     observer.observe(node);
 
     return () => observer.disconnect();

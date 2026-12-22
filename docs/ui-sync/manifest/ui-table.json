@@ -12,10 +12,10 @@
     {
       "path": "src/components/ui/table/data-table.tsx",
       "inflectPath": "src/components/ui/table/data-table.tsx",
-      "baseSha": "0be3d3620a27979621dbd20d46e21b7d32627464",
-      "sha": "0be3d3620a27979621dbd20d46e21b7d32627464",
+      "baseSha": "11260c0cfb70c628c5921bcf5ce33398b5922df4",
+      "sha": "11260c0cfb70c628c5921bcf5ce33398b5922df4",
       "status": "vendored",
-      "sha256": "dea11f8f4dd56d4bbdd73fa9b403b65067ec530d307fe696509b7d0fa4b2f8f9"
+      "sha256": "d37e125c2d4ed0745b6cb8d1aef2454ebaf41ed86117b3876b6a4c751bfeec2e"
     },
     {
       "path": "src/components/ui/table/features.ts",
@@ -52,10 +52,10 @@
     {
       "path": "src/components/ui/table/table.tsx",
       "inflectPath": "src/components/ui/table/table.tsx",
-      "baseSha": "3a40452dfb1dfea341da3685c0e3affa3d5a6aab",
-      "sha": "3a40452dfb1dfea341da3685c0e3affa3d5a6aab",
+      "baseSha": "7edbb5d0148dd544381f7a853a7c64b2630695a0",
+      "sha": "7edbb5d0148dd544381f7a853a7c64b2630695a0",
       "status": "vendored",
-      "sha256": "d8a0bdf22bd54e42dfd08afd8b7ae296edff95f55a1129bd88f369625732043e"
+      "sha256": "b246f8f106aa798e80ad83e1ebadf4218ccf41c66a11fe0dfc2024188d09e7e3"
     },
     {
       "path": "src/components/ui/table/types.ts",
@@ -76,10 +76,10 @@
     {
       "path": "src/components/ui/table/virtual-table-body.tsx",
       "inflectPath": "src/components/ui/table/virtual-table-body.tsx",
-      "baseSha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
-      "sha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
       "status": "vendored",
-      "sha256": "4d73516c331270bc4539a32b3efa3dbd16a2ba5c242b72e9ed2c7bcf1b998147"
+      "sha256": "bbf121e7213d12980ed9940611859aa8c757edb8952a8bca50c3670d848a4b26"
     }
   ]
 }

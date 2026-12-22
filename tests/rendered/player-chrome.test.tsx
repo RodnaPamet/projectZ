@@ -174,12 +174,16 @@ const railLinks = () => within(railNav()).getAllByRole('link').map(row);
 const bar = () => screen.getByRole('navigation', { name: n.tabBar });
 const barTabs = () => within(bar()).getAllByRole('link').map(row);
 
-/** Open the account menu and list its place rows (the theme row is the menu's own). */
+/**
+ * Open the account menu and list its place rows. The theme and language rows
+ * sit in the popover beside upstream's menu, which holds only its items (#393).
+ */
 function menuRows() {
   fireEvent.click(screen.getByTestId('top-chrome-user-menu'));
   const menu = screen.getByRole('menu', { name: bg.nav.accountMenu });
   return {
     menu,
+    panel: screen.getByRole('dialog', { name: bg.nav.accountMenu }),
     // The place rows: upstream's `menuitem`s that are links.
     links: within(menu)
       .queryAllByRole('menuitem')
@@ -206,9 +210,9 @@ function railFoot() {
 
 /** Every shell's menu: the name, Тема, Език, then Профил and Изход (owner, 2026-10-08). */
 function expectTheMenu() {
-  const { menu, links } = menuRows();
-  expect(within(menu).getByTestId('user-menu-theme-row')).toHaveTextContent(bg.common.theme);
-  expect(within(menu).getByTestId('user-menu-language-row')).toHaveTextContent(bg.common.language);
+  const { menu, panel, links } = menuRows();
+  expect(within(panel).getByTestId('user-menu-theme-row')).toHaveTextContent(bg.common.theme);
+  expect(within(panel).getByTestId('user-menu-language-row')).toHaveTextContent(bg.common.language);
   expect(links).toEqual([[n.profile, '/me/profile']]);
   expect(within(menu).getByRole('menuitem', { name: bg.common.signOut })).toBeInTheDocument();
 }

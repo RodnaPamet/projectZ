@@ -46,6 +46,7 @@ import { useLocale, useTranslations } from 'next-intl';
 
 import { FileTypeIcon } from '@/components/ui/file-type-icon';
 import { formatBytes } from '@/lib/format-bytes';
+import { ShadedRow } from '@/components/ui/shaded-row';
 
 // ─── Types ──────────────────────────────────────────────────────────
 
@@ -341,12 +342,31 @@ function FileDropzoneInner(
       // files (browsers cap concurrent connections per origin
       // anyway); parallelising at the dropzone layer offers
       // little practical gain but adds complexity.
-      (async () => {
+      // `onAllSettled` was the last statement of an unguarded IIFE, so a
+      // rejection from `runOne` skipped it and the consumer was never told
+      // the batch had finished — the dropzone sits in its uploading state
+      // with no completion and no error.
+      //
+      // The `catch` is not redundant with the `finally`: `finally` makes
+      // the callback fire, but the IIFE's promise still REJECTS, and
+      // nothing awaits it. Catching is also defensive rather than
+      // expected — `runOne` has its own try/catch and converts a failed
+      // upload into a settled entry, so a throw reaching here is a bug in
+      // it, not an upload that failed. Swallowing it loudly would be
+      // worse than swallowing it quietly: there is no error surface here
+      // that `runOne` has not already used.
+      void (async () => {
         const settled: FileUploadEntry[] = [];
-        for (const entry of accepted) {
-          settled.push(await runOne(entry));
+        try {
+          for (const entry of accepted) {
+            settled.push(await runOne(entry));
+          }
+        } catch {
+          // runOne settles its own failures; a throw reaching here is
+          // a bug in it, and there is no surface here it has not used.
+        } finally {
+          onAllSettled?.(settled);
         }
-        onAllSettled?.(settled);
       })();
     },
     [accept_, autoStart, maxBytes, maxFileSizeMB, multiple, onAllSettled, onPick, runOne, t],
@@ -527,11 +547,13 @@ function FileDropzoneInner(
       {hasEntries && (
         <ul className="space-y-tight mt-3" data-testid="file-dropzone-list">
           {entries.map((entry) => (
-            <li
+            <ShadedRow
+              as="li"
+              padding="none"
               key={entry.id}
               data-file-status={entry.status}
               data-testid={`file-dropzone-row-${entry.id}`}
-              className="gap-compact border-border-default bg-bg-subtle flex items-center rounded-md border px-3 py-2"
+              className="gap-compact flex items-center px-3 py-2"
             >
               <FileTypeIcon fileName={entry.file.name} mime={entry.file.type} size={18} />
               <div className="min-w-0 flex-1">
@@ -577,7 +599,7 @@ function FileDropzoneInner(
                   <X size={14} />
                 </button>
               )}
-            </li>
+            </ShadedRow>
           ))}
         </ul>
       )}

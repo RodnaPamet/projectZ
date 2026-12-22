@@ -402,9 +402,10 @@ describe.each(Object.keys(LAYOUTS))('%s', (layout) => {
 
       // Every shell's account menu: the theme row and the language row.
       fireEvent.click(screen.getByTestId('top-chrome-user-menu'));
-      const menu = screen.getByRole('menu', { name: bg.nav.accountMenu });
-      expect(within(menu).getByTestId('user-menu-theme-row')).toBeInTheDocument();
-      expect(within(menu).getByTestId('user-menu-language-row')).toBeInTheDocument();
+      // In the popover beside upstream's menu, which holds only its items (#393).
+      const panel = screen.getByRole('dialog', { name: bg.nav.accountMenu });
+      expect(within(panel).getByTestId('user-menu-theme-row')).toBeInTheDocument();
+      expect(within(panel).getByTestId('user-menu-language-row')).toBeInTheDocument();
     },
   );
 });

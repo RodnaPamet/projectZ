@@ -31,7 +31,6 @@
       "clearSelection": "Изчисти избора",
       "selectedCount": "{count} избрани",
       "batchActions": "Групови действия",
-      "sortByColumn": "Сортирай по колона",
       "tableContents": "Съдържание на таблицата (с превъртане)",
       "collapseRow": "Свий реда",
       "expandRow": "Разгъни реда",
@@ -208,7 +207,9 @@
     "accountMenuForNamed": "{initials}: меню на акаунта – {name}",
     "expandSidebar": "Разгъни страничната лента",
     "collapseSidebarNamed": "{name} – свий страничната лента",
-    "noBreadcrumbs": "Няма навигационна пътека"
+    "noBreadcrumbs": "Няма навигационна пътека",
+    "closeNavigationDrawer": "Затвори навигацията",
+    "brandHomeNamed": "{initials}: playerz.bg — към началото"
   },
   "sports": {
     "TENNIS": "Тенис",
@@ -5066,5 +5067,8 @@
     "EQUIPMENT_RENTAL": "Екипировка под наем",
     "CAFE": "Кафене или бар",
     "ACCESSIBLE": "Достъпен вход"
+  },
+  "mobileNav": {
+    "drawerTitle": "Навигация"
   }
 }

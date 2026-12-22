@@ -31,7 +31,6 @@
       "clearSelection": "Clear selection",
       "selectedCount": "{count} selected",
       "batchActions": "Batch actions",
-      "sortByColumn": "Sort by column",
       "tableContents": "Table contents (scrollable)",
       "collapseRow": "Collapse row",
       "expandRow": "Expand row",
@@ -208,7 +207,9 @@
     "accountMenuForNamed": "{initials}: account menu for {name}",
     "expandSidebar": "Expand sidebar",
     "collapseSidebarNamed": "{name} — collapse sidebar",
-    "noBreadcrumbs": "No breadcrumbs"
+    "noBreadcrumbs": "No breadcrumbs",
+    "closeNavigationDrawer": "Close the navigation",
+    "brandHomeNamed": "{initials}: playerz.bg — go to the start"
   },
   "sports": {
     "TENNIS": "Tennis",
@@ -5066,5 +5067,8 @@
     "EQUIPMENT_RENTAL": "Equipment rental",
     "CAFE": "Café or bar",
     "ACCESSIBLE": "Accessible entrance"
+  },
+  "mobileNav": {
+    "drawerTitle": "Navigation"
   }
 }

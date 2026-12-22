@@ -20,10 +20,10 @@
     {
       "path": "src/components/ui/hooks/use-in-viewport.tsx",
       "inflectPath": "packages/ui/src/components/ui/hooks/use-in-viewport.tsx",
-      "baseSha": "595e41dc44be4b1ae7b3f360b1e2694e3b647a31",
-      "sha": "595e41dc44be4b1ae7b3f360b1e2694e3b647a31",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
       "status": "vendored",
-      "sha256": "d429d6c072f54e20b8a87cc033e218361441a3332b7ac2738d74c66cde32a481"
+      "sha256": "3ebfebefbe87c3cfcfaf6085e3d4f6a7e1e681eac089d47b00fcaaed5855b2d8"
     },
     {
       "path": "src/components/ui/hooks/use-is-below-md.ts",
