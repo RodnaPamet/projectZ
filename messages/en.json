@@ -1766,7 +1766,7 @@
           "phone": "Venue phone",
           "phoneHint": "Shown on the venue’s page. Leave empty if there is none.",
           "hours": "Opening hours",
-          "hoursHint": "Shown on the venue page. Bookings follow each court's own hours.",
+          "hoursHint": "Shown on the venue page. Bookings still follow the bookable hours you set.",
           "from": "{day}, from",
           "to": "{day}, to",
           "closed": "Closed",
