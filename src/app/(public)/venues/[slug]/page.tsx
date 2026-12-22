@@ -20,12 +20,14 @@ import { readModules } from '@/lib/modules';
 import { countPageUsage } from '@/lib/usage/record';
 import { absoluteUrl, siteUrl } from '@/lib/seo/site-url';
 import { buildVenueJsonLd, serializeJsonLd } from '@/lib/seo/venue-jsonld';
+import { amenitiesFromColumn, openingDays } from '@/lib/venues/facilities';
 
 import { isPublicSlug } from './booking-days';
 import { VenueCoaches } from './VenueCoaches';
 import { VenueGallery } from './VenueGallery';
 import { VenueGames } from './VenueGames';
 import { VenueHeader } from './VenueHeader';
+import { VenueInfo } from './VenueInfo';
 import { VenueSlots, VenueSlotsSkeleton } from './VenueSlots';
 
 /**
@@ -266,6 +268,12 @@ export default async function VenuePage({
             searchParams={searchParams}
           />
         </Suspense>
+        {/* #667: the opening hours and amenities the club gave, if any. */}
+        <VenueInfo
+          hours={openingDays(venue.hours)}
+          amenities={amenitiesFromColumn(venue.amenityIds)}
+          timezone={venue.timezone}
+        />
         {gallery.length > 0 && <VenueGallery name={venue.name} photos={gallery} />}
       </div>
     </div>

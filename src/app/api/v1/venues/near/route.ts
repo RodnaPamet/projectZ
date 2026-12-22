@@ -10,7 +10,7 @@ import { ValidationError } from '@/lib/errors/types';
 import { getRequestId } from '@/lib/observability/context';
 
 import { sportParam } from '../../_lib/sport-param';
-import { toSummaries } from '../../_lib/venue-summaries';
+import { toSummaries, withFreeStarts } from '../../_lib/venue-summaries';
 
 /**
  * Venues near a point. Public, cross-tenant, unauthenticated.
@@ -36,7 +36,8 @@ import { toSummaries } from '../../_lib/venue-summaries';
  * (`city`, `q`, `indoor`, `maxPrice`, `sport`) apply here too: «Близо до мен»
  * on the phone shows the same card with the same filters as the list. The
  * ids come from the geo search (nearest first, at most NEAR_CANDIDATES), the
- * cards from `listVenuesByIds`, then the distance order and the cap.
+ * cards from `listVenuesByIds`, then the distance order and the cap, and then
+ * the free-time chips of the cards that are left (`nextFreeStarts`).
  *
  * ═══ THE RADIUS CAP IS NOT A NICETY ═══
  *
@@ -83,11 +84,13 @@ async function handler(req: NextRequest) {
       indoor: sp.has('indoor') ? sp.get('indoor') === 'true' : undefined,
       maxPriceCents: sp.has('maxPrice') ? Number(sp.get('maxPrice')) : undefined,
     });
-    const cards = await toSummaries(db, rows);
-    return cards
+    const cards = (await toSummaries(db, rows))
       .map((c) => ({ ...c, distanceKm: distance.get(c.id)! }))
       .sort((a, b) => a.distanceKm - b.distanceKm)
       .slice(0, limit);
+    // The free-time chips (#667) for the cards that made the cut only, all
+    // at once, as on the list.
+    return withFreeStarts(db, cards, rows, { sport });
   });
 
   // The echoed radius and cap are part of the contract: a client that asked for

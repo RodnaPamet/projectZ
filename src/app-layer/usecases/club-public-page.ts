@@ -1,6 +1,13 @@
 import type { PrismaClient, ResourceType, SportType } from '@prisma/client';
 
+import { VENUE_HOURS_INCLUDE } from '@/app-layer/repositories/venue';
 import { mediaBaseUrl, PHOTO_SELECT, toPhotoView, type PhotoView } from '@/lib/media/photo-view';
+import {
+  amenitiesFromColumn,
+  openingDays,
+  type OpeningDay,
+  type VenueAmenity,
+} from '@/lib/venues/facilities';
 
 /**
  * A club's public page, `/clubs/{slug}` (#356, Q42): who the club is and every
@@ -48,6 +55,10 @@ export interface ClubPageVenue {
   resourceTypes: ResourceType[];
   /** The venue's cover photo (#366), or null. */
   cover: PhotoView | null;
+  /** What it has besides its courts (#667); empty when none are ticked. */
+  amenities: VenueAmenity[];
+  /** The days it opens (#667); empty when the club has not given its hours. */
+  hours: OpeningDay[];
 }
 
 export interface ClubPage {
@@ -103,6 +114,8 @@ export async function loadClubPublicPage(db: PrismaClient, slug: string): Promis
         take: 50,
       },
       photos: { where: { kind: 'COVER' }, select: PHOTO_SELECT, take: 1 },
+      amenityIds: true,
+      hours: VENUE_HOURS_INCLUDE,
     },
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     take: MAX_CLUB_VENUES,
@@ -124,6 +137,8 @@ export async function loadClubPublicPage(db: PrismaClient, slug: string): Promis
             sports: [...new Set(v.resources.map((r) => r.sport))],
             resourceTypes: [...new Set(v.resources.map((r) => r.resourceType))],
             cover: v.photos[0] ? toPhotoView(v.photos[0], base) : null,
+            amenities: amenitiesFromColumn(v.amenityIds),
+            hours: openingDays(v.hours),
           },
         ]
       : [],

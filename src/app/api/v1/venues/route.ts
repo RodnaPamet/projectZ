@@ -56,6 +56,8 @@ async function handler(req: NextRequest) {
         // Not advisory. Without a ceiling this is a one-request DoS: an
         // unauthenticated GET asking for a million rows.
         limit: clampLimit(sp.has('limit') ? Number(sp.get('limit')) : undefined),
+        // Each card's next free starts for `sport` (#667), the page at once.
+        freeStarts: true,
       },
     ),
   );

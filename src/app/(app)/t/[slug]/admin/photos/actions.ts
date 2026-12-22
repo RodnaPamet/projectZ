@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import {
   ClubInfoError,
   updateClubDescription,
+  updateVenueFacilities,
   updateVenueInfo,
   type ClubInfoErrorCode,
 } from '@/app-layer/usecases/club-info';
@@ -84,7 +85,8 @@ export async function deletePhotoAction(slug: string, photoId: string): Promise<
   });
 }
 
-// ─── «Информация» (#530): the club's description; a venue's description and phone ───
+// ─── «Информация» (#530): the club's description; a venue's description and phone,
+// and its opening hours and amenities (#667) ───
 
 export type InfoActionResult = { ok: true } | { ok: false; error: ClubInfoErrorCode };
 
@@ -123,11 +125,34 @@ export async function saveVenueInfoAction(
   const ctx = await requireTenantAction(slug, 'admin.venue_manage');
   const actor = { tenantId: ctx.tenantId, actorUserId: ctx.userId };
   return settleInfo(slug, () =>
-    runInTenantContext(ctx.tenantId, (db) =>
-      updateVenueInfo(db, actor, venueId, {
+    // One transaction: a refused week leaves the description unsaved too, so
+    // the card never shows half of what the club pressed «Запазване» on.
+    runInTenantContext(ctx.tenantId, async (db) => {
+      await updateVenueInfo(db, actor, venueId, {
         description: form.get('description'),
         phone: form.get('phone'),
-      }),
-    ),
+      });
+      // Only a form that carries the hours writes them (`facilities`): a
+      // form from before #667, still open in a tab, must not empty the week.
+      if (form.get('facilities') === '1') {
+        await updateVenueFacilities(db, actor, venueId, facilitiesFromForm(form));
+      }
+    }),
   );
+}
+
+/**
+ * The card's week and amenities as the use case reads them. Per day `d` (0 =
+ * Sunday): `open-{d}` is on when the venue opens that day, with `from-{d}`
+ * and `to-{d}` its hours; an amenity is a ticked `amenity`. A day that is not
+ * on is left out, which is how the use case is told it is closed. The values
+ * are checked there, not here.
+ */
+function facilitiesFromForm(form: FormData): { hours: unknown[]; amenities: unknown[] } {
+  const hours: unknown[] = [];
+  for (let d = 0; d <= 6; d++) {
+    if (!form.get(`open-${d}`)) continue;
+    hours.push({ dayOfWeek: d, open: form.get(`from-${d}`), close: form.get(`to-${d}`) });
+  }
+  return { hours, amenities: form.getAll('amenity') };
 }

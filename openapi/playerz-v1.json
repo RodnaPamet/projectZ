@@ -393,7 +393,7 @@
       "get": {
         "operationId": "listVenues",
         "summary": "Search venues",
-        "description": "Public, unauthenticated, cross-tenant venue search. Returns ACTIVE venues only, ordered by `id` ascending, paged with an opaque keyset cursor.\n\nThe response is the PAGE envelope: `{\"data\":{\"items\":[...],\"nextCursor\":...}}`.\n\nOnly `sport` is ever rejected: a value outside the SportType enum is a 400 `BAD_REQUEST` (#334). Unparseable numbers fall back to the default, and `limit` is clamped, never refused.",
+        "description": "Public, unauthenticated, cross-tenant venue search. Returns ACTIVE venues only, ordered by `id` ascending, paged with an opaque keyset cursor.\n\nThe response is the PAGE envelope: `{\"data\":{\"items\":[...],\"nextCursor\":...}}`.\n\nOnly `sport` is ever rejected: a value outside the SportType enum is a 400 `BAD_REQUEST` (#334). Unparseable numbers fall back to the default, and `limit` is clamped, never refused.\n\nEach card carries `nextFreeStarts` (#667): the next three free starts from now, for `sport` when given, today and then tomorrow at the venue. Worked out for the whole page at once.",
         "tags": ["Venues"],
         "security": [],
         "parameters": [
@@ -523,7 +523,7 @@
       "get": {
         "operationId": "findVenuesNear",
         "summary": "Venues near a point",
-        "description": "Public, unauthenticated, cross-tenant geo search, ordered by ascending distance and capped at 50 results.\n\nDeliberately NOT paginated: there is no cursor, and `data.paginated` is always false. A distance-ordered cursor cannot be stable while the caller moves, so the way to see more is a larger `radiusKm`.\n\nThe response is the plain `ok()` envelope: `{\"data\":{\"venues\":[...],\"radiusKm\":...,\"maxResults\":...,\"paginated\":false}}`. Each item is a `NearVenue`: a `VenueSummary` plus `distanceKm` (#667), and the list's filters (`q`, `city`, `sport`, `indoor`, `maxPrice`) apply.",
+        "description": "Public, unauthenticated, cross-tenant geo search, ordered by ascending distance and capped at 50 results.\n\nDeliberately NOT paginated: there is no cursor, and `data.paginated` is always false. A distance-ordered cursor cannot be stable while the caller moves, so the way to see more is a larger `radiusKm`.\n\nThe response is the plain `ok()` envelope: `{\"data\":{\"venues\":[...],\"radiusKm\":...,\"maxResults\":...,\"paginated\":false}}`. Each item is a `NearVenue`: a `VenueSummary` plus `distanceKm` (#667), and the list's filters (`q`, `city`, `sport`, `indoor`, `maxPrice`) apply. Each card carries `nextFreeStarts` (#667), as on `GET /venues`, for the cards returned.",
         "tags": ["Venues"],
         "security": [],
         "parameters": [
@@ -22089,7 +22089,10 @@
           "coverPhotoUrl",
           "cover",
           "lat",
-          "lng"
+          "lng",
+          "timezone",
+          "amenities",
+          "hours"
         ],
         "properties": {
           "id": {
@@ -22176,6 +22179,34 @@
           "lng": {
             "type": "number",
             "description": "WGS-84 longitude, for a pin on the clubs map (#697)."
+          },
+          "timezone": {
+            "type": "string",
+            "description": "IANA zone, e.g. \"Europe/Sofia\" (#667): the zone `hours` are in, and the one to show `nextFreeStarts` in."
+          },
+          "amenities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VenueAmenity"
+            },
+            "description": "What the venue has besides its courts (#667), in the server's list order. Empty when the club has ticked none."
+          },
+          "hours": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VenueOpeningDay"
+            },
+            "maxItems": 7,
+            "description": "The days the venue opens (#667), one entry per day, ordered by `dayOfWeek`. A day that is not listed is CLOSED. Empty when the club has not given its hours: show nothing then, not \"closed every day\". Display only; booking follows each court's own hours."
+          },
+          "nextFreeStarts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "maxItems": 3,
+            "description": "The card's free-time chips (#667): the next three starts from now at which some ACTIVE court of the venue is free for its minimum booking, ascending, RFC 3339 UTC. Only courts of `sport` when the request filters by one; every court otherwise. Today at the venue first, then tomorrow when today runs out; never further. Worked out by the same arithmetic as `GET /venues/{id}/availability`, so each is a start a court there offers. Fewer than three, or empty, when there are not that many (a venue booked solid today and tomorrow is `[]`). OPTIONAL: present on `GET /venues` and `GET /venues/near` only, and absent there when the server could not work them out for the page; a client must treat absent as \"unknown\", not as \"nothing free\". Show them in `timezone`."
           }
         }
       },
@@ -22219,7 +22250,7 @@
       },
       "VenueDetail": {
         "type": "object",
-        "description": "Full public venue, as produced by `toVenueDetail`. Written out in full rather than as an allOf of VenueSummary so generated clients get one flat struct. Deliberately absent: `email`, `tenantId`, `cancellationPolicyJson`, `amenityIds`, `geog`, `createdAt`, `updatedAt`. Photos are `cover` and `photos` (#366); amenities are loaded by the query but NOT serialised by the DTO.",
+        "description": "Full public venue, as produced by `toVenueDetail`. Written out in full rather than as an allOf of VenueSummary so generated clients get one flat struct. Deliberately absent: `email`, `tenantId`, `cancellationPolicyJson`, `geog`, `createdAt`, `updatedAt`, and `nextFreeStarts` (the venue's own times are `GET /venues/{id}/availability`). Photos are `cover` and `photos` (#366); the opening hours and amenities are `hours` and `amenities` (#667).",
         "required": [
           "id",
           "slug",
@@ -22247,7 +22278,9 @@
           "openingHours",
           "photos",
           "resources",
-          "cancellationCutoffHours"
+          "cancellationCutoffHours",
+          "amenities",
+          "hours"
         ],
         "properties": {
           "id": {
@@ -22346,7 +22379,7 @@
             "type": ["string", "null"]
           },
           "openingHours": {
-            "description": "The venue's `openingHoursJson` column, passed through verbatim. No shape is enforced anywhere in the codebase and nothing else reads it; the column default is `{}`. Modelled as free-form JSON on purpose — do not generate a typed struct for it."
+            "description": "The venue's legacy `openingHoursJson` column, passed through verbatim: nothing writes it, so it is `{}`. Modelled as free-form JSON on purpose — do not generate a typed struct for it. The hours a club gives are `hours` (#667)."
           },
           "photos": {
             "type": "array",
@@ -22365,6 +22398,21 @@
             "type": "integer",
             "minimum": 0,
             "description": "Hours before a start when a player can no longer cancel, and a game on the booking stops taking requests (#697). A new game can only open on an hour later than this."
+          },
+          "amenities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VenueAmenity"
+            },
+            "description": "What the venue has besides its courts (#667), in the server's list order. Empty when the club has ticked none."
+          },
+          "hours": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VenueOpeningDay"
+            },
+            "maxItems": 7,
+            "description": "The days the venue opens (#667), one entry per day, ordered by `dayOfWeek`. A day that is not listed is CLOSED. Empty when the club has not given its hours: show nothing then, not \"closed every day\". Display only; booking follows each court's own hours."
           }
         }
       },
@@ -28878,7 +28926,9 @@
                 "phone",
                 "sports",
                 "resourceTypes",
-                "cover"
+                "cover",
+                "amenities",
+                "hours"
               ],
               "properties": {
                 "id": {
@@ -28934,6 +28984,21 @@
                       "type": "null"
                     }
                   ]
+                },
+                "amenities": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VenueAmenity"
+                  },
+                  "description": "As `VenueSummary.amenities` (#667)."
+                },
+                "hours": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VenueOpeningDay"
+                  },
+                  "maxItems": 7,
+                  "description": "As `VenueSummary.hours` (#667): a day not listed is closed; empty when not given."
                 }
               }
             }
@@ -35574,6 +35639,45 @@
           "teamId": {
             "type": "string",
             "description": "A team the caller made or plays in."
+          }
+        }
+      },
+      "VenueAmenity": {
+        "type": "string",
+        "enum": [
+          "PARKING",
+          "CHANGING_ROOMS",
+          "SHOWERS",
+          "LOCKERS",
+          "FLOODLIGHTS",
+          "EQUIPMENT_RENTAL",
+          "CAFE",
+          "ACCESSIBLE"
+        ],
+        "description": "Something a venue has besides its courts (#667), as the club ticks it in the club admin. The list lives in the server's code (`VENUE_AMENITIES`, src/lib/venues/facilities.ts) with its Bulgarian and English labels; clients label the codes themselves. More may be added: a client should skip a code it does not know rather than fail."
+      },
+      "VenueOpeningDay": {
+        "type": "object",
+        "description": "One day a venue opens and its hours (#667), as the club gave them in the club admin. Display only: what can be booked is each court's own hours (`GET /venues/{id}/availability`).",
+        "required": ["dayOfWeek", "open", "close"],
+        "properties": {
+          "dayOfWeek": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6,
+            "description": "0 = Sunday to 6 = Saturday, as `CoachTeachingHours`."
+          },
+          "open": {
+            "type": "string",
+            "pattern": "^\\d{2}:\\d{2}$",
+            "description": "`HH:MM` in the venue's `timezone`, on the quarter hour.",
+            "examples": ["08:00"]
+          },
+          "close": {
+            "type": "string",
+            "pattern": "^\\d{2}:\\d{2}$",
+            "description": "`HH:MM`, after `open`, on the quarter hour. `24:00` means open until midnight.",
+            "examples": ["22:00"]
           }
         }
       }

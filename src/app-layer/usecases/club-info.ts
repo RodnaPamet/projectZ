@@ -3,6 +3,14 @@ import type { PrismaClient } from '@prisma/client';
 import { appendAuditEntry, AUDIT_ACTIONS } from '@/lib/audit';
 import { normalizePhone } from '@/lib/booking/phone';
 import { sanitizePlainText } from '@/lib/security/sanitize';
+import {
+  amenitiesFromColumn,
+  openingDays,
+  readAmenities,
+  readOpeningHours,
+  type OpeningDay,
+  type VenueAmenity,
+} from '@/lib/venues/facilities';
 
 /**
  * What a club says about itself and its venues on their public pages (#530).
@@ -13,7 +21,8 @@ import { sanitizePlainText } from '@/lib/security/sanitize';
  *
  *   the club       its description, shown on `/clubs/{slug}`
  *   each venue     its description and its phone, shown on
- *                  `/venues/{publicSlug}`
+ *                  `/venues/{publicSlug}`; its opening hours and its
+ *                  amenities (#667), shown there and on the v1 venue cards
  *
  * The name and the address stay with the operator: they feed the public slug,
  * the map position and the search, and a typo there moves a pin.
@@ -29,7 +38,8 @@ import { sanitizePlainText } from '@/lib/security/sanitize';
 
 export const DESCRIPTION_MAX = 1000;
 
-export type ClubInfoErrorCode = 'TOO_LONG' | 'PHONE_INVALID' | 'VENUE_NOT_FOUND';
+export type ClubInfoErrorCode =
+  'TOO_LONG' | 'PHONE_INVALID' | 'VENUE_NOT_FOUND' | 'HOURS_INVALID' | 'AMENITY_UNKNOWN';
 
 export class ClubInfoError extends Error {
   constructor(readonly reason: ClubInfoErrorCode) {
@@ -45,7 +55,16 @@ interface Actor {
 
 export interface ClubInfo {
   description: string | null;
-  venues: Array<{ id: string; name: string; description: string | null; phone: string | null }>;
+  venues: Array<{
+    id: string;
+    name: string;
+    description: string | null;
+    phone: string | null;
+    /** The days it opens (#667); empty when not given. */
+    hours: OpeningDay[];
+    /** What it has besides its courts (#667). */
+    amenities: VenueAmenity[];
+  }>;
 }
 
 /** Trimmed plain text, or null when nothing is left. Paragraph breaks are kept. */
@@ -77,12 +96,30 @@ export async function loadClubInfo(db: PrismaClient, tenantId: string): Promise<
     db.venueOrg.findUnique({ where: { id: tenantId }, select: { description: true } }),
     db.venue.findMany({
       where: { tenantId },
-      select: { id: true, name: true, description: true, phone: true },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        phone: true,
+        amenityIds: true,
+        hours: {
+          select: { dayOfWeek: true, openMinute: true, closeMinute: true },
+          orderBy: { dayOfWeek: 'asc' },
+          take: 7,
+        },
+      },
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       take: 200,
     }),
   ]);
-  return { description: club?.description ?? null, venues };
+  return {
+    description: club?.description ?? null,
+    venues: venues.map(({ amenityIds, hours, ...v }) => ({
+      ...v,
+      hours: openingDays(hours),
+      amenities: amenitiesFromColumn(amenityIds),
+    })),
+  };
 }
 
 export async function updateClubDescription(
@@ -140,6 +177,79 @@ export async function updateVenueInfo(
       category: 'config',
       summary: 'Venue description or phone changed',
       before: { description: before.description, phone: before.phone },
+      after: next,
+    },
+  });
+}
+
+/**
+ * A venue's opening hours and amenities (#667, owner 2026-12-22), as the club
+ * gives them in «Информация».
+ *
+ * `hours` is the days the venue opens, each `{ dayOfWeek, open, close }` in
+ * `HH:MM` on the quarter hour (`close` up to `24:00`); a day left out is
+ * closed, and an empty week takes the hours off the pages. `amenities` is
+ * codes of VENUE_AMENITIES. Both are checked whole before anything is
+ * written: a wrong day refuses the save (HOURS_INVALID) rather than store
+ * the other six, and so does a code that is not on the list (AMENITY_UNKNOWN).
+ *
+ * The week is replaced, not merged: the form always sends all of it. One
+ * audit row with the before and the after, only when something changed.
+ *
+ * DISPLAY ONLY: booking keeps following each court's own hours.
+ */
+export async function updateVenueFacilities(
+  db: PrismaClient,
+  actor: Actor,
+  venueId: string,
+  input: { hours: unknown; amenities: unknown },
+): Promise<void> {
+  const hours = readOpeningHours(input.hours);
+  if (!hours) throw new ClubInfoError('HOURS_INVALID');
+  const amenities = readAmenities(input.amenities);
+  if (!amenities) throw new ClubInfoError('AMENITY_UNKNOWN');
+
+  const before = await db.venue.findFirst({
+    where: { id: venueId, tenantId: actor.tenantId },
+    select: {
+      id: true,
+      name: true,
+      amenityIds: true,
+      hours: {
+        select: { dayOfWeek: true, openMinute: true, closeMinute: true },
+        orderBy: { dayOfWeek: 'asc' },
+        take: 7,
+      },
+    },
+  });
+  if (!before) throw new ClubInfoError('VENUE_NOT_FOUND');
+
+  const was = {
+    hours: openingDays(before.hours),
+    amenities: amenitiesFromColumn(before.amenityIds),
+  };
+  const next = { hours: openingDays(hours), amenities };
+  if (JSON.stringify(was) === JSON.stringify(next)) return;
+
+  await db.venueHours.deleteMany({ where: { tenantId: actor.tenantId, venueId: before.id } });
+  if (hours.length > 0) {
+    await db.venueHours.createMany({
+      data: hours.map((h) => ({ tenantId: actor.tenantId, venueId: before.id, ...h })),
+    });
+  }
+  await db.venue.update({ where: { id: before.id }, data: { amenityIds: amenities } });
+
+  await appendAuditEntry(db, {
+    tenantId: actor.tenantId,
+    actorUserId: actor.actorUserId,
+    entity: 'Venue',
+    entityId: before.id,
+    action: AUDIT_ACTIONS.VENUE_FACILITIES_CHANGED,
+    details: `Opening hours or amenities changed at "${before.name}"`,
+    detailsJson: {
+      category: 'config',
+      summary: 'Venue opening hours or amenities changed',
+      before: was,
       after: next,
     },
   });

@@ -30,6 +30,7 @@ import { FavouriteButton, type FavouriteVenues } from '@/components/venues/Favou
 import { SportBackdrop, SportBanner } from '@/components/sports/SportBanner';
 import { canonicalCity, cityLabel } from '@/lib/geo/cities';
 import { sportArt } from '@/lib/sports/art';
+import { freeStartChips } from '@/lib/venues/free-starts';
 import {
   clampRadiusKm,
   DEFAULT_RADIUS_KM,
@@ -811,6 +812,52 @@ function VenueCard({ venue: v, distanceKm }: { venue: VenueSummary; distanceKm?:
           })}
         </p>
       )}
+
+      {v.nextFreeStarts && <FreeStarts venue={v} starts={v.nextFreeStarts} />}
     </Card>
+  );
+}
+
+/**
+ * The card's free-time chips (#667, owner 2026-12-22): the next three times
+ * from now that a court of the chosen sport is free to start, in the venue's
+ * own time, tomorrow's said as «утре 09:00». The server works them out with
+ * the slot picker's arithmetic (`loadNextFreeStarts`); a card whose read
+ * carried none at all (the map, the favourites) shows nothing, and one with
+ * an empty list says there is nothing free today or tomorrow.
+ *
+ * Not links: the whole card is the link to the venue, whose picker opens on
+ * today with tomorrow one tap away.
+ */
+function FreeStarts({ venue: v, starts }: { venue: VenueSummary; starts: string[] }) {
+  const t = useTranslations('venues.free');
+  const format = useFormatter();
+  const chips = freeStartChips(starts, v.timezone, new Date());
+
+  if (chips.length === 0) {
+    return (
+      <p className="text-content-muted mt-3 text-xs" data-testid="venue-free-none">
+        {t('none')}
+      </p>
+    );
+  }
+  return (
+    <ul aria-label={t('label')} className="mt-3 flex flex-wrap gap-1" data-testid="venue-free">
+      {chips.map((c) => {
+        const time = format.dateTime(new Date(c.startTs), {
+          hour: '2-digit',
+          minute: '2-digit',
+          hourCycle: 'h23',
+          timeZone: v.timezone,
+        });
+        return (
+          <li key={c.startTs}>
+            <StatusBadge variant="success" icon={null}>
+              {c.tomorrow ? t('tomorrow', { time }) : time}
+            </StatusBadge>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

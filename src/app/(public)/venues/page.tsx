@@ -87,7 +87,8 @@ export default async function VenuesPage({
       db,
       // `filtersFromParams` let only a Sport enum value through.
       { q: filters.q, city: filters.city, sport: filters.sport as SportType | undefined },
-      {},
+      // The cards' free-time chips (#667), as the route adds them.
+      { freeStarts: true },
     );
 
     // What the filters offer (#357): the cities and sports some live venue

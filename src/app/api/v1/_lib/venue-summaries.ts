@@ -1,9 +1,10 @@
-import type { PrismaClient } from '@prisma/client';
+import type { PrismaClient, SportType } from '@prisma/client';
 
 import { listVenues, type VenueFilter } from '@/app-layer/repositories/venue';
+import { loadNextFreeStarts, type FreeStartVenue } from '@/app-layer/usecases/next-free-starts';
 import type { V1Page } from '@/lib/data/keys';
 
-import { toVenueSummary, type VenueSummary } from './dto';
+import { rfc3339, toVenueSummary, type VenueSummary } from './dto';
 
 /**
  * One page of public venue cards: what `GET /api/v1/venues` answers and what
@@ -23,14 +24,51 @@ import { toVenueSummary, type VenueSummary } from './dto';
  * Call it on a BYPASSRLS binding: a public search has no tenant to bind, and
  * what keeps it safe is `publicVenueFilter` inside `listVenues` and the
  * hand-written DTO, not the tenant policy.
+ *
+ * `freeStarts` adds each card's free-time chips (#667) for the filter's sport:
+ * the list and the /venues page ask for them, the clubs map (every venue,
+ * page after page) does not.
  */
 export async function listVenueSummaries(
   db: PrismaClient,
   filter: VenueFilter,
-  opts: { cursor?: string; limit?: number } = {},
+  opts: { cursor?: string; limit?: number; freeStarts?: boolean } = {},
 ): Promise<V1Page<VenueSummary>> {
-  const result = await listVenues(db, filter, opts);
-  return { items: await toSummaries(db, result.items), nextCursor: result.nextCursor };
+  const result = await listVenues(db, filter, { cursor: opts.cursor, limit: opts.limit });
+  const cards = await toSummaries(db, result.items);
+  return {
+    items: opts.freeStarts
+      ? await withFreeStarts(db, cards, result.items, { sport: filter.sport })
+      : cards,
+    nextCursor: result.nextCursor,
+  };
+}
+
+/**
+ * The cards with their free-time chips (`nextFreeStarts`, #667), worked out
+ * for all of them at once: see `loadNextFreeStarts`. `venues` are the rows the
+ * cards were made from (for each venue's zone); pass the cards AFTER any cut,
+ * so a card that is not shown costs nothing. When the chips cannot be worked
+ * out for the page, the cards go without the field rather than with a wrong
+ * one.
+ */
+export async function withFreeStarts<T extends VenueSummary>(
+  db: PrismaClient,
+  cards: T[],
+  venues: ReadonlyArray<FreeStartVenue>,
+  opts: { sport?: SportType; now?: Date } = {},
+): Promise<T[]> {
+  const shown = new Set(cards.map((c) => c.id));
+  const starts = await loadNextFreeStarts(
+    db,
+    venues.filter((v) => shown.has(v.id)),
+    opts,
+  );
+  if (!starts) return cards;
+  return cards.map((c) => ({
+    ...c,
+    nextFreeStarts: (starts.get(c.id) ?? []).map(rfc3339),
+  }));
 }
 
 /**

@@ -9,7 +9,8 @@ import { withIntl } from '../helpers/intl';
 
 /**
  * «Информация» (#530, #536): the club's description and each venue's
- * description and phone, each saved on its own.
+ * description and phone, each saved on its own; and each venue's opening
+ * hours and amenities (#667), saved with the rest of its card.
  */
 
 const saveClubDescriptionAction = jest.fn();
@@ -20,12 +21,24 @@ jest.mock('@/app/(app)/t/[slug]/admin/photos/actions', () => ({
 }));
 
 const t = bg.admin.photos.info;
+const days = bg.common.calendar.weekday;
+const amenities = bg.amenities;
 
 const INFO: ClubInfo = {
   description: 'Клуб от 1998 г.',
   venues: [
-    { id: 'v1', name: 'Лозенец', description: 'Четири корта', phone: '02 111 222' },
-    { id: 'v2', name: 'Младост', description: null, phone: null },
+    {
+      id: 'v1',
+      name: 'Лозенец',
+      description: 'Четири корта',
+      phone: '02 111 222',
+      hours: [
+        { dayOfWeek: 1, open: '08:00', close: '22:00' },
+        { dayOfWeek: 6, open: '09:00', close: '24:00' },
+      ],
+      amenities: ['PARKING', 'SHOWERS'],
+    },
+    { id: 'v2', name: 'Младост', description: null, phone: null, hours: [], amenities: [] },
   ],
 };
 
@@ -85,7 +98,9 @@ describe('the club’s «Информация»', () => {
     await waitFor(() => expect(saveVenueInfoAction).toHaveBeenCalledTimes(1));
     const call = saveVenueInfoAction.mock.calls[0]!;
     expect(call.slice(0, 2)).toEqual(['maleeva', 'v2']);
-    expect(sent(call)).toEqual({ description: 'Два корта', phone: '02 333 444' });
+    // The card's week travels with it (#667): this venue opens no day yet and
+    // has no amenity, so only the marker that the week is on the form.
+    expect(sent(call)).toEqual({ description: 'Два корта', phone: '02 333 444', facilities: '1' });
     expect(await within(form).findByText(t.saved)).toBeInTheDocument();
     expect(saveClubDescriptionAction).not.toHaveBeenCalled();
   });
@@ -94,6 +109,8 @@ describe('the club’s «Информация»', () => {
     ['PHONE_INVALID', t.error.PHONE_INVALID],
     ['TOO_LONG', t.error.TOO_LONG],
     ['VENUE_NOT_FOUND', t.error.VENUE_NOT_FOUND],
+    ['HOURS_INVALID', t.error.HOURS_INVALID],
+    ['AMENITY_UNKNOWN', t.error.AMENITY_UNKNOWN],
   ] as const)(
     'a refusal (%s) is said in words, beside the form it belongs to',
     async (code, text) => {
@@ -110,5 +127,90 @@ describe('the club’s «Информация»', () => {
     mount({ description: null, venues: [] });
     expect(screen.getByLabelText(t.club.label)).toHaveValue('');
     expect(screen.queryByRole('heading', { level: 3 })).toBeNull();
+  });
+
+  // ─── opening hours and amenities (#667) ─────────────────────────────
+
+  const venueForm = (name: string) =>
+    screen.getByRole('heading', { level: 3, name }).closest('form')!;
+
+  it('shows each venue’s week, Monday first: open days with their hours, the rest closed', () => {
+    mount();
+    const form = venueForm('Лозенец');
+    const rows = within(form)
+      .getAllByRole('listitem')
+      .filter((li) => li.hasAttribute('data-info-day'));
+    expect(rows.map((li) => li.getAttribute('data-info-day'))).toEqual([
+      '1',
+      '2',
+      '3',
+      '4',
+      '5',
+      '6',
+      '0',
+    ]);
+
+    expect(within(form).getByRole('switch', { name: days['1'] })).toBeChecked();
+    expect(within(form).getByLabelText(t.venue.from.replace('{day}', days['1']))).toHaveValue(
+      '08:00',
+    );
+    expect(within(form).getByLabelText(t.venue.to.replace('{day}', days['1']))).toHaveValue(
+      '22:00',
+    );
+    // Open until midnight: the time field cannot show 24:00, so 00:00.
+    expect(within(form).getByLabelText(t.venue.to.replace('{day}', days['6']))).toHaveValue(
+      '00:00',
+    );
+    // A closed day has no times to fill in, and says so.
+    expect(within(form).getByRole('switch', { name: days['2'] })).not.toBeChecked();
+    expect(within(form).queryByLabelText(t.venue.from.replace('{day}', days['2']))).toBeNull();
+    expect(within(form).getAllByText(t.venue.closed)).toHaveLength(5);
+  });
+
+  it('ticks the amenities the venue has, out of the whole list, in both languages’ labels', () => {
+    mount();
+    const form = venueForm('Лозенец');
+    expect(within(form).getByRole('checkbox', { name: amenities.PARKING })).toBeChecked();
+    expect(within(form).getByRole('checkbox', { name: amenities.SHOWERS })).toBeChecked();
+    expect(within(form).getByRole('checkbox', { name: amenities.CAFE })).not.toBeChecked();
+    expect(within(form).getAllByRole('checkbox')).toHaveLength(Object.keys(amenities).length);
+  });
+
+  it('opening a day and ticking an amenity sends them with the card', async () => {
+    mount();
+    const form = venueForm('Младост');
+    await userEvent.click(within(form).getByRole('switch', { name: days['3'] }));
+    const from = within(form).getByLabelText(t.venue.from.replace('{day}', days['3']));
+    // A day switched on starts from a sensible default, which the club edits.
+    expect(from).toHaveValue('09:00');
+    await userEvent.clear(from);
+    await userEvent.type(from, '07:30');
+    await userEvent.click(within(form).getByRole('checkbox', { name: amenities.FLOODLIGHTS }));
+    await userEvent.click(within(form).getByRole('checkbox', { name: amenities.LOCKERS }));
+    await userEvent.click(within(form).getByRole('button', { name: t.save }));
+
+    await waitFor(() => expect(saveVenueInfoAction).toHaveBeenCalledTimes(1));
+    const data = saveVenueInfoAction.mock.calls[0]!.at(-1) as FormData;
+    expect(data.get('facilities')).toBe('1');
+    expect(data.get('open-3')).toBe('on');
+    expect(data.get('from-3')).toBe('07:30');
+    expect(data.get('to-3')).toBe('21:00');
+    // Only the day switched on: the others are closed, and send nothing.
+    for (const d of [0, 1, 2, 4, 5, 6]) expect(data.get(`open-${d}`)).toBeNull();
+    expect(data.getAll('amenity').sort()).toEqual(['FLOODLIGHTS', 'LOCKERS']);
+  });
+
+  it('closing a day takes its hours off the form', async () => {
+    mount();
+    const form = venueForm('Лозенец');
+    await userEvent.click(within(form).getByRole('switch', { name: days['1'] }));
+    await userEvent.click(within(form).getByRole('button', { name: t.save }));
+
+    await waitFor(() => expect(saveVenueInfoAction).toHaveBeenCalledTimes(1));
+    const data = saveVenueInfoAction.mock.calls[0]!.at(-1) as FormData;
+    expect(data.get('open-1')).toBeNull();
+    expect(data.get('from-1')).toBeNull();
+    expect(data.get('open-6')).toBe('on');
+    expect(data.getAll('amenity')).toEqual(['PARKING', 'SHOWERS']);
   });
 });

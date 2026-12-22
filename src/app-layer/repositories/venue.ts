@@ -38,11 +38,23 @@ export function clampLimit(requested?: number): number {
   return Math.min(requested, MAX_PAGE_SIZE);
 }
 
-/** What a venue card reads: its live courts and its cover. */
+/**
+ * A venue's opening hours (#667): at most one row a day. Read with the venue
+ * in the same findMany, so a page of cards is one more query in all, not one
+ * per card. The amenities need none: they are a column of the venue row.
+ */
+export const VENUE_HOURS_INCLUDE = {
+  orderBy: { dayOfWeek: 'asc' as const },
+  select: { dayOfWeek: true, openMinute: true, closeMinute: true },
+  take: 7,
+} satisfies Prisma.Venue$hoursArgs;
+
+/** What a venue card reads: its live courts, its cover and its hours. */
 export const VENUE_CARD_INCLUDE = {
   resources: { where: { status: 'ACTIVE' as const }, take: 20 },
   // The card's cover (#366): one row, by the partial unique index.
   photos: { where: { kind: 'COVER' as const }, select: PHOTO_SELECT, take: 1 },
+  hours: VENUE_HOURS_INCLUDE,
 } satisfies Prisma.VenueInclude;
 
 /**
@@ -114,7 +126,11 @@ export async function listVenues(
 ): Promise<
   Page<
     Prisma.VenueGetPayload<{
-      include: { resources: true; photos: { select: typeof PHOTO_SELECT } };
+      include: {
+        resources: true;
+        photos: { select: typeof PHOTO_SELECT };
+        hours: typeof VENUE_HOURS_INCLUDE;
+      };
     }>
   >
 > {
@@ -212,7 +228,7 @@ export async function getVenueById(db: PrismaClient, venueId: string) {
     include: {
       resources: { where: { status: 'ACTIVE' }, orderBy: { name: 'asc' }, take: 50 },
       photos: { orderBy: { position: 'asc' }, take: 20 },
-      amenities: { take: 30 },
+      hours: VENUE_HOURS_INCLUDE,
     },
   });
 }
@@ -271,7 +287,7 @@ export async function getVenueByPublicSlug(db: PrismaClient, publicSlug: string)
     include: {
       resources: { where: { status: 'ACTIVE' }, orderBy: { name: 'asc' }, take: 50 },
       photos: { orderBy: { position: 'asc' }, take: 20 },
-      amenities: { take: 30 },
+      hours: VENUE_HOURS_INCLUDE,
     },
   });
 }
@@ -357,7 +373,7 @@ export async function getVenueBySlug(db: PrismaClient, tenantId: string, venueSl
     include: {
       resources: { where: { status: 'ACTIVE' }, orderBy: { name: 'asc' }, take: 50 },
       photos: { orderBy: { position: 'asc' }, take: 20 },
-      amenities: { take: 30 },
+      hours: VENUE_HOURS_INCLUDE,
     },
   });
 }
