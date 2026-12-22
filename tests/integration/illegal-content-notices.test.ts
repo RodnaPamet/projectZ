@@ -356,9 +356,10 @@ describe('notices in the platform moderation queue (#715)', () => {
     // Receipt and decision, in the language the form was read in.
     const { sent: mails, provider } = recorder();
     await drainEmailOutbox({ provider });
-    expect(mails.map((m) => [m.to, m.subject])).toEqual([
-      ['maria@example.test', 'We received your notice'],
+    // Both go out; the outbox drains in no promised order.
+    expect(mails.map((m) => [m.to, m.subject]).sort()).toEqual([
       ['maria@example.test', 'The decision on your notice'],
+      ['maria@example.test', 'We received your notice'],
     ]);
     const decision = mails[1]!.text;
     expect(decision).toContain(sent.reference);
