@@ -8,6 +8,42 @@ COPY prisma ./prisma
 COPY prisma.config.ts ./
 RUN npm ci --prefer-offline --no-audit
 
+# ── production dependencies (#781) ──────────────────────────────────
+#
+# The runner's node_modules: `dependencies` only. Copying the builder's tree
+# shipped jest, jsdom, playwright's helpers and the rest to production, and
+# Trivy's IMAGE scan then failed every PR on advisories in code nothing at
+# runtime loads (parse5 through jest-environment-jsdom, 2026-12-22).
+#
+# Pruned from `deps`, not from `builder`, for two reasons:
+#
+#  1. `builder` IS the tools image. `docker build --target builder` is
+#     playerz-migrator, which runs `npx prisma migrate deploy` and every
+#     `npx tsx scripts/...` (docs/deploy-gcp.md, the runbooks). tsx is a
+#     devDependency; pruning the builder would take it from them.
+#
+#  2. This layer only changes when package-lock.json or the schema does, so a
+#     code-only release reuses it and the runner's 1.2 GB node_modules COPY.
+#
+# `npm prune` rather than a fresh `npm ci --omit=dev`: it keeps what the
+# install already produced, the prisma client generated into
+# node_modules/.prisma by the postinstall above (same schema, same prisma as
+# the builder's), sharp's linux binary, and runs no lifecycle scripts, so
+# `prepare` (husky, a devDependency) is never called.
+#
+# Measured 2026-12-23: 735 packages removed, node_modules 1.4 GB -> 1.2 GB, no
+# jest, jsdom or parse5 left. typescript and @playwright/test stay: npm keeps
+# an installed OPTIONAL PEER of a production package (@prisma/client and
+# @t3-oss/env-nextjs name typescript, next names @playwright/test), and
+# `npm ls --omit=dev` lists both as production.
+#
+# What the running container executes is `next start` and nothing else: the
+# cron sweeps are alpine images that POST to its HTTP routes
+# (ops/sweep.compose.yml), and npm/npx are removed below, so no script can run
+# in it. Anything that needs a devDependency runs in playerz-migrator.
+FROM deps AS prod-deps
+RUN npm prune --omit=dev --no-audit --no-fund
+
 # ── build ───────────────────────────────────────────────────────────
 FROM node:24-alpine AS builder
 WORKDIR /app
@@ -37,7 +73,8 @@ RUN addgroup -g 1001 -S nodejs && adduser -S nextjs -u 1001
 
 COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
-COPY --from=builder --chown=nextjs:nodejs /app/node_modules ./node_modules
+# Production dependencies only (#781, the prod-deps stage above).
+COPY --from=prod-deps --chown=nextjs:nodejs /app/node_modules ./node_modules
 COPY --from=builder --chown=nextjs:nodejs /app/package.json ./package.json
 COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
 # The legal texts (#370), read from disk at request time by src/lib/legal/texts.ts.
