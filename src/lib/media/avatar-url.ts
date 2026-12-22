@@ -54,6 +54,25 @@ export function isAvatarKey(stored: string | null | undefined): stored is string
   return typeof stored === 'string' && AVATAR_KEY.test(stored);
 }
 
+/** The account a picture key belongs to (`avatars/{userId}/…`), or null for anything else. */
+export function avatarOwnerOf(key: string | null | undefined): string | null {
+  return isAvatarKey(key) ? key.split('/')[1]! : null;
+}
+
+/**
+ * The key behind a URL `avatarUrlOf` built, or null for any other URL: what a
+ * report names (#668), so the case is about the picture the reporter was
+ * shown, not about whatever the player shows later.
+ */
+export function avatarKeyOfUrl(
+  url: string | null | undefined,
+  base: string | null = mediaBaseUrl(),
+): string | null {
+  if (!url || !base || !url.startsWith(`${base}/`)) return null;
+  const key = url.slice(base.length + 1);
+  return isAvatarKey(key) ? key : null;
+}
+
 /**
  * Where a stored picture came from: our copy's provider or `upload` (#668), or
  * the provider of a URL stored before #458. Null for nothing, or anything else.

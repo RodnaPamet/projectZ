@@ -333,6 +333,41 @@ describe('PlayerCardView', () => {
       messages.messaging.start.write,
     );
     expect(card.textContent).not.toMatch(/@|\+359/);
+    // No picture, nothing to report.
+    expect(within(card).queryByTestId('player-card-report-picture')).not.toBeInTheDocument();
+  });
+
+  it('reports the player’s picture from the card (#668), never on one’s own card', async () => {
+    const calls = installFakeFetch((x) =>
+      x.method === 'POST' && x.url.endsWith('/report') ? ok({ reported: true }, 201) : ok({}),
+    );
+    const pictured = {
+      name: 'Мария',
+      avatarUrl: 'https://media.playerz.test/avatars/u2/upload-x.webp',
+      sports: [],
+    };
+    wrap(
+      <>
+        <PlayerCardView card={{ userId: 'u2', ...pictured }} />
+        <PlayerCardView card={{ userId: 'usr_me', ...pictured }} />
+      </>,
+    );
+
+    const buttons = screen.getAllByTestId('player-card-report-picture');
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0]).toHaveTextContent(messages.messaging.conversation.reportPicture);
+    fireEvent.click(buttons[0]!);
+    const dialog = await screen.findByTestId('report-dialog');
+    expect(screen.getAllByText(messages.messaging.report.titlePicture).length).toBeGreaterThan(0);
+    fireEvent.click(within(dialog).getByTestId('report-reason-inappropriate'));
+    fireEvent.change(within(dialog).getByTestId('report-details'), {
+      target: { value: 'Неприлична' },
+    });
+    fireEvent.click(screen.getByTestId('report-submit'));
+    expect(await screen.findByTestId('report-sent')).toBeInTheDocument();
+    const sent = calls.find((x) => x.method === 'POST' && x.url.endsWith('/report'));
+    expect(sent?.url).toBe('/api/v1/players/u2/avatar/report');
+    expect(sent?.body).toEqual({ reason: 'inappropriate', details: 'Неприлична' });
   });
 });
 

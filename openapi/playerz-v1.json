@@ -3130,7 +3130,7 @@
       "get": {
         "operationId": "exportMyData",
         "summary": "My personal data, as a file",
-        "description": "The caller’s personal data (#370) as one JSON document (`version: 12`), served as an attachment named `playerz-data-YYYY-MM-DD.json` (the date in Sofia). The body is the document itself, NOT the `{ data }` envelope: it is a file the browser saves. A refusal is still the JSON error envelope.\n\nSections: `profile` (with `acceptedTerms`: each version of the terms and the privacy policy the caller accepted, and when, #462); `signIn` (the address; `providerAccounts`, always empty: playerz stores no Google or Facebook id or token; every session with its IP address and user agent; the second step’s security log); `devices` (phones and browsers registered for notifications, never their tokens or keys); `memberships`; `bookings.asBooker` (with the note the caller left on an online booking, and the contact details a club’s desk took for them) and `bookings.asPlayer` (venue, court, times, price, status; how many others played, never who); `weeklySeries`; `credit` (the balance at each club and every ledger entry); `noShowStanding` (per club where the caller missed a booking: how many count now, and whether online booking is blocked); `reviews`; `coachReviews` (the caller’s reviews of coaches, with the coach’s name, #551); `coach` (null unless the caller has been a coach, #552: the profile, the certificate described but never carried, the venues with terms and weekly hours, days off, the lessons taught with how many played but not who, and the reviews received without their authors); `notifications` (the bell, word for word, which can name a co-player as it named them on screen, and the emails); `notificationSettings`; `inviteLinks`; `messages` (#375: whether the caller is shown in player search, who they blocked, and every conversation they are in with every message still there, theirs and the other side’s). Since version 12 (#710): `clubTags` (each tag a club put on the caller, with the club and when it was added, null once the club’s history no longer says), `favouriteVenues`, `reportsFiled` (the kind of thing reported, the caller’s reason, when, and the outcome: `pending`, `kept`, `removed` or `unknown`), and `deskNote` on a desk booking and on a weekly series.\n\nNever a secret or a token, never another person’s email, phone or contact details, and never the content the caller reported or who wrote it. Every account kind may ask; a club account gets its holder’s own data, not the club’s. Rate-limited to 10 an hour per account and IP.",
+        "description": "The caller’s personal data (#370) as one JSON document (`version: 18`), served as an attachment named `playerz-data-YYYY-MM-DD.json` (the date in Sofia). The body is the document itself, NOT the `{ data }` envelope: it is a file the browser saves. A refusal is still the JSON error envelope.\n\nSections: `profile` (with `acceptedTerms`: each version of the terms and the privacy policy the caller accepted, and when, #462); `signIn` (the address; `providerAccounts`, always empty: playerz stores no Google or Facebook id or token; every session with its IP address and user agent; the second step’s security log); `devices` (phones and browsers registered for notifications, never their tokens or keys); `memberships`; `bookings.asBooker` (with the note the caller left on an online booking, and the contact details a club’s desk took for them) and `bookings.asPlayer` (venue, court, times, price, status; how many others played, never who); `weeklySeries`; `credit` (the balance at each club and every ledger entry); `noShowStanding` (per club where the caller missed a booking: how many count now, and whether online booking is blocked); `reviews`; `coachReviews` (the caller’s reviews of coaches, with the coach’s name, #551); `coach` (null unless the caller has been a coach, #552: the profile, the certificate described but never carried, the venues with terms and weekly hours, days off, the lessons taught with how many played but not who, and the reviews received without their authors); `notifications` (the bell, word for word, which can name a co-player as it named them on screen, and the emails); `notificationSettings`; `inviteLinks`; `messages` (#375: whether the caller is shown in player search, who they blocked, and every conversation they are in with every message still there, theirs and the other side’s). Since version 12 (#710): `clubTags` (each tag a club put on the caller, with the club and when it was added, null once the club’s history no longer says), `favouriteVenues`, `reportsFiled` (the kind of thing reported, the caller’s reason, when, and the outcome: `pending`, `kept`, `removed` or `unknown`), and `deskNote` on a desk booking and on a weekly series. Since version 18 (#668): `profile.avatarSource` (`google`, `facebook`, or `upload` for the caller's own picture) and `profile.pictureChosenAt` (when they uploaded or removed a picture themselves, or a moderator removed one).\n\nNever a secret or a token, never another person’s email, phone or contact details, and never the content the caller reported or who wrote it. Every account kind may ask; a club account gets its holder’s own data, not the club’s. Rate-limited to 10 an hour per account and IP.",
         "tags": ["Me"],
         "security": [
           {
@@ -22150,7 +22150,7 @@
       "post": {
         "operationId": "reportPlayerAvatar",
         "summary": "Report a player's profile picture.",
-        "description": "A signed-in player reports another player's picture (#668), as a message is reported: a `reason`, and `details` in their own words if they want. Only a player whose card the caller is shown (`GET /players/{id}`) can be reported. The report joins the platform's moderation queue: one open case per player however many people report them. The player is not told, and the moderator never learns who reported. Reporting the same picture again is not an error.\n\nA moderator can remove the picture; the player's account is untouched.",
+        "description": "A signed-in player reports another player's picture (#668), as a message is reported: a `reason`, and `details` in their own words if they want. Only a player whose card the caller is shown (`GET /players/{id}`) can be reported. The report names the picture the card shows now and joins the platform's moderation queue: one open case per picture however many people report it. A new picture is a new case: a report of an earlier picture neither stands in for a report of the new one nor shows on its case. The player is not told, and the moderator never learns who reported. Reporting the same picture again is not an error.\n\nA moderator can remove the reported picture, only while the player still shows it; the player's account is untouched.",
         "tags": ["Messages"],
         "security": [
           {
@@ -25633,7 +25633,7 @@
           },
           "avatarUrl": {
             "type": ["string", "null"],
-            "description": "Our copy of the sign-in provider's picture, served from our media bucket (#458), or null."
+            "description": "The profile picture, served from our media bucket (#458), or null: show the initials. The player's own upload (#668), or our copy of the sign-in provider's picture (Google, Facebook)."
           },
           "isBooker": {
             "type": "boolean",
@@ -27128,7 +27128,7 @@
           },
           "version": {
             "type": "integer",
-            "const": 12
+            "const": 18
           },
           "exportedAt": {
             "type": "string",
@@ -27136,7 +27136,7 @@
           },
           "profile": {
             "type": "object",
-            "description": "The account: id, name, email, phone, picture, language, kind, when it was made, the sports with their levels, and the player profile if there is one.",
+            "description": "The account: id, name, email, phone, picture, language, kind, when it was made, the sports with their levels, and the player profile if there is one. Since version 18 (#668): `avatarSource` (where the picture came from: `google`, `facebook`, or `upload` for the person's own; null with no picture) and `pictureChosenAt` (when the person uploaded or removed a picture themselves, or a moderator removed one; null if never).",
             "additionalProperties": true
           },
           "signIn": {
@@ -28582,7 +28582,7 @@
           "removed": {
             "type": ["string", "null"],
             "enum": ["message", "conversation", "note", "picture", null],
-            "description": "What the decision removed: a message, a conversation (closed), a game's note (#526), a player's picture (#668), or nothing (`APPROVE`)."
+            "description": "What the decision removed: a message, a conversation (closed), a game's note (#526), a player's picture (#668), or nothing (`APPROVE`, or a `REJECT` of a picture the player has already changed or removed)."
           }
         }
       },
@@ -36054,7 +36054,7 @@
       "PlatformModerationPictureCase": {
         "type": "object",
         "title": "PlatformModerationPictureCase",
-        "description": "A reported profile picture (#668): the player, the picture AS IT IS NOW, and what the reports said — never who reported. `pictureUrl` is null once it is gone (changed, removed, or the account deleted); the case is then closed with either decision.",
+        "description": "A reported profile picture (#668): the player, the reported picture, and what the reports about that picture said, newest first — never who reported. The case is about one picture: `pictureUrl` is null once the player no longer shows it (changed, removed, or the account deleted); the case is then closed with either decision, and `REJECT` removes nothing.",
         "required": [
           "subject",
           "caseId",

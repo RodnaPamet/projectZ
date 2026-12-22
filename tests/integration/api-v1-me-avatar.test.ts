@@ -15,6 +15,7 @@ import { POST as reportRoute } from '@/app/api/v1/players/[id]/avatar/report/rou
 import { reportPlayerAvatar } from '@/app-layer/usecases/my-avatar';
 import { resolveProviderAccount } from '@/app-layer/usecases/provider-account';
 import { readPersonalData } from '@/app-layer/usecases/data-export';
+import { clearAllRateLimits } from '@/lib/security/rate-limit';
 
 import { signInAs } from '../helpers/auth';
 import { prismaTestClient, seedAccount, seedTenant } from '../helpers/db';
@@ -33,9 +34,12 @@ import { asAppSuperuser, asAppUser, expectRlsIsolated } from '../helpers/rls';
  *             multipart, no session, no media storage
  *   remove    the initials, the object gone, and no sign-in fetches the
  *             provider's picture back
- *   report    another player's picture is a PROFILE case in the platform
- *             queue, which app_user cannot read; a moderator's removal clears
- *             it and deletes the object
+ *   report    another player's picture is a PROFILE case about THAT
+ *             picture (its key) in the platform queue, which app_user cannot
+ *             read; a moderator's removal clears it and deletes the object; a
+ *             new picture is a new case, and a picture changed before the
+ *             decision is never the one removed
+ *   limits    10 uploads an hour and 10 picture reports a day per account
  */
 
 const db = prismaTestClient();
@@ -45,6 +49,12 @@ type Json = { data?: Record<string, unknown>; error?: { code: string; details?: 
 
 const solid = (width: number, height: number) =>
   sharp({ create: { width, height, channels: 3, background: { r: 200, g: 40, b: 40 } } });
+
+/** A picture other than `jpegWithGps`'s once both are cropped to the same square. */
+const other = () =>
+  sharp({ create: { width: 300, height: 300, channels: 3, background: { r: 30, g: 90, b: 200 } } })
+    .png()
+    .toBuffer();
 
 /** A JPEG carrying an author and a GPS position in its EXIF. */
 const jpegWithGps = () =>
@@ -362,8 +372,9 @@ describe('PUT/DELETE /api/v1/me/avatar and picture reports (#668)', () => {
     await report(b.bearer, a.userId, { reason: 'inappropriate' });
     await report(c.bearer, a.userId, { reason: 'abuse' });
 
+    // The case is about the picture: its key, which names the player too.
     const cases = await asAppSuperuser(db, (tx) =>
-      tx.moderationCase.findMany({ where: { subjectType: 'PROFILE', subjectId: a.userId } }),
+      tx.moderationCase.findMany({ where: { subjectType: 'PROFILE', subjectId: key } }),
     );
     expect(cases).toHaveLength(1);
     expect(cases[0]).toMatchObject({ tenantId: null, status: 'OPEN', reason: 'user_report' });
@@ -372,16 +383,15 @@ describe('PUT/DELETE /api/v1/me/avatar and picture reports (#668)', () => {
     const club = await seedTenant({ name: 'Bystander Club' });
     const seen = await asAppUser(db, club.tenantId, (tx) =>
       Promise.all([
-        tx.moderationCase.findMany({ where: { subjectId: a.userId } }),
-        tx.contentReport.findMany({ where: { subjectId: a.userId } }),
+        tx.moderationCase.findMany({ where: { subjectId: key } }),
+        tx.contentReport.findMany({ where: { subjectId: key } }),
       ]),
     );
     expect(seen).toEqual([[], []]);
-    await expectRlsIsolated(db, (tx) =>
-      tx.contentReport.findMany({ where: { subjectId: a.userId } }),
-    );
+    await expectRlsIsolated(db, (tx) => tx.contentReport.findMany({ where: { subjectId: key } }));
 
-    // The moderator sees the picture as it is now, the name, and the words; never who.
+    // The moderator sees the reported picture, the name, and the words, newest
+    // first; never who.
     const mod = await moderator();
     const page = (await (
       await queueRoute(
@@ -400,8 +410,8 @@ describe('PUT/DELETE /api/v1/me/avatar and picture reports (#668)', () => {
       pictureSource: 'upload',
     });
     expect(item.reports).toEqual([
-      { reason: 'inappropriate — грозно', at: expect.any(String) },
       { reason: 'abuse', at: expect.any(String) },
+      { reason: 'inappropriate — грозно', at: expect.any(String) },
     ]);
     expect(JSON.stringify(item)).not.toContain(b.userId);
     expect(JSON.stringify(item)).not.toContain(c.userId);
@@ -430,6 +440,133 @@ describe('PUT/DELETE /api/v1/me/avatar and picture reports (#668)', () => {
     await expect(
       reportPlayerAvatar({ userId: c.userId, playerId: a.userId, report: { reason: 'abuse' } }),
     ).rejects.toMatchObject({ code: 'PICTURE_NOT_FOUND' });
+  });
+
+  /** The platform queue's PROFILE items, as a moderator reads them. */
+  async function pictureCases(mod: string) {
+    const page = (await (
+      await queueRoute(
+        new NextRequest(
+          `http://t/api/v1/platform/moderation/cases?${new URLSearchParams({ reason: REASON })}`,
+          { headers: { authorization: `Bearer ${mod}` } },
+        ),
+        {},
+      )
+    ).json()) as { data: { items: Array<Record<string, unknown>> } };
+    return page.data.items.filter((i) => i.subject === 'PROFILE');
+  }
+
+  const decide = (mod: string, caseId: string, decision: 'APPROVE' | 'REJECT') =>
+    resolveRoute(
+      new NextRequest(`http://t/api/v1/platform/moderation/message-cases/${caseId}/resolve`, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${mod}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ decision, note: 'picture decision, by the rules' }),
+      }),
+      { params: Promise.resolve({ id: caseId }) },
+    );
+
+  it('a new picture is a new case: its reports only, and one who reported the old one reports it again', async () => {
+    const a = await player('Ана');
+    const b = await player('Борис');
+    await upload(a.bearer, await jpegWithGps());
+    const first = (await stored(a.userId)).avatarUrl!;
+    await report(b.bearer, a.userId, { reason: 'abuse', details: 'old picture' });
+
+    const mod = await moderator();
+    const [old] = await pictureCases(mod);
+    expect((await read(await decide(mod, old!.caseId as string, 'APPROVE'))).status).toBe(200);
+
+    // A new picture, and the same person reports it: their words are on it.
+    await upload(a.bearer, await other());
+    const second = (await stored(a.userId)).avatarUrl!;
+    expect(second).not.toBe(first);
+    expect(
+      (await read(await report(b.bearer, a.userId, { reason: 'inappropriate', details: 'new' })))
+        .status,
+    ).toBe(201);
+
+    const open = await pictureCases(mod);
+    expect(open).toHaveLength(1);
+    expect(open[0]).toMatchObject({
+      pictureUrl: expect.stringContaining(second),
+      reports: [{ reason: 'inappropriate — new', at: expect.any(String) }],
+    });
+    const subjects = await asAppSuperuser(db, (tx) =>
+      tx.moderationCase.findMany({
+        where: { subjectType: 'PROFILE', subjectId: { in: [first, second] } },
+        select: { subjectId: true, status: true },
+        orderBy: { createdAt: 'asc' },
+      }),
+    );
+    expect(subjects).toEqual([
+      { subjectId: first, status: 'APPROVED' },
+      { subjectId: second, status: 'OPEN' },
+    ]);
+  });
+
+  it('a picture changed between the report and the decision: REJECT removes nothing, the new one stays', async () => {
+    const a = await player('Ана');
+    const b = await player('Борис');
+    await upload(a.bearer, await jpegWithGps());
+    await report(b.bearer, a.userId, { reason: 'inappropriate' });
+
+    const mod = await moderator();
+    const [item] = await pictureCases(mod);
+    expect(item!.pictureUrl).not.toBeNull();
+
+    // The player changes it after the moderator loaded the card.
+    await upload(a.bearer, await other());
+    const unjudged = (await stored(a.userId)).avatarUrl!;
+
+    // The card now says the reported picture is gone.
+    const [now] = await pictureCases(mod);
+    expect(now).toMatchObject({ caseId: item!.caseId, pictureUrl: null, pictureSource: null });
+
+    const resolved = await read(await decide(mod, item!.caseId as string, 'REJECT'));
+    expect(resolved.status).toBe(200);
+    expect(resolved.body.data).toEqual({
+      caseId: item!.caseId,
+      status: 'REJECTED',
+      removed: null,
+    });
+    expect((await stored(a.userId)).avatarUrl).toBe(unjudged);
+    expect(await exists(fileOf(unjudged))).toBe(true);
+  });
+
+  describe('per-account limits', () => {
+    const previous = process.env.RATE_LIMIT_ENABLED;
+    beforeEach(() => {
+      process.env.RATE_LIMIT_ENABLED = '1';
+    });
+    afterEach(async () => {
+      if (previous === undefined) delete process.env.RATE_LIMIT_ENABLED;
+      else process.env.RATE_LIMIT_ENABLED = previous;
+      await clearAllRateLimits();
+    });
+
+    it('the 11th upload in an hour is 429 RATE_LIMITED', async () => {
+      const a = await player('Ана');
+      const small = await solid(64, 64).png().toBuffer();
+      for (let i = 0; i < 10; i++) {
+        expect((await upload(a.bearer, small, { type: 'image/png' })).status).toBe(200);
+      }
+      const { status, body } = await read(await upload(a.bearer, small, { type: 'image/png' }));
+      expect(status).toBe(429);
+      expect(body.error).toMatchObject({ code: 'RATE_LIMITED' });
+    });
+
+    it('the 11th picture report in a day is 429 RATE_LIMITED', async () => {
+      const a = await player('Ана');
+      const b = await player('Борис');
+      await upload(a.bearer, await jpegWithGps());
+      for (let i = 0; i < 10; i++) {
+        expect((await report(b.bearer, a.userId, { reason: 'abuse' })).status).toBe(201);
+      }
+      const { status, body } = await read(await report(b.bearer, a.userId, { reason: 'abuse' }));
+      expect(status).toBe(429);
+      expect(body.error).toMatchObject({ code: 'RATE_LIMITED' });
+    });
   });
 
   it('a player who blocked the reporter is not found, as for the card', async () => {

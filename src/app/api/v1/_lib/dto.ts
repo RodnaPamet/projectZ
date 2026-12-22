@@ -1129,8 +1129,9 @@ export interface NoticeCaseItemDto {
 }
 
 /**
- * A reported profile picture (#668): the player, the picture as it is now, and
- * what the reports said. `pictureUrl` is null once it is gone.
+ * A reported profile picture (#668): the player, the reported picture, and
+ * what the reports about it said, newest first. `pictureUrl` is null once the
+ * player no longer shows it.
  */
 export interface PictureCaseItemDto {
   subject: 'PROFILE';

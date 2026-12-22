@@ -147,7 +147,7 @@ interface NoticeCaseItem {
   };
 }
 
-/** A reported profile picture (#668): the picture as it is now, and the player. */
+/** A reported profile picture (#668): that picture while the player still shows it, and the player. */
 interface PictureCaseItem {
   subject: 'PROFILE';
   caseId: string;

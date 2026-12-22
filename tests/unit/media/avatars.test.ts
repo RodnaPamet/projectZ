@@ -10,6 +10,8 @@ import sharp from 'sharp';
 import { FACEBOOK_USERINFO_FIELDS } from '@/lib/auth/facebook';
 import { purgeAvatarObjects, sweepOrphanAvatars } from '@/lib/media/avatar-objects';
 import {
+  avatarKeyOfUrl,
+  avatarOwnerOf,
   avatarSourceOf,
   avatarUrlOf,
   copiesAvatar,
@@ -106,6 +108,19 @@ describe('what is stored and what is shown', () => {
     expect(avatarUrlOf(FACEBOOK, base)).toBeNull();
     expect(avatarUrlOf(null, base)).toBeNull();
     expect(avatarUrlOf(key, null)).toBeNull();
+  });
+
+  it('reads the key back from the URL it built, and the account from the key (#668)', () => {
+    const base = 'https://storage.googleapis.com/playerz-media-hazel';
+    expect(avatarKeyOfUrl(avatarUrlOf(key, base), base)).toBe(key);
+    expect(avatarKeyOfUrl(`${base}/avatars/${USER}/../x.webp`, base)).toBeNull();
+    expect(avatarKeyOfUrl(`https://other.example/${key}`, base)).toBeNull();
+    expect(avatarKeyOfUrl(GOOGLE, base)).toBeNull();
+    expect(avatarKeyOfUrl(null, base)).toBeNull();
+    expect(avatarKeyOfUrl(`${base}/${key}`, null)).toBeNull();
+    expect(avatarOwnerOf(key)).toBe(USER);
+    expect(avatarOwnerOf(USER)).toBeNull();
+    expect(avatarOwnerOf(null)).toBeNull();
   });
 
   it('stores our copy or null, and refuses a provider URL', () => {

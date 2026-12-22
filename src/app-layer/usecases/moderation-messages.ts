@@ -1,6 +1,6 @@
 import { Prisma, type ModerationCaseStatus, type PrismaClient } from '@prisma/client';
 
-import { avatarSourceOf, avatarUrlOf, isAvatarKey } from '@/lib/media/avatar-url';
+import { avatarOwnerOf, avatarSourceOf, avatarUrlOf } from '@/lib/media/avatar-url';
 import { logger } from '@/lib/observability/logger';
 import { decryptField } from '@/lib/security/encryption';
 
@@ -41,10 +41,15 @@ import { CaseAlreadyResolvedError, ModerationCaseNotFoundError } from './reviews
  *
  * ═══ A PLAYER'S PICTURE (#668) ═══
  *
- * A `PROFILE` case, whose subject is the player's id: one open case per player
- * however many report them. The moderator sees the picture AS IT IS NOW, with
- * the player's name and what the reports said; a player who has changed or
- * removed it since has already changed what there is to judge.
+ * A `PROFILE` case, whose subject is the PICTURE: its key,
+ * `avatars/{userId}/{source}-{hash}.webp`, which names the player too. One
+ * open case per picture however many report it, and a new picture is a new
+ * subject: the reports about an earlier one, decided or not, never land on
+ * the new one's case, and a person who reported the old one can report the
+ * new one. The moderator sees that picture while the player still shows it,
+ * with the player's name and what the reports about it said; once the player
+ * has changed or removed it there is nothing left to judge, and a REJECT then
+ * removes nothing (never the picture that replaced it, which nobody judged).
  */
 
 /** The latest messages of a conversation a case shows around what was reported. */
@@ -107,9 +112,10 @@ function gameOf(
 }
 
 /**
- * A reported profile picture (#668): the player, the picture as it is now (our
- * media URL, or null once it is gone: changed, removed, or the account
- * deleted), where it came from, and what the reports said. Never who reported.
+ * A reported profile picture (#668): the player, the reported picture (our
+ * media URL while the player still shows it, or null once it is gone:
+ * changed, removed, or the account deleted), where it came from, and what the
+ * reports about it said, newest first. Never who reported.
  */
 export interface PictureQueueItem {
   subject: 'PROFILE';
@@ -386,8 +392,9 @@ async function gameNoteItems(
 
 /**
  * The reported pictures among `cases` (#668), as the moderator judges them:
- * the picture as it is now. Two reads for the page. A case whose account row
- * is gone altogether (never: a deleted account is a tombstone) is left out.
+ * the reported picture, while the player still shows it. Two reads for the
+ * page. A case whose subject is not a picture key, or whose account row is
+ * gone altogether (never: a deleted account is a tombstone), is left out.
  */
 async function pictureItems(
   db: PrismaClient,
@@ -400,9 +407,12 @@ async function pictureItems(
   }>,
   out: Map<string, ChatQueueItem | PictureQueueItem>,
 ): Promise<void> {
-  const pictures = cases.filter((c) => c.subjectType === 'PROFILE');
+  const pictures = cases.filter(
+    (c) => c.subjectType === 'PROFILE' && avatarOwnerOf(c.subjectId) !== null,
+  );
   if (pictures.length === 0) return;
-  const userIds = [...new Set(pictures.map((c) => c.subjectId))];
+  const keys = [...new Set(pictures.map((c) => c.subjectId))];
+  const userIds = [...new Set(keys.map((k) => avatarOwnerOf(k)!))];
 
   const [users, reports] = await Promise.all([
     // guardrail-allow: cross-tenant — the players the page's cases name, by
@@ -412,21 +422,26 @@ async function pictureItems(
       select: { id: true, name: true, avatarUrl: true, deletedAt: true },
       take: userIds.length,
     }),
-    // guardrail-allow: cross-tenant — what the reports on these pictures said.
+    // guardrail-allow: cross-tenant — what the reports on these pictures
+    // said: these pictures only, never an earlier one of the same player.
+    // Newest first, so a cap reached drops the oldest.
     db.contentReport.findMany({
-      where: { subjectType: 'PROFILE', subjectId: { in: userIds } },
+      where: { subjectType: 'PROFILE', subjectId: { in: keys } },
       select: { subjectId: true, reason: true, createdAt: true },
-      orderBy: { createdAt: 'asc' },
-      take: userIds.length * 50,
+      orderBy: { createdAt: 'desc' },
+      take: keys.length * 50,
     }),
   ]);
   const userById = new Map(users.map((u) => [u.id, u]));
 
   for (const c of pictures) {
-    const u = userById.get(c.subjectId);
+    const u = userById.get(avatarOwnerOf(c.subjectId)!);
     if (!u) continue;
     const deleted = u.deletedAt !== null;
-    const url = deleted ? null : avatarUrlOf(u.avatarUrl);
+    // The reported picture, only while it is still the one the player shows:
+    // a picture they replaced is deleted, and the new one was not reported.
+    const shown = !deleted && u.avatarUrl === c.subjectId;
+    const url = shown ? avatarUrlOf(c.subjectId) : null;
     out.set(c.id, {
       subject: 'PROFILE',
       caseId: c.id,
@@ -434,7 +449,7 @@ async function pictureItems(
       openedAt: c.createdAt,
       player: { id: u.id, name: deleted ? null : u.name, deleted },
       pictureUrl: url,
-      pictureSource: url ? avatarSourceOf(u.avatarUrl) : null,
+      pictureSource: url ? avatarSourceOf(c.subjectId) : null,
       reports: reports
         .filter((r) => r.subjectId === c.subjectId)
         .map((r) => ({ reason: r.reason, at: r.createdAt })),
@@ -519,26 +534,31 @@ export async function resolveChatCase(
       return { caseId: closed.id, status: closed.status, removed: 'note' };
     }
     if (closed.subjectType === 'PROFILE') {
-      // The picture goes, and stays gone: no sign-in copies the provider's
-      // picture over the initials again (#668). The object is the caller's to
-      // delete once this commits; the row first, so a failure leaves only an
-      // object nobody names, which the daily sweep deletes.
-      // guardrail-allow: cross-tenant — the one reported player, by id; app_user is global.
-      const player = await tx.user.findUnique({
-        where: { id: closed.subjectId },
-        select: { avatarUrl: true },
-      });
-      // guardrail-allow: cross-tenant — the same player.
-      await tx.user.updateMany({
-        where: { id: closed.subjectId, deletedAt: null },
-        data: { avatarUrl: null, providerPictureOffAt: now },
-      });
-      return {
-        caseId: closed.id,
-        status: closed.status,
-        removed: 'picture',
-        removedPictureKey: isAvatarKey(player?.avatarUrl) ? player!.avatarUrl : null,
-      };
+      // The reported picture goes, and stays gone: no sign-in copies the
+      // provider's picture over the initials again (#668). Only while the
+      // player still shows THAT picture: one they changed since the moderator
+      // opened the card was never judged, and stays. The case keeps the key
+      // (its subject), so what was removed has an answer. The object is the
+      // caller's to delete once this commits; the row first, so a failure
+      // leaves only an object nobody names, which the daily sweep deletes.
+      const playerId = avatarOwnerOf(closed.subjectId);
+      let cleared = 0;
+      if (playerId) {
+        // guardrail-allow: cross-tenant — the one reported player, by id; app_user is global.
+        const done = await tx.user.updateMany({
+          where: { id: playerId, avatarUrl: closed.subjectId, deletedAt: null },
+          data: { avatarUrl: null, providerPictureOffAt: now },
+        });
+        cleared = done.count;
+      }
+      return cleared === 1
+        ? {
+            caseId: closed.id,
+            status: closed.status,
+            removed: 'picture',
+            removedPictureKey: closed.subjectId,
+          }
+        : { caseId: closed.id, status: closed.status, removed: null };
     }
     // guardrail-allow: cross-tenant — the one reported conversation, by id.
     await tx.conversation.updateMany({

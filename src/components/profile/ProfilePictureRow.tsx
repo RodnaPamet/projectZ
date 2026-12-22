@@ -75,7 +75,8 @@ function readAsDataUrl(file: Blob): Promise<string> {
  * (`PUT /api/v1/me/avatar`). The account read the header shows is changed at
  * once to the preview and re-read when the server answers, so what stays is
  * the server's square copy; a refusal puts the old picture back and says why.
- * «Премахни» asks first: the Google or Facebook picture does not come back.
+ * «Премахни» asks first: the initials show until a new picture is uploaded,
+ * and no sign-in brings the Google or Facebook picture back.
  *
  * The obvious refusals (a type the server would not take, a file over 8 MB)
  * are caught before anything is sent; the server checks again, and decides
@@ -117,7 +118,10 @@ export function ProfilePictureRow({ seed, name }: { seed: MeDto; name: string })
     if (inputRef.current) inputRef.current.value = '';
     if (!file) return;
     setError(null);
-    if (!TYPES.has(file.type)) return setError('UNSUPPORTED_TYPE');
+    // Some Android pickers and file managers give a real JPEG no type at all:
+    // that goes to the server, which decides by the file's first bytes. Only
+    // a type that is set and is not one we take is refused here.
+    if (file.type !== '' && !TYPES.has(file.type)) return setError('UNSUPPORTED_TYPE');
     if (file.size === 0) return setError('EMPTY');
     if (file.size > MAX_UPLOAD_BYTES) return setError('TOO_LARGE');
     try {

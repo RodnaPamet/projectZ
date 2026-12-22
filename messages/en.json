@@ -3238,7 +3238,7 @@
       "cancel": "Cancel",
       "removeConfirm": {
         "title": "Remove your picture?",
-        "description": "Your initials will show. The Google or Facebook picture will not come back.",
+        "description": "Your initials will show until you upload a new picture.",
         "yes": "Remove",
         "no": "Cancel"
       },

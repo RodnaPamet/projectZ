@@ -3,7 +3,13 @@ import { fileChatReport } from '@/app-layer/usecases/messaging-directory';
 import { runAsUserOnly } from '@/lib/db/rls-middleware';
 import { AppError, RateLimitedError, UnauthorizedError } from '@/lib/errors/types';
 import { deleteAvatarObjectsQuietly } from '@/lib/media/avatar-objects';
-import { avatarUrlOf, isAvatarKey, ownAvatar } from '@/lib/media/avatar-url';
+import {
+  avatarKeyOfUrl,
+  avatarOwnerOf,
+  avatarUrlOf,
+  isAvatarKey,
+  ownAvatar,
+} from '@/lib/media/avatar-url';
 import { MAX_UPLOAD_BYTES } from '@/lib/media/limits';
 import { getMediaStorage } from '@/lib/media/storage';
 import { checkRateLimit, type RateLimitConfig } from '@/lib/security/rate-limit';
@@ -44,10 +50,13 @@ import { isRateLimitBypassed } from '@/lib/security/rate-limit-middleware';
  *
  * Through the existing reports (#375): a reason, and their own words if they
  * want (`ReportDialog`). The report is a `PROFILE` case in the platform's
- * moderation queue, one per player however many report them, and a moderator
- * can remove the picture (`resolveChatCase`). Only somebody shown the
- * player's card may report its picture (`viewPlayerCard`'s rule), never their
- * own, and the player is not told who.
+ * moderation queue whose subject is the PICTURE, its key
+ * (`avatars/{userId}/…`): one case per picture however many report it, and a
+ * new picture is a new subject, with its own reports and its own case. A
+ * moderator can remove that picture (`resolveChatCase`), and only while it is
+ * still the one the player shows. Only somebody shown the player's card may
+ * report its picture (`viewPlayerCard`'s rule), never their own, and the
+ * player is not told who.
  *
  * ═══ BINDING ═══
  *
@@ -187,8 +196,11 @@ export async function removeMyAvatar(userId: string): Promise<MyAvatar> {
 
 /**
  * Report another player's picture to the platform's moderators (#668):
- * `POST /api/v1/players/{id}/avatar/report`. One open case per player
- * however many report them (`reportContent`); reporting twice is one report.
+ * `POST /api/v1/players/{id}/avatar/report`. The report names the picture
+ * the card shows now, by its key: one open case per picture however many
+ * report it (`reportContent`), and reporting the same picture twice is one
+ * report. A new picture is a new subject, so an earlier report of an older
+ * one neither swallows this one nor reaches its case.
  *
  *   PLAYER_ACCOUNT_REQUIRED  the caller is not a player (a club, undecided)
  *   PLAYER_NOT_FOUND         nobody the caller is shown the card of
@@ -206,7 +218,9 @@ export async function reportPlayerAvatar(input: {
   // The card's own rule: whoever could write to them. It also refuses a
   // caller who is not a live player, and anybody in a block with them.
   const card = await viewPlayerCard({ kind: 'player', userId: input.userId }, input.playerId);
-  if (!card.avatarUrl) {
+  // The card shows our copy's URL; the key behind it is what the case is about.
+  const key = avatarKeyOfUrl(card.avatarUrl);
+  if (!key || avatarOwnerOf(key) !== input.playerId) {
     throw new ProfilePictureError('PICTURE_NOT_FOUND', 404, 'This player has no picture.');
   }
   await enforceRate(
@@ -216,7 +230,7 @@ export async function reportPlayerAvatar(input: {
   );
   await fileChatReport({
     subjectType: 'PROFILE',
-    subjectId: input.playerId,
+    subjectId: key,
     reporterUserId: input.userId,
     reason: reportReason(input.report),
   });

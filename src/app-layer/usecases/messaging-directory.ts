@@ -590,7 +590,7 @@ export async function coPlayerAt(
  * queue's own writer). Platform-level, with no club: a report about a club's
  * reply is for the platform to judge, not for that club's staff to read. The
  * caller has already proved the reporter can read the subject. A player's
- * picture (#668) is a `PROFILE` case whose subject is the player's id.
+ * picture (#668) is a `PROFILE` case whose subject is the picture's key.
  */
 export async function fileChatReport(input: {
   subjectType: 'CHAT_MESSAGE' | 'CONVERSATION' | 'OPEN_GAME_NOTE' | 'PROFILE';

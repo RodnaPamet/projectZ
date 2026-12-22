@@ -49,14 +49,14 @@ by `scripts/backfill-avatars.ts` (docs/platform-admin-runbook.md).
 `PUT /api/v1/me/avatar` (multipart `file`) and the «Снимка» row on `/me/profile`
 (`src/app-layer/usecases/my-avatar.ts`):
 
-| Step   | What happens                                                                                                                                                                                 |
-| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Check  | The body is read through an 8 MB cap. JPEG, PNG or WebP by the magic bytes; HEIC is sniffed but this sharp build cannot decode it, so it is refused `UNREADABLE`. 50 megapixels at most.     |
-| Store  | The same square WebP as a provider's copy, at `avatars/{userId}/upload-{hash}.webp`. `User.avatarUrl` holds the key; the picture it replaced is deleted after the save.                      |
-| Remove | `DELETE /api/v1/me/avatar`: the key is cleared and the object deleted. The initials show.                                                                                                    |
-| Stick  | Both set `User.providerPictureOffAt`: from then on no sign-in copies the Google or Facebook picture, so a removed picture is not fetched back.                                               |
-| Report | `POST /api/v1/players/{id}/avatar/report` opens a `PROFILE` case in the platform moderation queue; a moderator's removal clears the key, sets `providerPictureOffAt` and deletes the object. |
-| Limits | 30 uploads per 10 minutes per client address (the media budget) and 10 an hour per account; 10 picture reports a day per account.                                                            |
+| Step   | What happens                                                                                                                                                                                                                                                                   |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Check  | The body is read through an 8 MB cap. JPEG, PNG or WebP by the magic bytes; HEIC is sniffed but this sharp build cannot decode it, so it is refused `UNREADABLE`. 50 megapixels at most.                                                                                       |
+| Store  | The same square WebP as a provider's copy, at `avatars/{userId}/upload-{hash}.webp`. `User.avatarUrl` holds the key; the picture it replaced is deleted after the save.                                                                                                        |
+| Remove | `DELETE /api/v1/me/avatar`: the key is cleared and the object deleted. The initials show.                                                                                                                                                                                      |
+| Stick  | Both set `User.providerPictureOffAt`: from then on no sign-in copies the Google or Facebook picture, so a removed picture is not fetched back.                                                                                                                                 |
+| Report | `POST /api/v1/players/{id}/avatar/report` opens a `PROFILE` case whose subject is the picture's key, so a new picture is a new case; a moderator's removal clears the key, sets `providerPictureOffAt` and deletes the object, only while the player still shows that picture. |
+| Limits | 30 uploads per 10 minutes per client address (the media budget) and 10 an hour per account; 10 picture reports a day per account.                                                                                                                                              |
 
 Account deletion and the daily sweep cover uploaded pictures as they cover copies: both
 live under `avatars/{userId}/`. The data export names the picture's URL, its source

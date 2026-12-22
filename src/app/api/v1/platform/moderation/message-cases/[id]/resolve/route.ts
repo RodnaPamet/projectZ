@@ -27,6 +27,12 @@ import { getRequestId } from '@/lib/observability/context';
  *            closed for both sides, for good; a picture: removed, and its
  *            object deleted from media storage once the decision commits
  *
+ * What a picture's removal removed has an answer after its object is gone:
+ * the case's subject IS the picture's key (`avatars/{userId}/…`), and the
+ * audit row names the case. The audit action stays PLATFORM_MESSAGE_* for a
+ * picture, as for a game's note: it is written before the case is read, so
+ * it cannot know which kind of subject the id names.
+ *
  * Same capability (REVIEW_MODERATE), same step-up, same note: the note is the
  * case's `resolutionNote` and the audit row's reason, 12 characters at least.
  */

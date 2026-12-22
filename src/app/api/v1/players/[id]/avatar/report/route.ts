@@ -14,9 +14,11 @@ import { getRequestId } from '@/lib/observability/context';
  * picture to the platform's moderators. The body is a message report's: a
  * `reason`, and `details` in the person's own words if they want.
  *
- * One open case per player however many people report them; reporting twice
- * is one report. The player is not told, and the moderator never learns who
- * reported. A moderator can remove the picture.
+ * The report names the picture the card shows now, by its key: one open case
+ * per picture however many people report it, and reporting the same picture
+ * twice is one report; a new picture is a new case. The player is not told,
+ * and the moderator never learns who reported. A moderator can remove the
+ * picture while the player still shows it.
  *
  * 400 REPORT_OWN_PICTURE; 401 UNAUTHORIZED; 403 PLAYER_ACCOUNT_REQUIRED; 404
  * PLAYER_NOT_FOUND (nobody whose card the caller is shown, as `GET

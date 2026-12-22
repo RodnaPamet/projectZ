@@ -146,6 +146,32 @@ describe('«Снимка» (#668)', () => {
     expect(calls.some((c) => c.method === 'PUT')).toBe(false);
   });
 
+  it('a file with no type at all (some Android pickers) goes on to the server, which decides by its bytes', async () => {
+    const calls = installFakeFetch((c) =>
+      c.method === 'PUT' ? ok({ avatarUrl: SERVER_URL }) : ok(me()),
+    );
+    mount(me());
+
+    await pick(png('IMG_0001.jpg', ''));
+    expect(screen.queryByTestId('profile-picture-error')).not.toBeInTheDocument();
+    fireEvent.click(within(await screen.findByRole('dialog')).getByTestId('profile-picture-save'));
+    await waitFor(() => expect(calls.some((c) => c.method === 'PUT')).toBe(true));
+  });
+
+  it('too many uploads: the server’s 429 is said in words', async () => {
+    installFakeFetch((c) =>
+      c.method === 'PUT' ? fail(429, 'RATE_LIMITED') : ok(me({ avatarUrl: SERVER_URL })),
+    );
+    mount(me({ avatarUrl: SERVER_URL }));
+
+    await pick(png());
+    fireEvent.click(within(await screen.findByRole('dialog')).getByTestId('profile-picture-save'));
+    expect(await screen.findByTestId('profile-picture-error')).toHaveTextContent(
+      p.error.RATE_LIMITED,
+    );
+    await waitFor(() => expect(shown()).toBe(SERVER_URL));
+  });
+
   it('a picture the server refuses: the old one comes back, and the row says why', async () => {
     installFakeFetch((c) =>
       c.method === 'PUT'

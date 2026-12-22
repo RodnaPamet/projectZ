@@ -558,7 +558,7 @@ describe('a reported message (#375)', () => {
 });
 
 describe('a reported profile picture (#668)', () => {
-  it('shows the picture as it is now, the player and the reports, and is removed through the message route', async () => {
+  it('shows the reported picture, the player and the reports, and is removed through the message route', async () => {
     const picture = {
       subject: 'PROFILE' as const,
       caseId: 'pp1',
