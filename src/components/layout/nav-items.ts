@@ -536,6 +536,12 @@ export interface PlayerLink {
 export const PROFILE_HREF = '/me/profile';
 
 /**
+ * The account's settings (#690, owner 2026-12-22): behind the gear of the
+ * profile, which is a player's stats home, as on the phone.
+ */
+export const PROFILE_SETTINGS_HREF = '/me/profile/settings';
+
+/**
  * The platform's front door (#345): it redirects to the first platform page
  * the grant opens. The sidebar foot's gear links here for a holder of a live
  * grant who is not a club account (a club account's gear is its club admin);

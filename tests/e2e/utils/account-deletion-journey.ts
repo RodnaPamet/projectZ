@@ -102,7 +102,7 @@ export async function destroyDeletionClub(club: DeletionClub): Promise<void> {
 }
 
 async function openProfile(page: Page) {
-  await page.goto('/me/profile');
+  await page.goto('/me/profile/settings');
   await streamed(page);
 }
 
@@ -206,7 +206,7 @@ export async function deleteAccountFromProfile(
   // Signed out, everywhere next-auth or the app asks.
   const session = await page.request.get('/api/auth/session');
   expect(await session.json()).toEqual({});
-  await page.goto('/me/profile');
+  await page.goto('/me/profile/settings');
   await expect(page).toHaveURL(/\/login/);
 }
 

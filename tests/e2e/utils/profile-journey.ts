@@ -12,7 +12,7 @@ import { streamed } from './streamed';
 const p = bg.profile;
 
 export async function setNameAndLevels(page: Page) {
-  await page.goto('/me/profile');
+  await page.goto('/me/profile/settings');
   await streamed(page);
 
   // The fixture's player is named; change it.

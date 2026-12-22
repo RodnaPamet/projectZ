@@ -138,7 +138,8 @@
       "tournaments": "Tournaments",
       "route": {
         "courts": "Routes"
-      }
+      },
+      "profileSettings": "Settings"
     },
     "footer": {
       "label": "Footer",
@@ -3187,7 +3188,8 @@
         "connect": "Connect",
         "cancel": "Cancel"
       }
-    }
+    },
+    "settingsMetaTitle": "Settings"
   },
   "bookingInvite": {
     "yours": "This is your booking: the invite is for other players.",
@@ -3750,14 +3752,14 @@
     "metaTitle": "How to delete your account — playerz.bg",
     "metaDescription": "How to delete a playerz.bg account, what is deleted, and what the clubs keep.",
     "title": "Deleting your playerz.bg account",
-    "lead": "You can delete your account yourself, at any time, from your Profile page. Here is how, and what happens to your data.",
+    "lead": "You can delete your account yourself, at any time, from your Profile settings. Here is how, and what happens to your data.",
     "where": {
       "title": "Where the button is",
       "step1": "Sign in to playerz.bg with the account you want to delete.",
-      "step2": "Open Profile: from the bar at the bottom of your phone, or from the menu on the left on a computer.",
-      "step3": "At the bottom of the page, under “Deleting your account”, press “Delete account”.",
+      "step2": "Open Profile: from the bar at the bottom of your phone, or from the menu on the left on a computer. Then press “Settings” at the top right.",
+      "step3": "At the bottom of the settings, under “Deleting your account”, press “Delete account”.",
       "step4": "Type DELETE and confirm. Your account is deleted at once, and you are signed out on every device.",
-      "link": "Go to your profile"
+      "link": "Go to your profile settings"
     },
     "upcoming": {
       "title": "First: your upcoming bookings",
@@ -3765,7 +3767,7 @@
       "cancel": "Cancel a booking you made from its page under Bookings.",
       "leave": "Leave a game you were added to with “Leave the game”.",
       "wait": "Once a club’s cancellation deadline has passed, the booking can no longer be cancelled in the app. You can then delete your account after it has been played.",
-      "profile": "Your Profile page shows which bookings are left and until when you can cancel them."
+      "profile": "Your Profile settings show which bookings are left and until when you can cancel them."
     },
     "deleted": {
       "title": "What is deleted",
@@ -4886,6 +4888,141 @@
         "failed": "The notice was not sent. Try again.",
         "unavailable": "This page is out of date. Reload it and try again."
       }
+    }
+  },
+  "stats": {
+    "tabs": {
+      "label": "Progress and matches",
+      "progress": "Progress",
+      "matches": "Matches"
+    },
+    "sport": {
+      "label": "Sport",
+      "hint": "Your stats are for one sport at a time."
+    },
+    "failed": "Your stats didn’t load.",
+    "unnamed": "Player",
+    "empty": {
+      "title": "No matches with a result yet",
+      "hint": "Your stats appear after your first match with a result."
+    },
+    "noSport": {
+      "title": "Pick a sport",
+      "hint": "Pick a sport above to see your stats or get your starting level."
+    },
+    "outcome": {
+      "WIN": "Win",
+      "LOSS": "Loss",
+      "DRAW": "Draw"
+    },
+    "outcomeShort": {
+      "WIN": "W",
+      "LOSS": "L",
+      "DRAW": "D"
+    },
+    "level": {
+      "title": "Level",
+      "provisional": "Provisional",
+      "change30": "{change} in 30 days",
+      "none": "Play a match with a result to see your level move.",
+      "oneMatch": "The line appears from your second match with a result.",
+      "peak": "Peak: {level}",
+      "start": "Starting level: {level}",
+      "chartSummary": "Level over time: from {from} to {to} over {count, plural, one {# match} other {# matches}}"
+    },
+    "form": {
+      "title": "Form",
+      "newestFirst": "Latest results, newest first",
+      "streak": {
+        "WIN": "Wins in a row: {count}",
+        "LOSS": "Losses in a row: {count}",
+        "DRAW": "Draws in a row: {count}"
+      }
+    },
+    "performance": {
+      "title": "Performance",
+      "wins": "Wins",
+      "losses": "Losses",
+      "winRate": "Win rate",
+      "games": "Games",
+      "bestStreak": "Best streak",
+      "levelChange": "Level, 30 days"
+    },
+    "standing": {
+      "title": "Club standing",
+      "rank": "#{rank} of {total}",
+      "you": "You",
+      "hidden": "Your level is hidden: only you see it.",
+      "provisional": "You join the standing after 5 matches with a result.",
+      "below": "Outside the club’s top 100."
+    },
+    "sets": {
+      "title": "Sets and games",
+      "sets": "Sets",
+      "games": "Games",
+      "close": "Sets to 7 (7–5, 7–6)",
+      "ratio": "{won} – {lost}",
+      "ratioSpoken": "Won {won}, lost {lost}"
+    },
+    "partners": {
+      "title": "Best partners",
+      "hint": "Who you win with most."
+    },
+    "rivals": {
+      "title": "Rivals",
+      "hint": "Who you face most, and how you fare."
+    },
+    "people": {
+      "name": "Player",
+      "games": "Games",
+      "wins": "Wins",
+      "rate": "%"
+    },
+    "activity": {
+      "title": "Activity",
+      "months": "Matches by month",
+      "monthsSummary": "Matches in the last 12 months: {count}",
+      "weekdays": "Days of the week",
+      "weekdaySpoken": "{day}: {count, plural, one {# match} other {# matches}}",
+      "favourite": "Most often: {day}, {from}–{to} h",
+      "venues": "Where you play",
+      "venueRecord": "Games: {games} · Wins: {wins}"
+    },
+    "milestones": {
+      "title": "Personal bests",
+      "PEAK_LEVEL": "Highest level",
+      "BEST_WIN_STREAK": "Longest winning streak",
+      "MATCHES_PLAYED": "Matches played",
+      "TOP_PARTNER": "Most frequent partner",
+      "CLUBS_WON_AT": "Clubs with a win",
+      "FIRST_WIN": "First win",
+      "partnerGames": "Games together: {count}"
+    },
+    "matches": {
+      "empty": "No matches with a result yet",
+      "emptyHint": "Every match with a result shows here: who with, who against, and how your level moved.",
+      "failed": "Your matches didn’t load.",
+      "noScore": "No score",
+      "with": "With {names}",
+      "against": "Against {names}",
+      "levelChange": "Level: {change}",
+      "loadMore": "More matches",
+      "loadMoreFailed": "The next matches didn’t load. Try again."
+    },
+    "survey": {
+      "title": "Get your starting level",
+      "again": "Take the questionnaire again",
+      "subtitle": "{count, plural, one {# quick question} other {# quick questions}} · about 2 min",
+      "start": "Start",
+      "progress": "Question {n} of {total}",
+      "back": "Back",
+      "resultTitle": "Your starting level",
+      "resultSpoken": "Level {level}",
+      "resultHint": "Matches with a result move it from here.",
+      "done": "Done",
+      "failed": "Your answers weren’t saved. Try again.",
+      "started": "Your level already moves on match results. The questionnaire can’t change it.",
+      "retry": "Try again"
     }
   }
 }

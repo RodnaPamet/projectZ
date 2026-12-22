@@ -53,8 +53,11 @@ export type CalendarClient = 'ios' | 'web';
  */
 export const IOS_RETURN_URI = 'bg.playerz.app://integrations/google-calendar';
 
-/** Where the web is sent back to: the profile, whose card reads `googleCalendar=`. */
-export const WEB_RETURN_PATH = '/me/profile';
+/**
+ * Where the web is sent back to: the profile's settings (#690), whose card
+ * reads `googleCalendar=`.
+ */
+export const WEB_RETURN_PATH = '/me/profile/settings';
 
 /**
  * The CLOSED set of `?error=` codes the callback returns. The phone treats

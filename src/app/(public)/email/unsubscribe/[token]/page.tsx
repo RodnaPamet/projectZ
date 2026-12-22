@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 
 import { unsubscribeStanding } from '@/app-layer/usecases/email-unsubscribe';
+import { PROFILE_SETTINGS_HREF } from '@/components/layout/nav-items';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { InlineNotice } from '@/components/ui/inline-notice';
@@ -53,7 +54,7 @@ export default async function EmailUnsubscribePage({
     <p className="text-content-muted mt-4 text-sm">
       {t.rich('settings', {
         link: (chunks) => (
-          <TextLink tone="link" href="/me/profile">
+          <TextLink tone="link" href={PROFILE_SETTINGS_HREF}>
             {chunks}
           </TextLink>
         ),

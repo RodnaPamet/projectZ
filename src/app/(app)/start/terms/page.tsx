@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 
 import { resolveLanding } from '@/app-layer/usecases/landing';
 import { legalStanding } from '@/app-layer/usecases/legal-acceptance';
+import { PROFILE_SETTINGS_HREF } from '@/components/layout/nav-items';
 import { SignOutButton } from '@/components/layout/SignOutButton';
 import { Card } from '@/components/ui/card';
 import { Caption, Heading, TextLink } from '@/components/ui/typography';
@@ -115,7 +116,7 @@ export default async function TermsStepPage({
         <Caption data-testid="legal-decline">
           {t.rich('decline', {
             profile: (chunks) => (
-              <TextLink tone="link" href="/me/profile">
+              <TextLink tone="link" href={PROFILE_SETTINGS_HREF}>
                 {chunks}
               </TextLink>
             ),

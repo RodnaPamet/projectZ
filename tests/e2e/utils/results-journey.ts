@@ -78,7 +78,7 @@ export async function confirmAndSeeRating(
   await shown(other, 'booking-result-confirm').click();
   await expect(shown(other, 'booking-result-status')).toHaveText(results.status.CONFIRMED);
 
-  await booker.goto('/me/profile');
+  await booker.goto('/me/profile/settings');
   // Visible only: the profile streams a hidden copy beside the shown one.
   const padel = shown(booker, 'profile-rating-PADEL');
   await expect(padel).toBeVisible();

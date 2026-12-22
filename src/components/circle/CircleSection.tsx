@@ -19,7 +19,7 @@ import type { MyCircleDto } from './types';
 const EMPTY: MyCircleDto = { members: [], incoming: [], outgoing: [] };
 
 /**
- * «Близък кръг» on /me/profile (#743, the phone's «Кръг», owner 2026-12-06):
+ * «Близък кръг» on /me/profile/settings (#743, the phone's «Кръг», owner 2026-12-06):
  * requests to answer, the circle, the requests sent, and a name search to
  * ask somebody. A member is added to a game at once; the phone does that,
  * and the web's players sheet will.

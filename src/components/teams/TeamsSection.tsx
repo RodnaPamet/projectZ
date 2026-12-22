@@ -21,7 +21,7 @@ import { inkOn } from '../lineup/pitch-marker';
 import { teamErrorKey, type TeamErrorKey } from './team-error';
 
 /**
- * «Отбори» on /me/profile (#751, the phone's chip in Профил): the teams the
+ * «Отбори» on /me/profile/settings (#751, the phone's chip in Профил): the teams the
  * person saved, then the ones they play in, and «Нов отбор» (a name and a
  * size), which opens the new team's page.
  */
@@ -54,6 +54,8 @@ export function TeamsSection() {
   const items = data?.items ?? [];
   return (
     <ProfileSection title={t('title')} testId="profile-teams">
+      {/* Where a team's page sends its owner back to (`#teams`), as «Кръг» has `#circle`. */}
+      <div id="teams" className="scroll-mt-24" />
       {error && !data ? (
         <div className={PROFILE_ROW}>
           <span className="text-content-muted text-sm">{t('failed')}</span>

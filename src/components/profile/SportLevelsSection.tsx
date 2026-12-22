@@ -30,7 +30,7 @@ export function picksToSports(picks: Picks): Array<{ sport: string; level: numbe
 }
 
 /**
- * "Спортове и ниво" on /me/profile (#359, Q37): the sports a player plays,
+ * "Спортове и ниво" on /me/profile/settings (#359, Q37): the sports a player plays,
  * each with a level they declare themselves, 1 ("току-що започвам") to 7
  * ("състезател"). Rankings (#378) take over from this as the starting point.
  *

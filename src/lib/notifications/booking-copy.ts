@@ -247,7 +247,12 @@ export async function bookingEmail(
     lines.push('', `${await l('link')}: ${absoluteUrl(bookingHref(facts.bookingId))}`);
   }
 
-  lines.push('', '—', await l('footer'), await l('settings', { url: absoluteUrl('/me/profile') }));
+  lines.push(
+    '',
+    '—',
+    await l('footer'),
+    await l('settings', { url: absoluteUrl('/me/profile/settings') }),
+  );
 
   return { subject: oneLine(subject), text: lines.join('\n') };
 }
@@ -307,7 +312,7 @@ export async function lessonCoachEmail(
     '',
     '—',
     await l('coachFooter'),
-    await l('settings', { url: absoluteUrl('/me/profile') }),
+    await l('settings', { url: absoluteUrl('/me/profile/settings') }),
   ];
   return { subject: oneLine(subject), text: lines.join('\n') };
 }
@@ -342,7 +347,7 @@ export async function seriesCancelledEmail(
     '',
     '—',
     await l('footer'),
-    await l('settings', { url: absoluteUrl('/me/profile') }),
+    await l('settings', { url: absoluteUrl('/me/profile/settings') }),
   ];
   return { subject: oneLine(subject), text: lines.join('\n') };
 }
@@ -388,7 +393,7 @@ export async function openPlayEmail(
     '',
     '—',
     await translateFor(locale, 'emails.openPlay.footer'),
-    await l('settings', { url: absoluteUrl('/me/profile') }),
+    await l('settings', { url: absoluteUrl('/me/profile/settings') }),
   ];
   return { subject: oneLine(subject), text: lines.join('\n') };
 }

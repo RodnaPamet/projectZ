@@ -26,7 +26,7 @@ export function nameErrorKey(e: unknown): NameErrorKey {
 }
 
 /**
- * "Лични данни" on /me/profile (#359): the display name, and a way to set it.
+ * "Лични данни" on /me/profile/settings (#359): the display name, and a way to set it.
  *
  * N01: a new account had no name, so the menu said its email twice, and
  * nothing anywhere let the person fix that. The name is what other players

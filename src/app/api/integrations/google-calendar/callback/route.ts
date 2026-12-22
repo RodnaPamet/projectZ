@@ -15,7 +15,7 @@ import { withApiErrorHandling } from '@/lib/errors/api';
  *
  *   phone  bg.playerz.app://integrations/google-calendar?result=connected
  *          bg.playerz.app://integrations/google-calendar?error=<code>
- *   web    /me/profile?googleCalendar=connected | <code>
+ *   web    /me/profile/settings?googleCalendar=connected | <code>
  *
  * `<code>` is one of CONNECT_ERROR_CODES (the use case), a closed set.
  *

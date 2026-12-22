@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { getTranslations } from 'next-intl/server';
 
-import { PROFILE_HREF } from '@/components/layout/nav-items';
+import { PROFILE_SETTINGS_HREF } from '@/components/layout/nav-items';
 import { PageBreadcrumbs } from '@/components/layout/PageBreadcrumbs';
 import { Heading, TextLink } from '@/components/ui/typography';
 import { CONTACT_FORM_HREF, DELETE_ACCOUNT_HELP_HREF } from '@/lib/account/links';
@@ -66,7 +66,11 @@ export default async function DeleteAccountHelpPage() {
             <li>{t('where.step4')}</li>
           </ol>
           <p>
-            <TextLink tone="link" href={PROFILE_HREF} data-testid="delete-account-help-profile">
+            <TextLink
+              tone="link"
+              href={PROFILE_SETTINGS_HREF}
+              data-testid="delete-account-help-profile"
+            >
               {t('where.link')}
             </TextLink>
           </p>

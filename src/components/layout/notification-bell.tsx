@@ -35,7 +35,7 @@ export function badgeLabel(count: number): string {
  */
 export function webHref(n: Pick<NotificationDto, 'href' | 'refType'>): string | null {
   if (n.href) return n.href;
-  if (n.refType === 'circle') return '/me/profile#circle';
+  if (n.refType === 'circle') return '/me/profile/settings#circle';
   if (n.refType === 'game_invitation') return '/me/bookings#invitations';
   return null;
 }

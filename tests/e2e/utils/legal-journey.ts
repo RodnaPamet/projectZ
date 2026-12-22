@@ -101,7 +101,7 @@ export async function deleteAccountHelp(page: Page, opts: { shot?: string } = {}
   }
   await expect(page.getByTestId('delete-account-help-profile')).toHaveAttribute(
     'href',
-    '/me/profile',
+    '/me/profile/settings',
   );
   await expect(page.getByTestId('delete-account-help-contact')).toHaveAttribute('href', '/#clubs');
   await expect(page).toHaveTitle(h.metaTitle);
