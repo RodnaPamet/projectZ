@@ -126,7 +126,7 @@ export async function bookFromEmptySlot(page: Page, club: DeskClub) {
   expect((await post).status()).toBe(201);
   await expect(dialog).toBeHidden();
 
-  const block = page.getByRole('button', { name: /^Иван Рецепция, 10:00–11:00/ });
+  const block = page.getByRole('button', { name: /^Иван Рецепция 10:00–11:00/ });
   await expect(block).toBeVisible();
   await expect(block).toHaveAttribute('data-booking-desk');
 
@@ -205,7 +205,7 @@ export async function seriesWithOneClashSkipped(page: Page, club: DeskClub) {
   expect(JSON.parse(res.request().postData()!).skipDates).toEqual([taken]);
   await expect(dialog).toBeHidden();
 
-  const block = page.getByRole('button', { name: /^Мария Редовна, 12:00–13:00/ });
+  const block = page.getByRole('button', { name: /^Мария Редовна 12:00–13:00/ });
   await expect(block).toBeVisible();
   await expect(block.locator('[data-desk-series-mark]')).toHaveText(d.seriesMark);
 

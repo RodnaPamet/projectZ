@@ -37,7 +37,7 @@ import { useCallback, useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl';
 
 import { Popover } from '@/components/ui/popover';
-import { InitialsAvatar } from '@/components/ui/initials-avatar';
+import { InitialsAvatar, getInitials } from '@/components/ui/initials-avatar';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { LocaleSwitcher, type LocaleSwitcherProps } from './LocaleSwitcher';
 import { NAV_BAR_SLOT_PRESS } from './nav-bar';
@@ -152,9 +152,11 @@ export interface UserMenuProps {
    * TWO THINGS THE CALLER OWNS, neither inheritable from here:
    *
    *   • The accessible name. The default avatar carries
-   *     `aria-label={tNav('accountMenuFor', { name })}` because an avatar is
-   *     a picture with no text. A caller's trigger is named by its own label
-   *     and must stay so — this component cannot name someone else's button.
+   *     `aria-label={tNav('accountMenuForNamed', { initials, name })}`
+   *     because its only text is the initials, which say little on their
+   *     own; the name starts with them (WCAG 2.5.3). A caller's trigger is
+   *     named by its own label and must stay so — this component cannot name
+   *     someone else's button.
    *   • WCAG 2.5.5. `AVATAR_BUTTON_CLASS` carries the
    *     `pointer-coarse:min-h-11` floor T08 added, and a supplied trigger
    *     does not go through it. Nothing here can check that: the element is
@@ -307,7 +309,16 @@ export function UserMenu({
         <button
           type="button"
           className={AVATAR_BUTTON_CLASS}
-          aria-label={tNav('accountMenuFor', { name: effectiveName })}
+          // WCAG 2.5.3 (Label in Name). The avatar SHOWS the initials, and
+          // `aria-hidden` on it does not take them out of scope: the rule
+          // compares the name with what a sighted user sees. So the name
+          // starts with them, derived by the same `getInitials` the avatar
+          // renders with, as upstream did for `NavBarBrand` (#4018). axe 4.14
+          // reported this trigger on every signed-in page (playerz #727).
+          aria-label={tNav('accountMenuForNamed', {
+            initials: getInitials(effectiveName),
+            name: effectiveName,
+          })}
           aria-expanded={open}
           aria-haspopup="menu"
           data-testid="top-chrome-user-menu"

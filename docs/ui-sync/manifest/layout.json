@@ -86,8 +86,10 @@
       "inflectPath": "src/components/layout/user-menu.tsx",
       "baseSha": "bd6394b2a30a928edbfdd3c14637fa86596272ce",
       "sha": "bd6394b2a30a928edbfdd3c14637fa86596272ce",
-      "status": "vendored",
-      "sha256": "81f8306778ef7ba87d4db06177b3fa3603cd940d25c445c807d3020e2970a94c"
+      "status": "local-diff",
+      "sha256": "9d80e07a305c8b46e54e2a5ccd7efbfb0639ffcf20ca5050aaf298e5ee83decb",
+      "reason": "WCAG 2.5.3 (playerz #727): the avatar trigger's aria-label starts with the initials it shows (nav.accountMenuForNamed); axe 4.14 reported it on every signed-in page",
+      "upstream": "https://github.com/RodnaPamet/inflect-compliance/issues/6690"
     }
   ]
 }

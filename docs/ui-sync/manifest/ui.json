@@ -6,8 +6,10 @@
       "inflectPath": "src/components/ui/FileDropzone.tsx",
       "baseSha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
       "sha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
-      "status": "vendored",
-      "sha256": "002dce76b60409e68ad4e22426a9a0049cb29ccc9077d047a3ce2f2577a25739"
+      "status": "local-diff",
+      "sha256": "1e4ef2ce6bc97f9adfb70c253c87d64b1e252c95113aed4be2a784279e843c22",
+      "reason": "WCAG 2.5.3 (playerz #727): no aria-label on the drop area, so its name is the title and hint it shows; a label of the title alone failed axe 4.14's label-content-name-mismatch",
+      "upstream": "https://github.com/RodnaPamet/inflect-compliance/issues/6690"
     },
     {
       "path": "src/components/ui/animated-size-container.tsx",

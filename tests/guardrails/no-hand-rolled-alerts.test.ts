@@ -110,9 +110,11 @@ describe('the scan is not vacuous', () => {
     );
     // Each allowed primitive really renders it (a stale entry would let a
     // rename slip through), and each is a vendored copy, not playerz's code.
+    // A `local-diff` row is still upstream's file, patched here until upstream
+    // takes the fix (FileDropzone, #727), so it counts as a copy too.
     const vendored = new Set(
       (readAllRows('.') as Array<{ path: string; status: string }>)
-        .filter((r) => r.status === 'vendored')
+        .filter((r) => r.status === 'vendored' || r.status === 'local-diff')
         .map((r) => r.path),
     );
     for (const f of PRIMITIVES) {

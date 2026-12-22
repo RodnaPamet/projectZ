@@ -132,7 +132,14 @@ export function LineupPitch({
               ? t('a11y.askedByYou', { position: t(`position.long.${m.code}` as never) })
               : t('a11y.open', { position: t(`position.long.${m.code}` as never) })
             : `${t(`position.long.${m.code}` as never)}, ${m.name ?? t('a11y.taken')}`;
-        const face = <Marker m={m} side={side} />;
+        // A button's name is its content: the caption it shows under the
+        // circle, then the long form for a screen reader (WCAG 2.5.3, Label in
+        // Name, #727). An aria-label of the long form alone named a marker
+        // that shows «НАП» or «Иван» with words it does not show, so saying
+        // what is on screen reached nothing, and axe 4.14 reports it. The
+        // circle's glyphs (the initial, number, «К», ask count) are drawing,
+        // hidden from the name. A plain marker is an image, named by its label.
+        const face = <Marker m={m} side={side} tail={onTap ? `– ${label}` : undefined} />;
         return (
           <div
             key={m.key}
@@ -166,7 +173,6 @@ export function LineupPitch({
                   start.current = null;
                   setDrag(null);
                 }}
-                aria-label={label}
                 className={cn(
                   'rounded-full transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
                   canDrag(m) && 'cursor-grab touch-none active:cursor-grabbing',
@@ -191,7 +197,12 @@ export function LineupPitch({
 /** The captain's mark and a «?»'s ask count: the brand's action gold, on the pitch in either theme. */
 const GOLD = { backgroundColor: '#DDA13F', color: '#101016' } as const;
 
-function Marker({ m, side }: { m: PitchMarker; side: string }) {
+/**
+ * One marker's face: the circle, then its caption. With `tail` (a button) the
+ * caption is read and `tail` follows it for a screen reader only; without it
+ * the whole face is drawing, its name the caller's.
+ */
+function Marker({ m, side, tail }: { m: PitchMarker; side: string; tail?: string }) {
   const t = useTranslations('lineup');
   const ink = inkOn(m.kit);
   const caption =
@@ -201,8 +212,9 @@ function Marker({ m, side }: { m: PitchMarker; side: string }) {
         ? t('you')
         : (m.name.split(' ')[0] ?? '');
   return (
-    <span className="flex flex-col items-center gap-0.5" aria-hidden="true">
+    <span className="flex flex-col items-center gap-0.5" aria-hidden={tail ? undefined : true}>
       <span
+        aria-hidden="true"
         className={cn(
           'relative flex items-center justify-center rounded-full font-bold shadow-md',
           side,
@@ -264,6 +276,12 @@ function Marker({ m, side }: { m: PitchMarker; side: string }) {
       </span>
       <span className="max-w-16 truncate text-[10px] font-semibold text-white drop-shadow">
         {caption}
+        {tail ? (
+          <>
+            {' '}
+            <span className="sr-only">{tail}</span>
+          </>
+        ) : null}
       </span>
     </span>
   );

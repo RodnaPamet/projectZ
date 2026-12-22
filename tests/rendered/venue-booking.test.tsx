@@ -10,6 +10,7 @@ import { DataProvider, ViewerScope } from '@/lib/data/provider';
 import { __resetViewerForTests } from '@/lib/data/viewer';
 
 import { messages, withIntl } from '../helpers/intl';
+import { labelInNameViolations } from '../helpers/label-in-name';
 import {
   fail,
   installFakeFetch,
@@ -182,6 +183,21 @@ describe('the slot picker', () => {
         .getAllByRole('button')
         .map((b) => b.getAttribute('aria-label')),
     ).toEqual([expect.stringMatching(/^09:00 · 24\s€$/), expect.stringMatching(/^18:00 · 24\s€$/)]);
+  });
+
+  it('names each time by what it shows, in the order it shows it (WCAG 2.5.3, #727)', async () => {
+    api(() => ok({}));
+    mount();
+
+    const times = screen.getByRole('group', { name: 'Часове, Корт 1' });
+    for (const button of within(times).getAllByRole('button')) {
+      // "09:00 24 €" on screen: two words, not the one run "09:0024 €" that
+      // two bare spans make and that no label contains.
+      const shown = button.textContent!;
+      expect(shown).toMatch(/^\d\d:\d\d \d+\s€$/);
+      expect(button.getAttribute('aria-label')!.replace(' · ', ' ')).toBe(shown);
+    }
+    expect(await labelInNameViolations(times)).toEqual([]);
   });
 
   it('offers the court’s lengths, each start priced for the length chosen', () => {

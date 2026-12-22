@@ -448,7 +448,14 @@ function FileDropzoneInner(
         role="button"
         tabIndex={disabled ? -1 : 0}
         aria-disabled={disabled || undefined}
-        aria-label={typeof title === 'string' ? title : t('dropzone')}
+        // NO aria-label: the name comes from the content (WCAG 2.5.3, Label
+        // in Name). The area SHOWS its title AND its hint, and a label of the
+        // title alone was a strict subset of that text, which axe 4.14 reports
+        // as `label-content-name-mismatch` (playerz #727). With no label the
+        // name is "title hint" in reading order, so it holds by construction,
+        // and a screen reader hears the limits a sighted user reads, as
+        // `MetricCard` settled upstream (#4018). Without a `title` the content
+        // is the built-in prompt, which names the area just as well.
         data-testid={dataTestId}
         data-drag-active={dragActive ? 'true' : 'false'}
         onClick={onClick}
