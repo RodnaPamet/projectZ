@@ -1856,7 +1856,12 @@
           "PHONE_INVALID": "That phone number does not look right. Check the digits.",
           "VENUE_NOT_FOUND": "The venue was not found.",
           "HOURS_INVALID": "Check the hours: closing has to be after opening. If you are open past midnight, choose 00:00 as the closing time.",
-          "AMENITY_UNKNOWN": "One of the amenities is unknown. Reload the page."
+          "AMENITY_UNKNOWN": "One of the amenities is unknown. Reload the page.",
+          "NO_SPORT": "Choose at least one sport."
+        },
+        "sports": {
+          "label": "The club’s sports",
+          "hint": "What the club offers. Until you add your first place to play, the admin names your places by them."
         }
       },
       "notConfigured": {

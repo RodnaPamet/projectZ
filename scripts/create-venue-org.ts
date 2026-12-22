@@ -196,6 +196,8 @@ async function main(): Promise<void> {
         contactPhone: values.phone ?? null,
         addressLine: values.address!,
         city: values.city!,
+        // What its admin names its places by until it has a court (#724).
+        sports: [sport],
       },
       select: { id: true, name: true },
     });

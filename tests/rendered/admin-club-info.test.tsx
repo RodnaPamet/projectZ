@@ -9,23 +9,27 @@ import { withIntl } from '../helpers/intl';
 
 /**
  * «Информация» (#530, #536): the club's description and each venue's
- * description and phone, each saved on its own; and each venue's opening
- * hours and amenities (#667), saved with the rest of its card.
+ * description and phone, each saved on its own; each venue's opening hours and
+ * amenities (#667), saved with the rest of its card; and the club's sports (#724).
  */
 
 const saveClubDescriptionAction = jest.fn();
 const saveVenueInfoAction = jest.fn();
+const saveClubSportsAction = jest.fn();
 jest.mock('@/app/(app)/t/[slug]/admin/photos/actions', () => ({
   saveClubDescriptionAction: (...args: unknown[]) => saveClubDescriptionAction(...args),
+  saveClubSportsAction: (...args: unknown[]) => saveClubSportsAction(...args),
   saveVenueInfoAction: (...args: unknown[]) => saveVenueInfoAction(...args),
 }));
 
 const t = bg.admin.photos.info;
 const days = bg.common.calendar.weekday;
 const amenities = bg.amenities;
+const tSport = bg.sports;
 
 const INFO: ClubInfo = {
   description: 'Клуб от 1998 г.',
+  sports: ['TENNIS', 'PADEL'],
   venues: [
     {
       id: 'v1',
@@ -50,6 +54,7 @@ const sent = (call: unknown[]) => Object.fromEntries((call.at(-1) as FormData).e
 beforeEach(() => {
   saveClubDescriptionAction.mockReset().mockResolvedValue({ ok: true });
   saveVenueInfoAction.mockReset().mockResolvedValue({ ok: true });
+  saveClubSportsAction.mockReset().mockResolvedValue({ ok: true });
 });
 
 describe('the club’s «Информация»', () => {
@@ -135,7 +140,7 @@ describe('the club’s «Информация»', () => {
   });
 
   it('a club with no venue yet still has its own description to write', () => {
-    mount({ description: null, venues: [] });
+    mount({ description: null, sports: [], venues: [] });
     expect(screen.getByLabelText(t.club.label)).toHaveValue('');
     expect(screen.queryByRole('heading', { level: 3 })).toBeNull();
   });
@@ -253,5 +258,52 @@ describe('the club’s «Информация»', () => {
     expect(data.get('from-1')).toBeNull();
     expect(data.get('open-6')).toBe('on');
     expect(data.getAll('amenity')).toEqual(['PARKING', 'SHOWERS']);
+  });
+});
+
+describe('the club’s sports (#724)', () => {
+  const sportsForm = () =>
+    screen.getByRole('group', { name: t.sports.label }).closest('form')! as HTMLFormElement;
+
+  it('ticks the sports stored, and offers every other sport unticked', () => {
+    mount();
+    const form = sportsForm();
+    expect(within(form).getByText(t.sports.hint)).toBeInTheDocument();
+    expect(within(form).getByRole('checkbox', { name: tSport.TENNIS })).toBeChecked();
+    expect(within(form).getByRole('checkbox', { name: tSport.PADEL })).toBeChecked();
+    expect(within(form).getByRole('checkbox', { name: tSport.KARTING })).not.toBeChecked();
+    expect(within(form).getByRole('checkbox', { name: tSport.FOOTBALL })).not.toBeChecked();
+  });
+
+  it('saves the sports ticked, one entry each, for this club only', async () => {
+    mount();
+    const form = sportsForm();
+    await userEvent.click(within(form).getByRole('checkbox', { name: tSport.TENNIS }));
+    await userEvent.click(within(form).getByRole('checkbox', { name: tSport.KARTING }));
+    await userEvent.click(within(form).getByRole('button', { name: t.save }));
+
+    await waitFor(() => expect(saveClubSportsAction).toHaveBeenCalledTimes(1));
+    const call = saveClubSportsAction.mock.calls[0]!;
+    expect(call[0]).toBe('maleeva');
+    expect((call.at(-1) as FormData).getAll('sports')).toEqual(['PADEL', 'KARTING']);
+    expect(await within(form).findByText(t.saved)).toBeInTheDocument();
+    expect(saveClubDescriptionAction).not.toHaveBeenCalled();
+  });
+
+  it('a label ticks its sport too, and a club with none stored starts with none ticked', async () => {
+    mount({ description: null, sports: [], venues: [] });
+    const form = sportsForm();
+    expect(within(form).queryAllByRole('checkbox', { checked: true })).toHaveLength(0);
+    await userEvent.click(within(form).getByText(tSport.FOOTBALL));
+    expect(within(form).getByRole('checkbox', { name: tSport.FOOTBALL })).toBeChecked();
+  });
+
+  it('none ticked is refused in words, beside the sports', async () => {
+    saveClubSportsAction.mockResolvedValue({ ok: false, error: 'NO_SPORT' });
+    mount({ ...INFO, sports: [] });
+    const form = sportsForm();
+    await userEvent.click(within(form).getByRole('button', { name: t.save }));
+    expect(await within(form).findByText(t.error.NO_SPORT)).toBeInTheDocument();
+    expect((saveClubSportsAction.mock.calls[0]!.at(-1) as FormData).getAll('sports')).toEqual([]);
   });
 });

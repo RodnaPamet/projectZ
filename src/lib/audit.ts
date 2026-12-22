@@ -105,6 +105,8 @@ export const AUDIT_ACTIONS = {
   VENUE_INFO_CHANGED: 'VENUE_INFO_CHANGED',
   /// A venue's opening hours or amenities (#667), the week and the list whole.
   VENUE_FACILITIES_CHANGED: 'VENUE_FACILITIES_CHANGED',
+  /// The sports a club offers (#724), set by its OWNER or MANAGER.
+  CLUB_SPORTS_CHANGED: 'CLUB_SPORTS_CHANGED',
   /// A club admin changed how many upcoming online bookings one player may hold (#380).
   CLUB_ONLINE_BOOKING_CAP_CHANGED: 'CLUB_ONLINE_BOOKING_CAP_CHANGED',
   /// Staff entered a booking from the diary for a customer (#364). A desk

@@ -38,8 +38,11 @@ jest.mock('@/lib/auth/page-context', () => {
 
 import {
   saveClubDescriptionAction,
+  saveClubSportsAction,
   saveVenueInfoAction,
 } from '@/app/(app)/t/[slug]/admin/photos/actions';
+import { loadClubInfo } from '@/app-layer/usecases/club-info';
+import { clubPlaceNouns } from '@/app-layer/usecases/club-nouns';
 import { GET as clubRoute } from '@/app/api/v1/clubs/[slug]/route';
 
 describe('a club’s own «Информация» (#530, #536)', () => {
@@ -96,6 +99,17 @@ describe('a club’s own «Информация» (#530, #536)', () => {
   };
   const saveClub = (text: string, slug = club.tenantSlug) =>
     saveClubDescriptionAction(slug, null, form({ description: text }));
+  const saveSports = (sports: string[], slug = club.tenantSlug) => {
+    const f = new FormData();
+    for (const sport of sports) f.append('sports', sport);
+    return saveClubSportsAction(slug, null, f);
+  };
+  const sportsOf = async (tenantId = club.tenantId) =>
+    (
+      await asAppSuperuser(db, (tx) =>
+        tx.venueOrg.findUniqueOrThrow({ where: { id: tenantId }, select: { sports: true } }),
+      )
+    ).sports;
   const saveVenue = (id: string, fields: { description: string; phone: string }) =>
     saveVenueInfoAction(club.tenantSlug, id, null, form(fields));
 
@@ -258,5 +272,58 @@ describe('a club’s own «Информация» (#530, #536)', () => {
   it('an owner of one club cannot write another club’s description', async () => {
     await expect(saveClub('Чужд клуб.', other.tenantSlug)).rejects.toThrow();
     expect((await clubRow(other.tenantId)).description).toBeNull();
+  });
+
+  // ─── the club's sports (#724) ──────────────────────────────────────
+
+  it('the owner sets the club’s sports: stored in SportType order, audited, read back by the screen', async () => {
+    await expect(saveSports(['KARTING', 'PADEL', 'KARTING'])).resolves.toEqual({ ok: true });
+    expect(await sportsOf()).toEqual(['PADEL', 'KARTING']);
+
+    const [entry] = await audits('CLUB_SPORTS_CHANGED');
+    expect(entry).toMatchObject({
+      actorUserId: club.userId,
+      entity: 'VenueOrg',
+      entityId: club.tenantId,
+      detailsJson: { before: { sports: [] }, after: { sports: ['PADEL', 'KARTING'] } },
+    });
+    const info = await asAppSuperuser(db, (tx) => loadClubInfo(tx, club.tenantId));
+    expect(info.sports).toEqual(['PADEL', 'KARTING']);
+    expect(await sportsOf(other.tenantId)).toEqual([]);
+  });
+
+  it('the admin names a club with no court by them; editing them changes the name', async () => {
+    // `venueFor` makes venues with no court.
+    await saveSports(['KARTING']);
+    expect(await clubPlaceNouns(club.tenantId)).toBe('track');
+    await saveSports(['FOOTBALL']);
+    expect(await clubPlaceNouns(club.tenantId)).toBe('pitch');
+  });
+
+  it('the same sports in another order change nothing and write no second audit row', async () => {
+    await saveSports(['TENNIS', 'PADEL']);
+    await saveSports(['PADEL', 'TENNIS']);
+    expect(await audits('CLUB_SPORTS_CHANGED')).toHaveLength(1);
+  });
+
+  it('none, or only values that are not sports, is refused and changes nothing', async () => {
+    await saveSports(['TENNIS']);
+    await expect(saveSports([])).resolves.toEqual({ ok: false, error: 'NO_SPORT' });
+    await expect(saveSports(['CURLING'])).resolves.toEqual({ ok: false, error: 'NO_SPORT' });
+    expect(await sportsOf()).toEqual(['TENNIS']);
+  });
+
+  it('a MANAGER may set them; STAFF and COACH may not; nor another club’s owner', async () => {
+    signedInAs = await member(club, 'MANAGER');
+    await expect(saveSports(['SQUASH'])).resolves.toEqual({ ok: true });
+    for (const role of ['STAFF', 'COACH'] as const) {
+      signedInAs = await member(club, role);
+      await expect(saveSports(['TENNIS'])).rejects.toThrow();
+    }
+    expect(await sportsOf()).toEqual(['SQUASH']);
+
+    signedInAs = club.userId;
+    await expect(saveSports(['TENNIS'], other.tenantSlug)).rejects.toThrow();
+    expect(await sportsOf(other.tenantId)).toEqual([]);
   });
 });

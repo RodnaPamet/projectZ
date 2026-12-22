@@ -97,6 +97,7 @@ async function main() {
           contactEmail: v.contactEmail,
           timezone: 'Europe/Sofia',
           currency: 'EUR',
+          sports: [v.sport],
         },
       });
 

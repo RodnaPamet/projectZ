@@ -24,10 +24,15 @@ import { sportNouns } from '@/lib/sports/resources';
  *
  * Its empty states («Още няма …», «Първо добавете …») still name what it
  * offers (owner, 2026-12-22): a karting club with no track yet is told to add
- * a track, not a court and not a «място за игра». Nothing stores a club's
- * sports of their own: the onboarding spec puts them on its courts. So they
- * are read where else the club has said them, each one's noun as a new
- * resource of it would read (`sportNouns`):
+ * a track, not a court and not a «място за игра». Each sport's noun is as a
+ * new resource of it would read (`sportNouns`), and the sports are, first
+ * that answers:
+ *
+ *   - the club's own (`VenueOrg.sports`, P103): set at onboarding and by its
+ *     OWNER or MANAGER under «Снимки и информация»;
+ *
+ * and for a club that has none stored (one created before P103 with no
+ * court, or by a path that did not set them), where else it has said them:
  *
  *   - its tournaments, but a cancelled one (a tournament has a sport and may
  *     be drafted before the venue it is played at exists);
@@ -41,8 +46,8 @@ import { sportNouns } from '@/lib/sports/resources';
  * always decide alone: what the club plays on is what its places are called.
  *
  * One small read: the distinct resource types, at most one row per type; and
- * for a club with none, the distinct tournament sports and the active coach
- * links. Bound here, in the club's own context (`runInTenantContext`), with
+ * for a club with none, its stored sports, then (none stored) the distinct
+ * tournament sports and the active coach links. Bound here, in the club's own context (`runInTenantContext`), with
  * the tenant id in the filter as well (`tenant-isolation-structural`), because
  * its callers are a layout and a component, which have no binding of their own
  * to hand it. Request-cached: the admin layout and the courts screen's title
@@ -64,9 +69,10 @@ export const clubPlaceNouns = cache(async (tenantId: string): Promise<ResourceNo
 
 /**
  * The sports a club is known to offer where it has said them other than on a
- * resource (#724): its tournaments, but a cancelled one, then the sports on
- * the cards of the coaches it took on (see `clubPlaceNouns`). Each sport once,
- * in that order; empty when nothing says.
+ * resource (#724): its own stored list when it has one; else its tournaments,
+ * but a cancelled one, then the sports on the cards of the coaches it took on
+ * (see `clubPlaceNouns`). Each sport once, in that order; empty when nothing
+ * says.
  *
  * `clubPlaceNouns` names a club with no resource by them; the courts screen
  * also opens its "add" form on the first one the form offers, so a karting
@@ -74,6 +80,11 @@ export const clubPlaceNouns = cache(async (tenantId: string): Promise<ResourceNo
  * padel court (`CourtForm`'s `clubSports`). Request-cached as that is.
  */
 export const clubKnownSports = cache(async (tenantId: string): Promise<SportType[]> => {
+  const stored = await runInTenantContext(tenantId, (db) =>
+    db.venueOrg.findUnique({ where: { id: tenantId }, select: { sports: true } }),
+  );
+  if (stored && stored.sports.length > 0) return stored.sports;
+
   // Two reads one after the other, never one inside the other: the club's
   // own rows, bound to it; then the coaches' cards, which are a person's.
   const { tournaments, coaches } = await runInTenantContext(tenantId, async (db) => ({

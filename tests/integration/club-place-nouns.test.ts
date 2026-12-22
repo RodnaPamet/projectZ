@@ -12,11 +12,11 @@ import { asAppSuperuser } from '../helpers/rls';
 /**
  * WHAT A CLUB WITH NO RESOURCE YET OFFERS (#724), from a real database.
  *
- * Nothing stores a club's sports of their own; where else it has said them is
- * its tournaments and the coaches it took on. Each is read in the club's own
- * context (and a coach's card the one way somebody else reads it), and its
- * resources, once it has any, decide alone. With nothing anywhere the answer
- * is null: the neutral wording.
+ * Its own sports first (`VenueOrg.sports`, P103); with none stored, where
+ * else it has said them: its tournaments and the coaches it took on. Each is
+ * read in the club's own context (and a coach's card the one way somebody
+ * else reads it), and its resources, once it has any, decide alone. With
+ * nothing anywhere the answer is null: the neutral wording.
  */
 describe('clubPlaceNouns', () => {
   const db = prismaTestClient();
@@ -90,6 +90,39 @@ describe('clubPlaceNouns', () => {
     expect(await clubPlaceNouns(club.tenantId)).toBeNull();
     expect(await clubResourceNouns(club.tenantId)).toBe('court');
     expect(await clubKnownSports(club.tenantId)).toEqual([]);
+  });
+
+  /** The club's own sports, as onboarding or its admin store them. */
+  async function stored(tenantId: string, sports: SportType[]) {
+    await asAppSuperuser(db, (tx) =>
+      tx.venueOrg.update({ where: { id: tenantId }, data: { sports } }),
+    );
+  }
+
+  it('its stored sports name a club with no resource, before its tournaments and coaches', async () => {
+    const club = await seedTenant({}, db);
+    const venue = await bareVenue(club.tenantId);
+    await stored(club.tenantId, ['KARTING']);
+    await tournament(club.tenantId, 'FOOTBALL');
+    await coach(venue, ['PADEL']);
+    expect(await clubPlaceNouns(club.tenantId)).toBe('track');
+    expect(await clubResourceNouns(club.tenantId)).toBe('track');
+    // Only the stored ones: the courts screen's form opens on karting.
+    expect(await clubKnownSports(club.tenantId)).toEqual(['KARTING']);
+  });
+
+  it('several stored sports: the list; football is a pitch', async () => {
+    const club = await seedTenant({}, db);
+    await stored(club.tenantId, ['PADEL', 'FOOTBALL']);
+    expect(await clubPlaceNouns(club.tenantId)).toBe('courtPitch');
+  });
+
+  it('stored sports never outvote the resources', async () => {
+    const club = await seedTenant({}, db);
+    // seedVenue puts a PADEL court on the club.
+    await seedVenue(club.tenantId, {}, db);
+    await stored(club.tenantId, ['KARTING']);
+    expect(await clubPlaceNouns(club.tenantId)).toBe('court');
   });
 
   it('a karting tournament makes a club with no track a karting club', async () => {

@@ -30,13 +30,20 @@ model VenueOrg {
   /// written by its OWNER or MANAGER. The use case allows 1000 characters; a
   /// CHECK stops at 2000, so the limit can grow without a migration.
   description  String?
+  /// The sports the club offers (#724, owner 2026-12-22), in `SportType`
+  /// order. Set at onboarding (stated in the spec, or its courts' sports) and
+  /// by its OWNER or MANAGER under «Снимки и информация». Its admin names a
+  /// club's places by them while it has no resource yet: the resources decide
+  /// once there are any (`clubPlaceNouns`). P103 filled it for every club
+  /// from its courts.
+  sports       SportType[] @default([])
   contactEmail String
   contactPhone String?
   addressLine  String?
   city         String?
-  country      String  @default("BG")
-  timezone     String  @default("Europe/Sofia")
-  currency     String  @default("EUR")
+  country      String      @default("BG")
+  timezone     String      @default("Europe/Sofia")
+  currency     String      @default("EUR")
 
   status   TenantStatus @default(ACTIVE)
   planTier PlanTier     @default(FREE)

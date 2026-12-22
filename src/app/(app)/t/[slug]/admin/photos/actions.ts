@@ -6,6 +6,7 @@ import {
   ClubInfoError,
   updateClubDescription,
   updateVenueFacilities,
+  updateClubSports,
   updateVenueInfo,
   type ClubInfoErrorCode,
 } from '@/app-layer/usecases/club-info';
@@ -85,7 +86,7 @@ export async function deletePhotoAction(slug: string, photoId: string): Promise<
   });
 }
 
-// ─── «Информация» (#530): the club's description; a venue's description and phone,
+// ─── «Информация» (#530, #724): the club's description and sports; a venue's description and phone,
 // and its opening hours and amenities (#667) ───
 
 export type InfoActionResult = { ok: true } | { ok: false; error: ClubInfoErrorCode };
@@ -113,6 +114,19 @@ export async function saveClubDescriptionAction(
     runInTenantContext(ctx.tenantId, (db) =>
       updateClubDescription(db, actor, form.get('description')),
     ),
+  );
+}
+
+/** The club's sports (#724): one `sports` entry per sport chosen. */
+export async function saveClubSportsAction(
+  slug: string,
+  _prev: InfoActionResult | null,
+  form: FormData,
+): Promise<InfoActionResult> {
+  const ctx = await requireTenantAction(slug, 'admin.venue_manage');
+  const actor = { tenantId: ctx.tenantId, actorUserId: ctx.userId };
+  return settleInfo(slug, () =>
+    runInTenantContext(ctx.tenantId, (db) => updateClubSports(db, actor, form.getAll('sports'))),
   );
 }
 
