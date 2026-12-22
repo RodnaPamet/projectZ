@@ -113,7 +113,7 @@
       "notifications": "Notifications",
       "notificationsEmpty": "You have no notifications",
       "notificationsEmptyBody": "Reminders about your games and changes to your bookings will show up here.",
-      "notificationsUnread": "Notifications, {count} unread",
+      "notificationsUnread": "{count} unread notifications",
       "notificationsError": "Notifications could not be loaded.",
       "notificationsRetry": "Try again",
       "photos": "Photos",

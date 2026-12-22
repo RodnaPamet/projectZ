@@ -113,7 +113,7 @@
       "notifications": "Известия",
       "notificationsEmpty": "Нямате известия",
       "notificationsEmptyBody": "Тук ще виждате напомняния за игрите си и промени по резервациите.",
-      "notificationsUnread": "Известия, {count} непрочетени",
+      "notificationsUnread": "{count} непрочетени известия",
       "notificationsError": "Известията не се заредиха.",
       "notificationsRetry": "Опитай пак",
       "photos": "Снимки",
