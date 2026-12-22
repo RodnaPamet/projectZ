@@ -15,8 +15,9 @@ import { settleAnimations } from '../utils/settle-animations';
  * exactly as in the club admin.
  *
  *   signed out   Играй · Вход                     (the public header above)
- *   player,      Играй · Игри · Резервации · Профил (Съобщения is in the drawer),
- *   coach        and the drawer holds every item, Платформа included
+ *   player,      Играй · Игри · Резервации · Профил (Треньори and Съобщения are in
+ *   coach        the drawer), and the drawer holds every item, a coach's «Профил на
+ *                треньор» and Платформа included
  *   club         its admin's bar, Календар · Кортове · Играчи · Още, on public
  *                pages as in the admin
  *
@@ -29,11 +30,22 @@ const TABS = `${TAB_BAR} li > a, ${TAB_BAR} li > button`;
 const DRAWER_NAV = `[data-testid="nav-drawer"] nav[aria-label="${bg.common.ui.mainNav}"]`;
 const n = bg.common.nav;
 /**
- * A player's navigation with both modules on, as production has run since
- * 2026-10-13 (playwright.config.ts). The bar holds four; the drawer holds all.
+ * A player's navigation with the modules on (playwright.config.ts): open play
+ * and messaging, as production has run since 2026-10-13, and coaches (#377,
+ * #570). The bar holds four; the drawer holds all.
  */
 const PLAYER_TABS = [n.play, n.games, n.bookings, n.profile];
-const PLAYER_DRAWER = [n.play, n.games, n.bookings, n.messages, n.profile];
+const PLAYER_DRAWER = [n.play, n.games, n.coaches, n.bookings, n.messages, n.profile];
+/** A coach's: a player's, and their own profile before Профил. Not a tab. */
+const COACH_DRAWER = [
+  n.play,
+  n.games,
+  n.coaches,
+  n.bookings,
+  n.messages,
+  n.coachProfile,
+  n.profile,
+];
 
 async function expectTargets(page: Page) {
   const targets = page.locator(TABS);
@@ -281,12 +293,14 @@ test.describe('the frames — phone', () => {
     await expect(page.getByTestId('notifications-empty')).toContainText(n.notificationsEmpty);
   });
 
-  test('coach: a player’s bar and drawer', async ({ coachPage: page }) => {
+  test('coach: a player’s bar; the drawer adds «Профил на треньор»', async ({
+    coachPage: page,
+  }) => {
     await page.goto('/venues');
     await streamed(page);
     expect(await tabNames(page)).toEqual(PLAYER_TABS);
     await openDrawer(page);
-    await expect(page.locator(DRAWER_NAV).getByRole('link')).toHaveText(PLAYER_DRAWER);
+    await expect(page.locator(DRAWER_NAV).getByRole('link')).toHaveText(COACH_DRAWER);
   });
 
   test('moderator: Платформа in the drawer leads into the platform', async ({

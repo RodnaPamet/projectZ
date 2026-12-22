@@ -17,8 +17,9 @@ import { settleAnimations } from './utils/settle-animations';
  * on the LEFT, the same frame the club admin wears.
  *
  *   signed out   the header's Играй and Вход
- *   player,      the rail: Играй · Игри · Резервации · Съобщения · Профил (a grant holder's
- *   coach        "Платформа" under them), the bell and the account menu
+ *   player,      the rail: Играй · Игри · Треньори · Резервации · Съобщения · Профил (a
+ *   coach        coach's «Профил на треньор» before Профил, a grant holder's "Платформа"
+ *                under them), the bell and the account menu
  *   club         its club admin's rail, on public pages as in the admin
  *
  * The phone half (the drawer, the bottom bar) is tests/e2e/mobile/player-shell.spec.ts.
@@ -30,11 +31,13 @@ const PUBLIC_NAV = `header nav[aria-label="${bg.common.ui.mainNav}"]`;
 const RAIL = `aside nav[aria-label="${bg.common.ui.mainNav}"]`;
 const TAB_BAR = `nav[aria-label="${n.tabBar}"]`;
 /**
- * A player's navigation with both modules on, as production has run since
- * 2026-10-13 (playwright.config.ts): Игри is open play (#376), Съобщения is
- * messaging (#375).
+ * A player's navigation with the modules on (playwright.config.ts): Игри is
+ * open play (#376) and Съобщения messaging (#375), as production has run since
+ * 2026-10-13; Треньори is the coaches module (#377, #570).
  */
-const PLAYER_NAV = [n.play, n.games, n.bookings, n.messages, n.profile];
+const PLAYER_NAV = [n.play, n.games, n.coaches, n.bookings, n.messages, n.profile];
+/** A coach plays too (decision 3): a player's items, and their own profile before Профил. */
+const COACH_NAV = [n.play, n.games, n.coaches, n.bookings, n.messages, n.coachProfile, n.profile];
 const MENU_ROWS = '[role="menu"] a, [role="menu"] [data-testid="user-menu-sign-out"]';
 const COLLAPSE_KEY = `${UI_STORAGE_PREFIX}:sidebar-collapsed`;
 
@@ -75,7 +78,7 @@ test.describe('the frames — desktop', () => {
     await expect(page.getByTestId('site-footer')).toBeVisible();
   });
 
-  test('player: the left rail, Играй · Игри · Резервации · Съобщения · Профил, and the bar hidden', async ({
+  test('player: the left rail, Играй · Игри · Треньори · Резервации · Съобщения · Профил, and the bar hidden', async ({
     playerPage: page,
     player,
   }) => {
@@ -183,12 +186,12 @@ test.describe('the frames — desktop', () => {
     await expect(aside).toHaveAttribute('data-collapsed', 'true');
   });
 
-  test('coach: a player’s rail, until the coach module ships its own', async ({
+  test('coach: a player’s rail, with «Профил на треньор» before Профил', async ({
     coachPage: page,
   }) => {
     await page.goto('/venues');
     await streamed(page);
-    await expect(page.locator(RAIL).getByRole('link')).toHaveText(PLAYER_NAV);
+    await expect(page.locator(RAIL).getByRole('link')).toHaveText(COACH_NAV);
   });
 
   test('moderator: Платформа in the rail, into the platform and back out', async ({

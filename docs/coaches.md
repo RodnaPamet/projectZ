@@ -41,9 +41,12 @@ the address. Production has it off; staging has it on.
 3. **Somebody reads the moderation queue.** Reviews of coaches go to the same
    queue as reviews of venues (`REVIEW_MODERATE`). If `ANTHROPIC_API_KEY` is
    not set, every review with text waits there for a person.
-4. **The browser tests run with the module on.** `playwright.config.ts` sets
-   the switches its server runs with. Add `MODULE_COACHES: '1'` there, and add
-   a check to the venue-page journey that the coaches section is shown.
+4. **The browser tests run with the module on.** Done (#570):
+   `playwright.config.ts` runs the server with `MODULE_COACHES: '1'`, so every
+   spec sees the navigation people will see. `coaches-module.spec.ts` (and its
+   phone twin) walks each kind's way in and a venue page's «Треньори», and the
+   public journey (`coaches-public.spec.ts`) ends on the venue page, where the
+   coach is listed at that venue's rate.
 
 Then, on the VM:
 

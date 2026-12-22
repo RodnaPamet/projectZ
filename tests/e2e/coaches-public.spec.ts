@@ -11,16 +11,22 @@ import { streamed } from './utils/streamed';
  */
 const SHOTS = process.env.PLAYERZ_SHOTS_DIR;
 
-test('a visitor finds a coach in the list, opens their page, and goes on to the venue', async ({
+test('a visitor finds a coach in the list, opens their page, and goes on to the venue, which lists them', async ({
   page,
   coach,
   isolatedTenant,
 }) => {
   const venue = await seedClubVenue(isolatedTenant.tenantId, `p${Date.now().toString(36)}`);
   const slug = await approveCoach(coach.userId, isolatedTenant.userId);
-  await seedTeaching(coach.userId, { tenantId: isolatedTenant.tenantId, venueId: venue.venueId });
+  const linkId = await seedTeaching(coach.userId, {
+    tenantId: isolatedTenant.tenantId,
+    venueId: venue.venueId,
+  });
   try {
-    await findACoach(page, { slug, name: coach.name }, venue, { shots: SHOTS, tag: 'desktop' });
+    await findACoach(page, { slug, name: coach.name, linkId }, venue, {
+      shots: SHOTS,
+      tag: 'desktop',
+    });
   } finally {
     await clearCoachLinks(coach.userId);
     await destroyClubVenue(venue);
