@@ -302,11 +302,15 @@ describe('the schedule sheet names the place (#724)', () => {
       { id: 'r1', name: 'Първи', resourceType: 'COURT' },
       { id: 'r2', name: 'Втора', resourceType: 'TABLE' },
     ]);
-    expect(
-      within(sheet).getAllByText(d.several.scheduleTitle.replace('{anyNoun}', 'корт или маса'))
-        .length,
-    ).toBeGreaterThan(0);
+    // The title names no place («Мач на корт или зала» would misplace «в»).
+    expect(within(sheet).getAllByText('Насрочване на мач').length).toBeGreaterThan(0);
     expect(within(sheet).getByText('Корт или маса')).toBeInTheDocument();
+    fireEvent.click(within(sheet).getByRole('button', { name: d.save }));
+    expect(
+      await within(sheet).findByText(
+        d.several.scheduleProblem.replace('{anyNoun}', 'корт или маса'),
+      ),
+    ).toBeInTheDocument();
   });
 });
 

@@ -109,5 +109,10 @@ describe('nounMessage, the admin copy of #724', () => {
     expect(nounMessage(t, words(bg), 'bg', 'table', 'scheduleProblem')).toBe(
       'Изберете маса, начало и продължителност от поне 15 минути.',
     );
+    // Several: a neutral title (no «на» before a hall), the list in the problem.
+    expect(nounMessage(t, words(bg), 'bg', 'courtHall', 'scheduleTitle')).toBe('Насрочване на мач');
+    expect(nounMessage(t, words(bg), 'bg', 'courtHall', 'scheduleProblem')).toBe(
+      'Изберете корт или зала, начало и продължителност от поне 15 минути.',
+    );
   });
 });

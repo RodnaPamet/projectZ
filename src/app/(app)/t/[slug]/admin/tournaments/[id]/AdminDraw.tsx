@@ -515,8 +515,10 @@ function ScheduleSheet({
   const locale = useLocale();
   const id = useId();
   const [court, setCourt] = useState(courts[0]?.id ?? '');
-  // "Мач на маса" at a table tennis club, "Мач на корт или игрище" where the
-  // choice holds both (#724): the nouns of the courts it offers.
+  // "Мач на маса" at a table tennis club; where the choice holds several kinds
+  // the title stays neutral («Насрочване на мач»: «Мач на корт или зала» would
+  // put the wrong preposition before a hall) and the label lists them,
+  // «Корт или игрище» (#724): the nouns of the courts it offers.
   const nouns = resourceNouns(courts.map((c) => c.resourceType));
   const say = (key: 'scheduleTitle' | 'court' | 'scheduleProblem') =>
     nounMessage(t, tNouns, locale, nouns, key);

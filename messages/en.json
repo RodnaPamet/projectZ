@@ -1417,7 +1417,7 @@
       },
       "expiresAt": "expires {time}",
       "emptyDay": "No bookings on {day}.",
-      "noCourts": "Add a place to play first — the calendar shows the times of each one the club has.",
+      "noCourts": "Add a place to play first — the calendar has a column for each one.",
       "guest": "Guest",
       "unknownPlayer": "Unknown player",
       "tz": {
@@ -2044,7 +2044,7 @@
           "scheduleProblem": "Choose a route, a start, and a length of 15 minutes or more."
         },
         "several": {
-          "scheduleTitle": "A match on a {anyNoun}",
+          "scheduleTitle": "Schedule a match",
           "court": "{AnyNoun}",
           "scheduleProblem": "Choose a {anyNoun}, a start, and a length of 15 minutes or more."
         }
@@ -2929,7 +2929,7 @@
       "approve": "Approve",
       "decline": "Decline",
       "remove": "Stop the coach",
-      "removeLessons": "{count, plural, one {# lesson is booked} other {# lessons are booked}} with them. Removing the coach cancels every upcoming lesson, frees their times and tells the players by notification and email.",
+      "removeLessons": "{count, plural, one {# lesson is booked} other {# lessons are booked}} with them. Removing the coach cancels every upcoming lesson, frees those slots and tells the players by notification and email.",
       "removeConfirm": {
         "title": "Remove this coach?",
         "description": "{count, plural, one {# upcoming lesson will be cancelled} other {# upcoming lessons will be cancelled}}. The slots are released, and each player gets a notification and an email.",

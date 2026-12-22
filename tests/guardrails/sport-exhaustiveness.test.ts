@@ -149,12 +149,23 @@ function missingNounKeys(keys: ReadonlySet<string>, nouns: readonly string[]): s
 }
 
 /**
- * What is wrong with a `several.` wording: it fills no list slot, or it names a
- * noun itself, which the list it is given may not hold.
+ * `several.` wordings that name no place on purpose, the one rule they are
+ * spared: a list slot. The tournament schedule's title («Насрочване на мач»,
+ * #724): «Мач на {anyNoun}» reads «Мач на корт или зала», where a hall wants
+ * «в»; its label and problem fill the list. They still may not name a noun.
  */
-function severalWordingErrors(text: string, locale: 'bg' | 'en'): string[] {
+const NEUTRAL_SEVERAL = new Set(['admin.tournaments.draw.several.scheduleTitle']);
+
+/**
+ * What is wrong with a `several.` wording: it fills no list slot (unless it is
+ * neutral by design), or it names a noun itself, which the list it is given
+ * may not hold.
+ */
+function severalWordingErrors(text: string, locale: 'bg' | 'en', neutral = false): string[] {
   const errors: string[] = [];
-  if (!LIST_SLOTS.some((s) => text.includes(`{${s}}`))) errors.push('fills no list slot');
+  if (!neutral && !LIST_SLOTS.some((s) => text.includes(`{${s}}`))) {
+    errors.push('fills no list slot');
+  }
   for (const noun of NOUN_ORDER) {
     if (STEMS[noun][locale].test(text)) errors.push(`names a ${noun} itself`);
   }
@@ -284,8 +295,9 @@ describe('every noun has its wording wherever a message names a resource', () =>
       const bg = BG.get(k)!;
       const en = EN.get(k) ?? '';
       if (variant === SEVERAL) {
-        for (const e of severalWordingErrors(bg, 'bg')) wrong.push(`bg ${k}: ${e}: ${bg}`);
-        for (const e of severalWordingErrors(en, 'en')) wrong.push(`en ${k}: ${e}: ${en}`);
+        const neutral = NEUTRAL_SEVERAL.has(k);
+        for (const e of severalWordingErrors(bg, 'bg', neutral)) wrong.push(`bg ${k}: ${e}: ${bg}`);
+        for (const e of severalWordingErrors(en, 'en', neutral)) wrong.push(`en ${k}: ${e}: ${en}`);
         continue;
       }
       for (const other of NOUN_ORDER.filter((n) => n !== variant)) {
@@ -311,6 +323,11 @@ describe('every noun has its wording wherever a message names a resource', () =>
       'fills no list slot',
       'names a table itself',
     ]);
+    // A neutral wording is spared the slot, never the noun.
+    expect(severalWordingErrors('Насрочване на мач', 'bg', true)).toEqual([]);
+    expect(severalWordingErrors('Всички маси', 'bg', true)).toEqual(['names a table itself']);
+    // And every neutral key is one the catalogue has.
+    for (const k of NEUTRAL_SEVERAL) expect(BG.has(k) && EN.has(k)).toBe(true);
     // The bounded stems: "масаж" is not a table, "местност" not a seat.
     expect(STEMS.table.bg.test('масаж')).toBe(false);
     expect(STEMS.hall.bg.test('залез')).toBe(false);
