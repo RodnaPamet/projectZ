@@ -64,6 +64,50 @@ describe('nounMessage', () => {
     );
     expect(
       nounMessage(t, words(bg), 'bg', 'courtPitchTrackTableHallRoute', 'truncated', { limit: 200 }),
-    ).toBe('Показани са първите 200 (кортове, игрища, писти, маси, зали и трасета). Клубът има повече.');
+    ).toBe(
+      'Показани са първите 200 (кортове, игрища, писти, маси, зали и трасета). Клубът има повече.',
+    );
+  });
+});
+
+/**
+ * The admin copy #724 gave nouns: each binds the namespace its component
+ * does, as `admin.courts` above.
+ */
+describe('nounMessage, the admin copy of #724', () => {
+  const ns = (path: string) =>
+    translate(
+      path
+        .split('.')
+        .reduce<Record<string, unknown>>(
+          (o, k) => o[k] as Record<string, unknown>,
+          bg as unknown as Record<string, unknown>,
+        ),
+    );
+
+  it('the venue plan', () => {
+    const t = ns('admin.courts.plan');
+    expect(nounMessage(t, words(bg), 'bg', 'track', 'hint')).toBe(
+      'Плъзнете писта, за да я преместите. Кръгчетата по страните ѝ я оразмеряват, а кръгчето над нея я завърта.',
+    );
+    expect(nounMessage(t, words(bg), 'bg', 'pitchRoute', 'empty')).toBe(
+      'Още няма нищо на плана. Изберете игрище или трасе отдолу и натиснете «Начертай».',
+    );
+  });
+
+  it('the weekly series', () => {
+    const t = ns('admin.calendar.series');
+    expect(nounMessage(t, words(bg), 'bg', 'court', 'form.court')).toBe('Корт');
+    expect(nounMessage(t, words(bg), 'bg', 'hall', 'form.court')).toBe('Зала');
+    expect(nounMessage(t, words(bg), 'bg', 'courtTable', 'form.court')).toBe('Корт или маса');
+  });
+
+  it('the tournament schedule', () => {
+    const t = ns('admin.tournaments.draw');
+    expect(nounMessage(t, words(bg), 'bg', 'court', 'scheduleTitle')).toBe('Мач на корт');
+    expect(nounMessage(t, words(bg), 'bg', 'hall', 'scheduleTitle')).toBe('Мач в зала');
+    expect(nounMessage(t, words(bg), 'bg', 'table', 'scheduleProblem')).toBe(
+      'Изберете маса, начало и продължителност от поне 15 минути.',
+    );
   });
 });

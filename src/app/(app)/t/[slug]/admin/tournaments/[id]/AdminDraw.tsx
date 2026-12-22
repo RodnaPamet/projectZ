@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
 import type { ClubTournamentDto, DrawDto, DrawMatchDto } from '@/app/api/v1/_lib/tournament-dto';
@@ -20,8 +20,11 @@ import { Caption, Heading } from '@/components/ui/typography';
 import { KEYS, V1 } from '@/lib/data/keys';
 import { useV1Mutation } from '@/lib/data/use-v1-mutation';
 import { useV1SWR } from '@/lib/data/use-v1-swr';
+import { nounMessage } from '@/lib/sports/noun-list';
+import { resourceNouns } from '@/lib/sports/resource-kinds';
 
-type Court = { id: string; name: string };
+/** A court a match can be put on, with its type for the noun the sheet names it by (#724). */
+type Court = { id: string; name: string; resourceType: string };
 
 /** A league's draw (#591, 44). */
 type LeagueDraw = {
@@ -508,8 +511,15 @@ function ScheduleSheet({
   onSubmit: (b: { resourceId: string; startTs: string; durationMinutes: number }) => void;
 }) {
   const t = useTranslations('admin.tournaments.draw');
+  const tNouns = useTranslations('nouns');
+  const locale = useLocale();
   const id = useId();
   const [court, setCourt] = useState(courts[0]?.id ?? '');
+  // "Мач на маса" at a table tennis club, "Мач на корт или игрище" where the
+  // choice holds both (#724): the nouns of the courts it offers.
+  const nouns = resourceNouns(courts.map((c) => c.resourceType));
+  const say = (key: 'scheduleTitle' | 'court' | 'scheduleProblem') =>
+    nounMessage(t, tNouns, locale, nouns, key);
   const [startsAt, setStartsAt] = useState('');
   const [duration, setDuration] = useState('90');
   const [problem, setProblem] = useState(false);
@@ -520,19 +530,19 @@ function ScheduleSheet({
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
-      title={t('scheduleTitle')}
+      title={say('scheduleTitle')}
       size="sm"
     >
-      <Sheet.Header title={t('scheduleTitle')} description={`${names[0]} — ${names[1]}`} />
+      <Sheet.Header title={say('scheduleTitle')} description={`${names[0]} — ${names[1]}`} />
       <Sheet.Body className="gap-section grid content-start">
         {courts.length > 0 ? (
           <div className="gap-tight flex flex-col">
-            <span className="text-content-default text-sm font-medium">{t('court')}</span>
+            <span className="text-content-default text-sm font-medium">{say('court')}</span>
             <ToggleGroup
               options={courts.map((c) => ({ value: c.id, label: c.name }))}
               selected={court}
               selectAction={setCourt}
-              ariaLabel={t('court')}
+              ariaLabel={say('court')}
               size="sm"
               className="flex-wrap justify-self-start"
             />
@@ -557,7 +567,7 @@ function ScheduleSheet({
             onChange={(e) => setDuration(e.target.value.replace(/\D/g, ''))}
           />
         </div>
-        {problem ? <InlineNotice variant="error">{t('scheduleProblem')}</InlineNotice> : null}
+        {problem ? <InlineNotice variant="error">{say('scheduleProblem')}</InlineNotice> : null}
         <Caption>{match.scheduled ? t('moveHint') : t('scheduleHint')}</Caption>
         <div className="flex flex-wrap gap-2">
           <Button

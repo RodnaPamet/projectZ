@@ -39,7 +39,14 @@ export async function loadVenuePlanEditor(db: PrismaClient, tenantId: string, ve
         where: { tenantId, status: { not: 'CLOSED' } },
         orderBy: { name: 'asc' },
         take: 100,
-        select: { id: true, name: true, sport: true, planOutline: true, planSource: true },
+        select: {
+          id: true,
+          name: true,
+          sport: true,
+          resourceType: true,
+          planOutline: true,
+          planSource: true,
+        },
       },
       planFeatures: {
         where: { tenantId },
@@ -59,6 +66,8 @@ export async function loadVenuePlanEditor(db: PrismaClient, tenantId: string, ve
         resourceId: r.id,
         name: r.name,
         sport: r.sport as string,
+        // What the editor's copy calls it: "Плъзнете писта" at a karting venue (#724).
+        resourceType: r.resourceType as string,
         outline,
         source: outline ? r.planSource : null,
       };

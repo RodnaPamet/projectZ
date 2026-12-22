@@ -1,13 +1,15 @@
 'use client';
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useTransition } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 import { Minus } from '@/components/ui/icons/nucleo/minus';
 import { Plus } from '@/components/ui/icons/nucleo/plus';
 import { InlineNotice } from '@/components/ui/inline-notice';
 import { Caption, Heading, TextLink } from '@/components/ui/typography';
+import { nounMessage } from '@/lib/sports/noun-list';
+import { resourceNouns } from '@/lib/sports/resource-kinds';
 import type { PlanPoint, VenuePlanShape } from '@/lib/venues/plan';
 import {
   angleTowards,
@@ -64,6 +66,8 @@ export interface EditorCourt {
   resourceId: string;
   name: string;
   sport: string;
+  /** Its type, for the noun the hint and the notice name it by (#724). */
+  resourceType: string;
   outline: PlanPoint[] | null;
   source: 'OSM' | 'CLUB' | null;
 }
@@ -115,7 +119,12 @@ export function PlanEditor({
   features: Pick<VenuePlanShape, 'kind' | 'outline'>[];
 }) {
   const t = useTranslations('admin.courts.plan');
+  const tNouns = useTranslations('nouns');
+  const locale = useLocale();
   const hintId = useId();
+  // "Плъзнете писта" at a karting venue, "…корт или маса" at one with courts
+  // and tables (#724): the venue's own nouns, as the page's subtitle reads them.
+  const nouns = resourceNouns(courts.map((c) => c.resourceType));
 
   const [saved, setSaved] = useState<Record<string, PlanPoint[] | null>>(() =>
     Object.fromEntries(courts.map((c) => [c.resourceId, c.outline])),
@@ -550,9 +559,11 @@ export function PlanEditor({
   return (
     <div className="flex flex-col gap-4">
       <p id={hintId} className="text-content-muted text-sm">
-        {t('hint')}
+        {nounMessage(t, tNouns, locale, nouns, 'hint')}
       </p>
-      {onThePlan === 0 && <InlineNotice variant="info">{t('empty')}</InlineNotice>}
+      {onThePlan === 0 && (
+        <InlineNotice variant="info">{nounMessage(t, tNouns, locale, nouns, 'empty')}</InlineNotice>
+      )}
 
       <div
         ref={wrapRef}

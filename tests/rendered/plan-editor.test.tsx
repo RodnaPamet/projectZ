@@ -30,8 +30,22 @@ const RECT: PlanPoint[] = [
 ];
 
 const COURTS: EditorCourt[] = [
-  { resourceId: 'c1', name: 'Корт 1', sport: 'PADEL', outline: RECT, source: 'OSM' },
-  { resourceId: 'c2', name: 'Корт 2', sport: 'TENNIS', outline: null, source: null },
+  {
+    resourceId: 'c1',
+    name: 'Корт 1',
+    sport: 'PADEL',
+    resourceType: 'COURT',
+    outline: RECT,
+    source: 'OSM',
+  },
+  {
+    resourceId: 'c2',
+    name: 'Корт 2',
+    sport: 'TENNIS',
+    resourceType: 'COURT',
+    outline: null,
+    source: null,
+  },
 ];
 
 function mount(courts = COURTS) {
@@ -44,6 +58,49 @@ const saveButton = () => screen.getByRole('button', { name: p.save });
 beforeEach(() => {
   saveVenuePlanAction.mockReset();
   saveVenuePlanAction.mockResolvedValue({ ok: true });
+});
+
+/**
+ * #724: the hint and the empty plan's notice name the venue's own resources,
+ * by the noun pattern #725 finished (`nounMessage`): a running venue's routes,
+ * and a venue with courts and tables both, never «корт» for either.
+ */
+describe('the plan editor names what the venue has (#724)', () => {
+  const offPlan = (resourceId: string, name: string, sport: string, resourceType: string) => ({
+    resourceId,
+    name,
+    sport,
+    resourceType,
+    outline: null,
+    source: null,
+  });
+
+  it('a court venue reads the court wording', () => {
+    mount([offPlan('c1', 'Корт 1', 'PADEL', 'COURT')]);
+    expect(screen.getByText(p.hint)).toBeInTheDocument();
+    expect(screen.getByText(p.empty)).toBeInTheDocument();
+  });
+
+  it('a running venue: routes, in the neuter', () => {
+    mount([offPlan('r1', 'Трасе 1', 'RUNNING', 'ROUTE')]);
+    expect(screen.getByText(p.route.hint)).toBeInTheDocument();
+    expect(screen.getByText(p.route.empty)).toBeInTheDocument();
+    expect(p.route.hint).toMatch(/^Плъзнете трасе, за да го преместите/);
+    expect(document.body.textContent).not.toMatch(/корт/i);
+  });
+
+  it('courts and tables: one wording, the list filled in', () => {
+    mount([
+      offPlan('c1', 'Първи', 'PADEL', 'COURT'),
+      offPlan('t1', 'Втора', 'TABLE_TENNIS', 'TABLE'),
+    ]);
+    expect(
+      screen.getByText(p.several.hint.replace('{anyNoun}', 'корт или маса')),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(p.several.empty.replace('{anyNoun}', 'корт или маса')),
+    ).toBeInTheDocument();
+  });
 });
 
 describe('the plan editor', () => {

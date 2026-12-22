@@ -318,3 +318,60 @@ describe('every noun has its wording wherever a message names a resource', () =>
     expect(STEMS.route.bg.test('Трасето е пълно.')).toBe(true);
   });
 });
+
+/**
+ * ADMIN COPY NAMES A COURT ONLY AS ITS COURT WORDING (#724).
+ *
+ * A message with noun variants is the court's wording of a family the tests
+ * above hold to every noun. Any other club-admin or platform message that
+ * says «корт» reads «корт» to a karting, esports or running club too: #725
+ * gave the courts screen its nouns, #724 the empty states, the venue plan, the
+ * weekly series and the tournament schedule. What still reads no noun of its
+ * own is worded for every place to play («място за игра», «часът»).
+ */
+describe('admin copy says «корт» only where it has a noun of its own (#724)', () => {
+  /** A name in the catalogue, not a resource: "Hard court" is a surface. */
+  const NOT_A_RESOURCE = new Set(['admin.courts.surface.HARD']);
+  /** `{court}` is a value, the resource's own name; only the words count. */
+  const words = (text: string) => text.replace(/\{\w+\}/g, '');
+
+  function strayCourts(bg: ReadonlyMap<string, string>, en: ReadonlyMap<string, string>): string[] {
+    const family = new Set<string>();
+    const parents = nounParents(bg.keys());
+    for (const k of bg.keys()) {
+      const v = variantOf(k, parents);
+      if (v) family.add(k).add(v.twin);
+    }
+    const stray: string[] = [];
+    for (const [locale, cat] of [
+      ['bg', bg],
+      ['en', en],
+    ] as const) {
+      for (const [k, text] of cat) {
+        if (!/^(admin|platform)\./.test(k) || family.has(k) || NOT_A_RESOURCE.has(k)) continue;
+        if (STEMS.court[locale].test(words(text))) stray.push(`${locale} ${k}: ${text}`);
+      }
+    }
+    return stray;
+  }
+
+  it('no admin or platform message hard-codes the court', () => {
+    expect(strayCourts(BG, EN)).toEqual([]);
+  });
+
+  it('negative control: a stray «корт» is reported, a family and a value are not', () => {
+    const bg = new Map([
+      ['admin.x.empty', 'Първо добавете корт'],
+      ['admin.x.title', 'Кортове'],
+      ['admin.x.track.title', 'Писти'],
+      ['admin.x.when', '{when} · {court}'],
+    ]);
+    const en = new Map([
+      ['admin.x.empty', 'Add a place to play'],
+      ['admin.x.title', 'Courts'],
+      ['admin.x.track.title', 'Tracks'],
+      ['admin.x.when', '{when} · {court}'],
+    ]);
+    expect(strayCourts(bg, en)).toEqual(['bg admin.x.empty: Първо добавете корт']);
+  });
+});

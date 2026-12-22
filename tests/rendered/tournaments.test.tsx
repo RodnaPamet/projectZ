@@ -1,10 +1,16 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { SWRConfig } from 'swr';
 
+import { AdminDraw } from '@/app/(app)/t/[slug]/admin/tournaments/[id]/AdminDraw';
 import { AdminTournamentDetail } from '@/app/(app)/t/[slug]/admin/tournaments/[id]/AdminTournamentDetail';
 import { TournamentForm } from '@/app/(app)/t/[slug]/admin/tournaments/TournamentForm';
 import { TournamentDetail } from '@/app/(public)/tournaments/[id]/TournamentDetail';
-import type { ClubTournamentDto, TournamentViewDto } from '@/app/api/v1/_lib/tournament-dto';
+import type {
+  ClubTournamentDto,
+  DrawDto,
+  DrawMatchDto,
+  TournamentViewDto,
+} from '@/app/api/v1/_lib/tournament-dto';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { __resetSessionExpiryForTests } from '@/lib/auth/session-expiry';
 import { DataProvider, ViewerScope } from '@/lib/data/provider';
@@ -190,7 +196,7 @@ describe('a tournament, for the club', () => {
             id: 'v1',
             name: 'Алфа Кортове',
             sports: ['PADEL'],
-            courts: [{ id: 'r1', name: 'Корт 1' }],
+            courts: [{ id: 'r1', name: 'Корт 1', resourceType: 'COURT' }],
           },
         ]}
         onlineFees={false}
@@ -210,6 +216,97 @@ describe('a tournament, for the club', () => {
         name: a.entries.replace('{confirmed}', '2').replace('{size}', '2'),
       }),
     ).toBeInTheDocument();
+  });
+});
+
+/**
+ * #724: putting a match on the schedule names the place by the club's nouns,
+ * as #725's pattern does everywhere else in admin: «Мач на маса» at a table
+ * tennis club, the list's own wording where the choice holds courts and
+ * tables. A club that plays on courts reads the court wording.
+ */
+describe('the schedule sheet names the place (#724)', () => {
+  const d = a.draw;
+  const side = (id: string, name: string) => ({
+    id,
+    seed: 1,
+    withdrawn: false,
+    players: [{ userId: `u_${id}`, name, deleted: false }],
+  });
+  const ready: DrawMatchDto = {
+    id: 'k1',
+    stage: 'KNOCKOUT',
+    round: 1,
+    slot: 0,
+    groupNo: 0,
+    sideA: side('a', 'Ана'),
+    sideB: side('b', 'Борис'),
+    sideA2: null,
+    sideB2: null,
+    status: 'READY',
+    proposal: null,
+    mySide: null,
+    deadline: null,
+    overdue: false,
+    winnerSide: null,
+    score: null,
+    scheduled: null,
+    mine: false,
+  };
+  const draw: DrawDto = {
+    tournamentId: 'tr1',
+    format: 'SINGLE_ELIMINATION',
+    status: 'IN_PROGRESS',
+    groups: [],
+    knockout: [[ready]],
+    thirdPlace: null,
+  };
+  const { myEntry: _m, ...rest } = tournament({ status: 'IN_PROGRESS' });
+  const x: ClubTournamentDto = { ...rest, entries: [] };
+
+  async function openSheet(courts: Array<{ id: string; name: string; resourceType: string }>) {
+    installFakeFetch(() => ok(draw));
+    // Fetched on mount, as the page does: `wrap` holds every read back.
+    render(
+      withIntl(
+        <DataProvider>
+          <SWRConfig value={{ provider: () => new Map() }}>
+            <ViewerScope viewerId="u_ana">
+              <AdminDraw slug="alfa" tournament={x} courts={courts} onChanged={() => {}} />
+            </ViewerScope>
+          </SWRConfig>
+        </DataProvider>,
+      ),
+    );
+    fireEvent.click(await screen.findByTestId('admin-draw-schedule'));
+    return screen.getByRole('dialog');
+  }
+
+  it('a court club: the court wording', async () => {
+    const sheet = await openSheet([{ id: 'r1', name: 'Първи', resourceType: 'COURT' }]);
+    expect(within(sheet).getAllByText(d.scheduleTitle).length).toBeGreaterThan(0);
+    expect(within(sheet).getByText(d.court)).toBeInTheDocument();
+  });
+
+  it('a table tennis club: tables, and the problem says so too', async () => {
+    const sheet = await openSheet([{ id: 'r1', name: 'Първа', resourceType: 'TABLE' }]);
+    expect(within(sheet).getAllByText(d.table.scheduleTitle).length).toBeGreaterThan(0);
+    expect(within(sheet).getByText(d.table.court)).toBeInTheDocument();
+    fireEvent.click(within(sheet).getByRole('button', { name: d.save }));
+    expect(await within(sheet).findByText(d.table.scheduleProblem)).toBeInTheDocument();
+    expect(sheet).not.toHaveTextContent(/корт/i);
+  });
+
+  it('courts and tables: one wording, the list filled in', async () => {
+    const sheet = await openSheet([
+      { id: 'r1', name: 'Първи', resourceType: 'COURT' },
+      { id: 'r2', name: 'Втора', resourceType: 'TABLE' },
+    ]);
+    expect(
+      within(sheet).getAllByText(d.several.scheduleTitle.replace('{anyNoun}', 'корт или маса'))
+        .length,
+    ).toBeGreaterThan(0);
+    expect(within(sheet).getByText('Корт или маса')).toBeInTheDocument();
   });
 });
 

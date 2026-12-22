@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useMemo, useState } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 
 import { comboProps, useRequiredChoice } from '@/app/(app)/t/[slug]/admin/pricing/choices';
 import { Button } from '@/components/ui/button';
@@ -19,6 +19,8 @@ import { isApiClientError } from '@/lib/data/errors';
 import { KEYS, V1 } from '@/lib/data/keys';
 import { useV1Mutation } from '@/lib/data/use-v1-mutation';
 import { needsSkeleton, useV1SWR } from '@/lib/data/use-v1-swr';
+import { nounMessage } from '@/lib/sports/noun-list';
+import { resourceNouns } from '@/lib/sports/resource-kinds';
 
 /**
  * The club's weekly series, and moving one from a date on (#415).
@@ -29,7 +31,17 @@ import { needsSkeleton, useV1SWR } from '@/lib/data/use-v1-swr';
  * every week first and refuses the whole move with the clashing dates, which
  * this shows. A move from a later week splits the series; the list then shows
  * both halves.
+ *
+ * The form names what a series moves to by the club's nouns (#724): "Писта" at
+ * a karting club, "Корт или маса" at one with both, from the places it offers.
  */
+
+/** A place a series may move to: the club's active resources. */
+export interface SeriesCourt {
+  id: string;
+  name: string;
+  resourceType: string;
+}
 
 interface LiveSeries {
   id: string;
@@ -50,13 +62,7 @@ interface Clash {
   reason: 'taken' | 'unavailable';
 }
 
-export function SeriesBoard({
-  slug,
-  courts,
-}: {
-  slug: string;
-  courts: Array<{ id: string; name: string }>;
-}) {
+export function SeriesBoard({ slug, courts }: { slug: string; courts: SeriesCourt[] }) {
   const t = useTranslations('admin.calendar.series');
   const format = useFormatter();
   const list = useV1SWR<{ items: LiveSeries[] }>(KEYS.clubSeries(slug));
@@ -162,12 +168,16 @@ function MoveForm({
 }: {
   slug: string;
   series: LiveSeries;
-  courts: Array<{ id: string; name: string }>;
+  courts: SeriesCourt[];
   onClose: () => void;
   onMoved: (moved: number) => void;
 }) {
   const t = useTranslations('admin.calendar.series');
+  const tNouns = useTranslations('nouns');
+  const locale = useLocale();
   const ids = useId();
+  const nouns = resourceNouns(courts.map((c) => c.resourceType));
+  const courtLabel = nounMessage(t, tNouns, locale, nouns, 'form.court');
   const [fromDate, setFromDate] = useState(series.nextDate ?? '');
   const [startTime, setStartTime] = useState(series.startTime);
   const [duration, setDuration] = useState(String(series.durationMinutes));
@@ -228,7 +238,9 @@ function MoveForm({
         }}
       >
         <Heading level={2}>{t('form.title', { name: series.customerName })}</Heading>
-        <p className="text-content-muted text-sm">{t('form.description')}</p>
+        <p className="text-content-muted text-sm">
+          {nounMessage(t, tNouns, locale, nouns, 'form.description')}
+        </p>
 
         <FieldGroup columns={2}>
           <FormField label={t('form.from')}>
@@ -239,13 +251,13 @@ function MoveForm({
               onChange={(e) => setFromDate(e.target.value)}
             />
           </FormField>
-          <FormField label={t('form.court')}>
+          <FormField label={courtLabel}>
             <Combobox
               id={`${ids}-court`}
               options={courtOptions}
               selected={court.selected}
               setSelected={court.setSelected}
-              {...comboProps(t('form.court'), court.selected)}
+              {...comboProps(courtLabel, court.selected)}
             />
           </FormField>
           <FormField label={t('form.time')}>
