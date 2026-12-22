@@ -4,6 +4,7 @@ import { encode } from 'next-auth/jwt';
 import { NextRequest } from 'next/server';
 
 import { GET as listRoute } from '@/app/api/v1/platform/moderation/cases/route';
+import { POST as resolveReviewRoute } from '@/app/api/v1/platform/moderation/cases/[id]/resolve/route';
 import { POST as resolveRoute } from '@/app/api/v1/platform/moderation/notice-cases/[id]/resolve/route';
 import {
   NOTICE_EMAIL_RATE_LIMIT,
@@ -30,9 +31,10 @@ import { asAppSuperuser, asAppUserAs } from '../helpers/rls';
  *     per-address rate limits;
  *   - the notice, its OPEN case and the receipt are written together, and the
  *     drain sends the receipt to the address on the notice, repeating nothing
- *     the sender wrote but the content's address;
+ *     the sender wrote, not even the content's address;
  *   - the notice in the platform queue, with its kind, through the real route;
- *     the decision through its own route, audited, emailed to the sender;
+ *     the decision through its own route, audited, emailed to the sender, and
+ *     never through the reviews' route, which would tell nobody;
  *   - the retention sweep clears the sender's contact 6 months after the
  *     decision, and never before.
  */
@@ -132,8 +134,9 @@ describe('the public notice form (#715)', () => {
     expect(sent[0]!.to).toBe('maria@example.test');
     expect(sent[0]!.subject).toBe('Получихме сигнала ви');
     expect(sent[0]!.text).toContain(notice!.id);
-    expect(sent[0]!.text).toContain('https://playerz.bg/clubs/demo');
-    // Nothing the sender wrote but the address: the form cannot mail strangers prose.
+    // Nothing the sender wrote, the address included: only its host is ours,
+    // and its path could say anything, so the form cannot mail strangers prose.
+    expect(sent[0]!.text).not.toContain('clubs/demo');
     expect(sent[0]!.text).not.toContain('снимка');
     expect(sent[0]!.text).not.toContain('Мария');
   });
@@ -223,7 +226,7 @@ describe('the public notice form (#715)', () => {
     }
     expect(await submit({ ...valid, email: 'target@example.test' }, '192.0.2.200')).toEqual({
       ok: false,
-      code: 'rateLimited',
+      code: 'rateLimitedAddress',
     });
   });
 });
@@ -358,6 +361,8 @@ describe('notices in the platform moderation queue (#715)', () => {
       ['maria@example.test', 'The decision on your notice'],
     ]);
     const decision = mails[1]!.text;
+    expect(decision).toContain(sent.reference);
+    expect(decision).not.toContain('clubs/demo');
     expect(decision).toContain('we removed the content or restricted access to it');
     expect(decision).toContain('no automated means');
     expect(decision).toContain('privacy@playerz.bg');
@@ -375,6 +380,34 @@ describe('notices in the platform moderation queue (#715)', () => {
     const res = await decide(bearer, other.id, 'APPROVE');
     expect(res.status).toBe(404);
     expect(res.json).toMatchObject({ error: { code: 'CASE_NOT_FOUND' } });
+  });
+
+  it('the reviews’ route does not decide a notice: not found, and the case stays open', async () => {
+    const bearer = await moderator();
+    const sent = await submit(valid);
+    if (!sent.ok) throw new Error('not stored');
+    const [open] = await cases();
+    // Closed there, it would be audited as a review's decision and the sender
+    // never told: that route has no notice to send.
+    const res = await resolveReviewRoute(
+      new NextRequest(`http://t/api/v1/platform/moderation/cases/${open!.id}/resolve`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${bearer}` },
+        body: JSON.stringify({ decision: 'REJECT', note: NOTE }),
+      }),
+      { params: Promise.resolve({ id: open!.id }) },
+    );
+    expect(res.status).toBe(404);
+    expect(await res.json()).toMatchObject({ error: { code: 'CASE_NOT_FOUND' } });
+    expect(await cases()).toEqual([expect.objectContaining({ id: open!.id, status: 'OPEN' })]);
+    const audit = await asAppSuperuser(db, (tx) =>
+      tx.platformAuditEntry.count({ where: { entityId: open!.id } }),
+    );
+    expect(audit).toBe(0);
+    // It still decides on its own route, and the sender hears of it.
+    expect((await decide(bearer, open!.id, 'APPROVE')).json).toMatchObject({
+      data: { status: 'APPROVED', notified: true },
+    });
   });
 
   it('an anonymous notice is decided with nobody to tell', async () => {

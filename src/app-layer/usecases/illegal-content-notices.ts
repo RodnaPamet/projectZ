@@ -45,8 +45,8 @@ import { CaseAlreadyResolvedError, ModerationCaseNotFoundError } from './reviews
  *     keyed hash of the IP that lives in Redis for the window only;
  *   - a second limit per email address ({@link NOTICE_EMAIL_RATE_LIMIT}), so
  *     many addresses cannot point the receipts at one person's inbox;
- *   - the receipt repeats nothing the visitor wrote but the content's address,
- *     which is ours (`notice-copy.ts`).
+ *   - the receipt repeats nothing the visitor wrote, not even the content's
+ *     address, only the notice's reference (`notice-copy.ts`).
  *
  * ═══ WHY BYPASSRLS ═══
  *
@@ -145,6 +145,8 @@ export type NoticeResult =
     }
   | { ok: false; code: 'invalid'; fieldErrors: Partial<Record<NoticeField, NoticeErrorCode>> }
   | { ok: false; code: 'rateLimited' }
+  /** The per-address limit: a day's window, so "in an hour" would be wrong. */
+  | { ok: false; code: 'rateLimitedAddress' }
   | { ok: false; code: 'failed' };
 
 const FIELDS: readonly NoticeField[] = [
@@ -217,7 +219,7 @@ export async function submitIllegalContentNotice(
       `notice-email:${hashForLookup(email.toLowerCase())}`,
       NOTICE_EMAIL_RATE_LIMIT,
     );
-    if (!perAddress.allowed) return { ok: false, code: 'rateLimited' };
+    if (!perAddress.allowed) return { ok: false, code: 'rateLimitedAddress' };
   }
   const locale: Locale = resolveLocale(opts.locale);
 
@@ -236,7 +238,7 @@ export async function submitIllegalContentNotice(
           goodFaith: true,
           locale,
         },
-        select: { id: true, contentUrl: true },
+        select: { id: true },
       });
       await db.moderationCase.create({
         data: {
@@ -410,7 +412,7 @@ export async function resolveNoticeCase(
     // guardrail-allow: cross-tenant — the case's own notice, by id.
     const notice = await tx.illegalContentNotice.findUnique({
       where: { id: closed.subjectId },
-      select: { id: true, contentUrl: true, notifierEmail: true, locale: true },
+      select: { id: true, notifierEmail: true, locale: true },
     });
     if (!notice?.notifierEmail) {
       return { caseId: closed.id, status: closed.status, notified: false };

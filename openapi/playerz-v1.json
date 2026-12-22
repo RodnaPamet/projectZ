@@ -2822,7 +2822,7 @@
             }
           },
           "404": {
-            "description": "`CASE_NOT_FOUND` — no case with that id.",
+            "description": "`CASE_NOT_FOUND` — no review case with that id. A message's case and a notice's case have their own routes and are not found here.",
             "content": {
               "application/json": {
                 "schema": {

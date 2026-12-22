@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useId, useState } from 'react';
+import { useActionState, useEffect, useId, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import type { NoticeField, NoticeResult } from '@/app-layer/usecases/illegal-content-notices';
@@ -12,6 +12,7 @@ import { InlineNotice } from '@/components/ui/inline-notice';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { RequiredMarker } from '@/components/ui/required-marker';
 import { Textarea } from '@/components/ui/textarea';
 import { Caption, TextLink } from '@/components/ui/typography';
 import {
@@ -41,6 +42,12 @@ import { submitNoticeAction } from './actions';
  * For child sexual abuse material the Act lets the sender stay anonymous, so
  * the name and the email stop being required when that kind is picked, and
  * the form says why.
+ *
+ * The kind and the statement sit outside `FormField`, so they carry its
+ * accessibility by hand: the marker, `aria-required`, `aria-invalid`. The
+ * answer replaces the form, so focus moves to it: a live region mounted with
+ * its text is often not read, and focus would be left on a button that is
+ * gone.
  */
 
 type State = NoticeResult | { ok: false; code: 'unavailable' } | null;
@@ -75,10 +82,21 @@ export function NoticeForm({
   });
   const [category, setCategory] = useState<NoticeCategory | ''>('');
   const [goodFaith, setGoodFaith] = useState(false);
+  const successRef = useRef<HTMLDivElement>(null);
+  const succeeded = state?.ok === true;
+  useEffect(() => {
+    if (succeeded) successRef.current?.focus();
+  }, [succeeded]);
 
   if (state?.ok) {
     return (
-      <div role="status" data-testid="notice-success">
+      <div
+        ref={successRef}
+        tabIndex={-1}
+        role="status"
+        className="focus:outline-none"
+        data-testid="notice-success"
+      >
         <InlineNotice variant="success" title={t('success.title')}>
           <p>{t('success.reference', { reference: state.reference })}</p>
           <p>{state.receipt ? t('success.receipt') : t('success.noReceipt')}</p>
@@ -133,16 +151,24 @@ export function NoticeForm({
       >
         <legend id={`${ids}-category`} className="text-content-default mb-1 text-sm font-medium">
           {t('category')}
+          <RequiredMarker />
         </legend>
         <RadioGroup
           value={category}
           onValueChange={(v) => setCategory(v as NoticeCategory)}
           aria-labelledby={`${ids}-category`}
+          aria-required
+          aria-invalid={categoryError ? true : undefined}
           className="grid gap-x-4 gap-y-1 sm:grid-cols-2"
         >
           {NOTICE_CATEGORIES.map((c) => (
             <div key={c} className="flex min-h-11 items-center gap-2">
-              <RadioGroupItem value={c} id={`${ids}-${c}`} data-testid={`notice-category-${c}`} />
+              <RadioGroupItem
+                value={c}
+                id={`${ids}-${c}`}
+                invalid={!!categoryError}
+                data-testid={`notice-category-${c}`}
+              />
               <Label htmlFor={`${ids}-${c}`} className="cursor-pointer">
                 {t(`categories.${c}`)}
               </Label>
@@ -187,6 +213,7 @@ export function NoticeForm({
             id={`${ids}-good-faith`}
             checked={goodFaith}
             onCheckedChange={(v) => setGoodFaith(v === true)}
+            aria-required
             aria-invalid={goodFaithError ? true : undefined}
             aria-describedby={goodFaithError ? `${ids}-good-faith-error` : undefined}
             className="mt-0.5"
@@ -194,6 +221,7 @@ export function NoticeForm({
           />
           <Label htmlFor={`${ids}-good-faith`} className="cursor-pointer leading-snug">
             {t('goodFaith')}
+            <RequiredMarker />
           </Label>
         </div>
         {goodFaith ? <input type="hidden" name="goodFaith" value="on" /> : null}

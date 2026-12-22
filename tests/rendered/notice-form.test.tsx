@@ -84,7 +84,12 @@ describe('/report', () => {
     for (const label of Object.values(f.categories)) {
       expect(screen.getByLabelText(label)).toBeInTheDocument();
     }
-    expect(screen.getByLabelText(f.goodFaith)).toBeInTheDocument();
+    // The two controls outside FormField are marked required like the rest.
+    expect(screen.getByLabelText(new RegExp(`^${f.goodFaith}`))).toHaveAttribute(
+      'aria-required',
+      'true',
+    );
+    expect(screen.getByRole('radiogroup')).toHaveAttribute('aria-required', 'true');
     expect(screen.getByTestId('notice-privacy')).toHaveTextContent(f.privacyNoLink);
     expect(within(screen.getByTestId('notice-privacy')).getByRole('link')).toHaveAttribute(
       'href',
@@ -100,6 +105,8 @@ describe('/report', () => {
 
     const success = await screen.findByTestId('notice-success');
     expect(success).toHaveTextContent('cabc123');
+    // The form, and the button that had focus, are gone: focus goes to the answer.
+    expect(success).toHaveFocus();
     expect(success).toHaveTextContent(f.success.receipt);
     const form = submitNoticeAction.mock.calls[0]![1] as FormData;
     expect(Object.fromEntries(form.entries())).toEqual({
@@ -125,6 +132,7 @@ describe('/report', () => {
 
     expect(await screen.findByText(f.errors.goodFaith)).toBeInTheDocument();
     expect(screen.getByText(f.errors.url)).toBeInTheDocument();
+    expect(screen.getByTestId('notice-good-faith')).toHaveAttribute('aria-invalid', 'true');
     const form = submitNoticeAction.mock.calls[0]![1] as FormData;
     expect(form.has('goodFaith')).toBe(false);
     // What the person typed is still there.
@@ -141,12 +149,30 @@ describe('/report', () => {
     expect(await screen.findByTestId('notice-success')).toHaveTextContent(f.success.noReceipt);
   });
 
+  it('a missing kind marks the group invalid', async () => {
+    submitNoticeAction.mockResolvedValue({
+      ok: false,
+      code: 'invalid',
+      fieldErrors: { category: 'required' },
+    });
+    await renderPage();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: f.submit }));
+    expect(await screen.findByText(f.errors.required)).toBeInTheDocument();
+    expect(screen.getByRole('radiogroup')).toHaveAttribute('aria-invalid', 'true');
+  });
+
   it('says so when the sender is rate-limited, and when the page is stale', async () => {
     submitNoticeAction.mockResolvedValueOnce({ ok: false, code: 'rateLimited' });
     await renderPage();
     const user = await fill();
     await user.click(screen.getByRole('button', { name: f.submit }));
     expect(await screen.findByTestId('notice-error')).toHaveTextContent(f.errors.rateLimited);
+
+    // The per-address limit is a day's: it does not say "in an hour".
+    submitNoticeAction.mockResolvedValueOnce({ ok: false, code: 'rateLimitedAddress' });
+    await user.click(screen.getByRole('button', { name: f.submit }));
+    expect(await screen.findByText(f.errors.rateLimitedAddress)).toBeInTheDocument();
 
     submitNoticeAction.mockRejectedValueOnce(new Error('UnrecognizedActionError'));
     await user.click(screen.getByRole('button', { name: f.submit }));

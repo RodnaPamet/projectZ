@@ -3610,7 +3610,6 @@
         "objectUs": "write to us at {email} and ask for a person to review the decision again;",
         "objectOthers": "you can also turn to the Communications Regulation Commission (CRC), the Consumer Protection Commission (CPC) or the courts. You do not have to come to us first."
       },
-      "content": "Content",
       "reference": "Notice reference",
       "footer": "You are getting this email because you sent a notice on playerz.bg. If it was not you, do nothing."
     }
@@ -4838,7 +4837,7 @@
     "metaDescription": "Report illegal content on playerz.bg. No account needed.",
     "title": "Report illegal content",
     "lead": "Seen something on playerz.bg that you believe is illegal? Tell us here. You do not need an account.",
-    "inApp": "If you have an account, you can also report straight from the message, the game note or the review.",
+    "inApp": "If you have an account, you can also report straight from the message, the game note or a coach review.",
     "next": "Your notice goes to a moderator on our team. If you leave an email, we will confirm we received it and tell you what we decided.",
     "byEmail": "You can also write to us at <link>{email}</link>.",
     "terms": "How we moderate (Terms of use, section 10)",
@@ -4882,6 +4881,7 @@
         "email": "Enter a valid email.",
         "goodFaith": "Confirm that you are writing in good faith.",
         "rateLimited": "You have sent several notices in a row. Try again in an hour.",
+        "rateLimitedAddress": "We have sent too many emails to this address today. Try again tomorrow.",
         "failed": "The notice was not sent. Try again.",
         "unavailable": "This page is out of date. Reload it and try again."
       }
