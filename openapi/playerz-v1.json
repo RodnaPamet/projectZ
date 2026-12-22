@@ -10604,6 +10604,152 @@
         }
       }
     },
+    "/platform/moderation/notice-cases/{id}/resolve": {
+      "post": {
+        "operationId": "resolvePlatformNoticeCase",
+        "summary": "Decide a notice of illegal content",
+        "tags": ["Platform"],
+        "description": "A moderator decides a notice of illegal content (#715, DSA Art. 16) sent through the public form at /report. `APPROVE` means the content stays (the notice is not upheld); `REJECT` means the moderator removed the content, or restricted access to it, with that content's own tools first. The route removes nothing itself: it closes the case and, when the sender gave an email, queues the decision to them (what was decided, that a person decided it with no automated means, and how to object). Same capability (REVIEW_MODERATE), step-up and note as deciding a review; the note is never shown to the sender. The audit row is PLATFORM_NOTICE_KEPT or PLATFORM_NOTICE_REMOVED. Any other kind of case is `404 CASE_NOT_FOUND` here.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The case id, `caseId` in the queue.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveModerationCaseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Decided.",
+            "headers": {
+              "X-API-Version": {
+                "description": "Contract version marker. Stamped on every v1 response, success included.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "x-request-id": {
+                "description": "Correlation id; matches `error.requestId` on failures and the id in the server logs.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformNoticeResolutionEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`BAD_REQUEST` — `decision` is not `APPROVE` or `REJECT`. `REASON_REQUIRED` — `note` was absent or shorter than 12 characters. `REASON_TOO_LONG` — `note` exceeded 500 characters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` — no valid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`PLATFORM_AUTHORITY_REQUIRED` — no live platform grant, or one that expired or was revoked. `PLATFORM_CAPABILITY_REQUIRED` — a live grant that does not carry `REVIEW_MODERATE`. Neither message names what is missing; the operator finds that in the log. `STEP_UP_REQUIRED` — this session has no second-factor step-up from the last 15 minutes; `POST /me/mfa/step-up` and retry. `MFA_ENROLMENT_REQUIRED` — the moderator has not turned on two-step verification. Both are refused BEFORE the audit row, so a refusal leaves none.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`CASE_NOT_FOUND` — no case with that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`CASE_ALREADY_RESOLVED` — the case is not OPEN; another moderator decided it first. Nothing was changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Code `RATE_LIMITED`. 60 mutations per 60 seconds, keyed by client IP and shared across all v1 mutations from that IP. The body is the canonical `Error` envelope and omits `error.requestId`; the wait is in the `Retry-After` header.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying, minimum 1.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Requests permitted per window (60).",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Always `0` on this response.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Reset": {
+                "description": "Unix epoch seconds at which the window resets.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/platform/clubs/{clubId}/status": {
       "put": {
         "operationId": "setPlatformClubStatus",
@@ -23301,7 +23447,7 @@
       },
       "PlatformModerationCase": {
         "title": "PlatformModerationCase",
-        "description": "One open case: a review of a venue or (#551) of a coach, or (#375) a reported message or conversation. `subject` says which.",
+        "description": "One open case: a review of a venue or (#551) of a coach, (#375) a reported message or conversation, or (#715) a notice of illegal content from the public form. `subject` says which.",
         "oneOf": [
           {
             "$ref": "#/components/schemas/PlatformModerationReviewCase"
@@ -23311,6 +23457,9 @@
           },
           {
             "$ref": "#/components/schemas/PlatformModerationChatCase"
+          },
+          {
+            "$ref": "#/components/schemas/PlatformModerationNoticeCase"
           }
         ],
         "discriminator": {
@@ -25504,7 +25653,9 @@
               "REVIEW_REFUSED",
               "CIRCLE_REQUESTED",
               "CIRCLE_ACCEPTED",
-              "GAME_INVITED"
+              "GAME_INVITED",
+              "NOTICE_RECEIVED",
+              "NOTICE_DECIDED"
             ],
             "description": "Treat an unknown value as a generic notification: kinds are added over time.",
             "x-open-enum": true
@@ -28049,6 +28200,35 @@
           }
         }
       },
+      "PlatformNoticeResolution": {
+        "type": "object",
+        "title": "PlatformNoticeResolution",
+        "required": ["caseId", "status", "notified"],
+        "properties": {
+          "caseId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["APPROVED", "REJECTED"],
+            "description": "`APPROVED`: the content stays. `REJECTED`: it was removed or restricted."
+          },
+          "notified": {
+            "type": "boolean",
+            "description": "The decision was queued to the sender’s email. False when they gave none."
+          }
+        }
+      },
+      "PlatformNoticeResolutionEnvelope": {
+        "type": "object",
+        "title": "PlatformNoticeResolutionEnvelope",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PlatformNoticeResolution"
+          }
+        }
+      },
       "SetClubStatusRequest": {
         "type": "object",
         "required": ["status", "reason"],
@@ -30418,6 +30598,82 @@
               },
               "slug": {
                 "type": ["string", "null"]
+              }
+            }
+          }
+        }
+      },
+      "PlatformModerationNoticeCase": {
+        "type": "object",
+        "title": "PlatformModerationNoticeCase",
+        "description": "A notice of illegal content (#715, DSA Art. 16) from anyone, with or without an account: where the content is, the kind the sender named, why they say it is illegal, and who they are. Unlike a player's report, it names its sender: the Act asks for a name and an email so the platform can weigh and answer the notice.",
+        "required": ["subject", "caseId", "reason", "openedAt", "notice"],
+        "properties": {
+          "subject": {
+            "type": "string",
+            "const": "ILLEGAL_CONTENT_NOTICE"
+          },
+          "caseId": {
+            "type": "string",
+            "description": "Pass to `/platform/moderation/notice-cases/{id}/resolve`. Also the cursor value."
+          },
+          "reason": {
+            "type": "string",
+            "description": "`dsa_notice`."
+          },
+          "openedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "notice": {
+            "type": "object",
+            "required": [
+              "id",
+              "contentUrl",
+              "category",
+              "explanation",
+              "notifier",
+              "locale",
+              "createdAt"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "The notice reference the sender was given."
+              },
+              "contentUrl": {
+                "type": "string",
+                "description": "The address the sender named, on playerz.bg. The sender’s text: shown, not followed blindly."
+              },
+              "category": {
+                "type": "string",
+                "description": "`csam`, `terrorism`, `hate`, `violence`, `privacy`, `intellectualProperty`, `fraud` or `other`. An open string."
+              },
+              "explanation": {
+                "type": "string",
+                "description": "Why the sender says it is illegal, as written."
+              },
+              "notifier": {
+                "type": "object",
+                "required": ["name", "email"],
+                "description": "Both null for an anonymous notice about child sexual abuse material, which the Act allows, or once the retention sweep has cleared them (6 months after the decision).",
+                "properties": {
+                  "name": {
+                    "type": ["string", "null"]
+                  },
+                  "email": {
+                    "type": ["string", "null"]
+                  }
+                }
+              },
+              "locale": {
+                "type": "string",
+                "enum": ["bg", "en"],
+                "description": "The language the form was read in; the emails use it."
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
               }
             }
           }

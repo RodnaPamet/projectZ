@@ -82,6 +82,10 @@ describe('the footer’s legal links (#370, #445)', () => {
     expect(
       within(footer).getByRole('link', { name: bg.common.footer.deleteAccount }),
     ).toHaveAttribute('href', '/delete-account');
+    // A notice of illegal content (#715): anyone may send one, so it is always there.
+    expect(
+      within(footer).getByRole('link', { name: bg.common.footer.illegalContent }),
+    ).toHaveAttribute('href', '/report');
   });
 
   it('links each text that exists, and only those', async () => {

@@ -347,6 +347,11 @@ describe('ConversationView — block and report (#375)', () => {
 
     const dialog = await screen.findByTestId('report-dialog');
     expect(screen.getByTestId('report-submit')).toBeDisabled();
+    // Illegal content has its own route, open to anyone (#715).
+    expect(within(screen.getByTestId('report-illegal')).getByRole('link')).toHaveAttribute(
+      'href',
+      '/report',
+    );
     fireEvent.click(within(dialog).getByTestId('report-reason-abuse'));
     fireEvent.change(within(dialog).getByTestId('report-details'), {
       target: { value: 'Обижда ме' },

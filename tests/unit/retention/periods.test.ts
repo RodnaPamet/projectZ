@@ -1,6 +1,7 @@
 import {
   RETENTION,
   daysBefore,
+  monthsBefore,
   retentionCutoffs,
   utcDay,
   utcWall,
@@ -20,6 +21,7 @@ describe('retention periods', () => {
       moderationYears: 5,
       acceptedTextsAfterDeletionYears: 5,
       contactRequestYears: 2,
+      noticeContactMonths: 6,
       securityEventYears: 1,
       creditYears: 5,
       sessionDays: 90,
@@ -63,6 +65,30 @@ describe('yearsBefore', () => {
   });
 });
 
+describe('monthsBefore', () => {
+  it('goes back whole calendar months, keeping the time of day', () => {
+    expect(monthsBefore(new Date('2026-11-26T03:04:05.678Z'), 6).toISOString()).toBe(
+      '2026-05-26T03:04:05.678Z',
+    );
+  });
+
+  it('lands the 31st on the last day of a shorter month, as Postgres does', () => {
+    // Postgres: SELECT timestamp '2026-08-31 10:00' - interval '6 months' → 2026-02-28 10:00.
+    expect(monthsBefore(new Date('2026-08-31T10:00:00Z'), 6).toISOString()).toBe(
+      '2026-02-28T10:00:00.000Z',
+    );
+    expect(monthsBefore(new Date('2028-08-31T10:00:00Z'), 6).toISOString()).toBe(
+      '2028-02-29T10:00:00.000Z',
+    );
+  });
+
+  it('crosses a year boundary', () => {
+    expect(monthsBefore(new Date('2027-03-15T00:00:00Z'), 6).toISOString()).toBe(
+      '2026-09-15T00:00:00.000Z',
+    );
+  });
+});
+
 describe('daysBefore', () => {
   it('is days of 24 hours', () => {
     expect(daysBefore(new Date('2026-11-26T12:00:00Z'), 90).toISOString()).toBe(
@@ -80,6 +106,7 @@ describe('retentionCutoffs', () => {
       moderationBefore: new Date('2021-11-26T12:00:00Z'),
       acceptedTextsDeletedBefore: new Date('2021-11-26T12:00:00Z'),
       contactBefore: new Date('2024-11-26T12:00:00Z'),
+      noticeContactBefore: new Date('2026-05-26T12:00:00Z'),
       securityEventsBefore: new Date('2025-11-26T12:00:00Z'),
       sessionsEndedBefore: new Date('2026-08-28T12:00:00Z'),
       creditLastMovementBefore: new Date('2021-11-26T12:00:00Z'),

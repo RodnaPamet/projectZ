@@ -9,7 +9,9 @@ import { Label } from '@/components/ui/label';
 import { Modal } from '@/components/ui/modal';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
+import { Caption, TextLink } from '@/components/ui/typography';
 import { REPORT_DETAILS_MAX, REPORT_REASONS, type ReportReason } from '@/lib/messaging/report';
+import { ILLEGAL_CONTENT_NOTICE_HREF } from '@/lib/moderation/illegal-content';
 
 /**
  * "Подай сигнал" (#375): report a message, a whole conversation or the public
@@ -18,6 +20,10 @@ import { REPORT_DETAILS_MAX, REPORT_REASONS, type ReportReason } from '@/lib/mes
  * vendored RadioGroup and Textarea. The other side is never told; the
  * moderator never learns who reported. Mounted afresh for each report (the
  * caller keys it), so nothing from the last one lingers.
+ *
+ * Under the form, one line to the notice form for illegal content (#715): a
+ * report here is about the rules; a notice there is the Digital Services Act's
+ * route (Art. 16), with what the Act asks for and the decision by email.
  */
 export function ReportDialog({
   open,
@@ -121,6 +127,15 @@ export function ReportDialog({
                   {t('failed')}
                 </InlineNotice>
               ) : null}
+              <Caption data-testid="report-illegal">
+                {t.rich('illegal', {
+                  link: (chunks) => (
+                    <TextLink tone="link" href={ILLEGAL_CONTENT_NOTICE_HREF}>
+                      {chunks}
+                    </TextLink>
+                  ),
+                })}
+              </Caption>
             </>
           )}
         </Modal.Body>

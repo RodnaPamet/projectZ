@@ -63,6 +63,10 @@ export const CATEGORY_OF: Record<NotificationKind, NotificationCategory> = {
   CIRCLE_ACCEPTED: 'other',
   // An invitation to a game from a host who found the player by name.
   GAME_INVITED: 'games',
+  // Email only, to a notice's sender (#715): never a bell row. Grouped so the
+  // map stays exhaustive.
+  NOTICE_RECEIVED: 'other',
+  NOTICE_DECIDED: 'other',
 };
 
 /** The kinds of one group, for a `kind IN (…)` filter. */

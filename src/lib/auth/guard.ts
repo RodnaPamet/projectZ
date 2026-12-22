@@ -118,6 +118,10 @@ const PUBLIC_PATTERNS: RegExp[] = [
   // A coach's published reviews (#551): read as their page is, signed in or not.
   /^\/api\/v1\/coaches\/[^/]+\/reviews$/,
   /^\/design-system(\/|$)/,
+  // A notice of illegal content (#715): the Digital Services Act gives the
+  // route to everybody, account or not (Art. 16). The page posts through a
+  // Server Action, not an API route. One literal path.
+  /^\/report$/,
   // Sign-in must be public, and EXPLICITLY so.
   //
   // It reaches users today only because `checkTenantAccess` finds no tenant

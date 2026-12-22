@@ -64,6 +64,7 @@ export const CLIENT_NAMESPACES = {
     'messaging',
     'myBookings',
     'nav',
+    'notice.form',
     'phone.required',
     'profile',
     'results',

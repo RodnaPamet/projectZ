@@ -18,6 +18,12 @@ export const RETENTION = {
   acceptedTextsAfterDeletionYears: 5,
   /** "For clubs" enquiries and their email copy: 2 years after the last contact. */
   contactRequestYears: 2,
+  /**
+   * The name and email on a notice of illegal content (#715): 6 months after
+   * the decision, the window in which the sender may still object (DSA
+   * Art. 20(1)). The notice itself is a moderation record (`moderationYears`).
+   */
+  noticeContactMonths: 6,
   /** The team's second-factor attempts (`account_security_event`): 1 year. */
   securityEventYears: 1,
   /**
@@ -51,6 +57,20 @@ export function yearsBefore(now: Date, years: number): Date {
   return d;
 }
 
+/**
+ * `now` minus whole calendar months, in UTC, as Postgres computes
+ * `now() - interval 'N months'`: 31 August less 6 months is 28 February (29 in
+ * a leap year), never 3 March.
+ */
+export function monthsBefore(now: Date, months: number): Date {
+  const d = new Date(now.getTime());
+  const target = (((d.getUTCMonth() - months) % 12) + 12) % 12;
+  d.setUTCMonth(d.getUTCMonth() - months);
+  // The day overflowed into the next month: back to the last day of the target.
+  if (d.getUTCMonth() !== target) d.setUTCDate(0);
+  return d;
+}
+
 /** `now` minus whole days of 24 hours. */
 export function daysBefore(now: Date, days: number): Date {
   return new Date(now.getTime() - days * 86_400_000);
@@ -67,6 +87,8 @@ export interface RetentionCutoffs {
   acceptedTextsDeletedBefore: Date;
   /** An enquiry whose last contact was before this goes. */
   contactBefore: Date;
+  /** A notice decided before this loses its sender's name and email. */
+  noticeContactBefore: Date;
   /** A second-factor event before this goes. */
   securityEventsBefore: Date;
   /** A session that ended (expired or was signed out) before this goes. */
@@ -82,6 +104,7 @@ export function retentionCutoffs(now: Date): RetentionCutoffs {
     moderationBefore: yearsBefore(now, RETENTION.moderationYears),
     acceptedTextsDeletedBefore: yearsBefore(now, RETENTION.acceptedTextsAfterDeletionYears),
     contactBefore: yearsBefore(now, RETENTION.contactRequestYears),
+    noticeContactBefore: monthsBefore(now, RETENTION.noticeContactMonths),
     securityEventsBefore: yearsBefore(now, RETENTION.securityEventYears),
     sessionsEndedBefore: daysBefore(now, RETENTION.sessionDays),
     creditLastMovementBefore: yearsBefore(now, RETENTION.creditYears),

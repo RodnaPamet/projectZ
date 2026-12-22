@@ -115,7 +115,8 @@ export async function tenantPageIds(
 
 /**
  * One page of OPEN case ids, oldest first — the order a queue is worked: reviews,
- * and the messages and conversations people reported (#375).
+ * the messages and conversations people reported (#375), and notices of
+ * illegal content from anyone (#715).
  *
  * Across every club, like `tenantPageIds`, and for the same reason: the only
  * binding that reaches it is `asPlatformAdmin`. Seeks on (createdAt, id) under
@@ -131,14 +132,14 @@ export async function moderationQueuePageIds(
     ? await db.$queryRaw<{ id: string }[]>`
         SELECT id FROM moderation_case
          WHERE status = 'OPEN'
-           AND "subjectType" IN ('REVIEW', 'CHAT_MESSAGE', 'CONVERSATION', 'OPEN_GAME_NOTE', 'COACH_REVIEW')
+           AND "subjectType" IN ('REVIEW', 'CHAT_MESSAGE', 'CONVERSATION', 'OPEN_GAME_NOTE', 'COACH_REVIEW', 'ILLEGAL_CONTENT_NOTICE')
            AND ("createdAt", id) > (${after.createdAt}::timestamptz, ${after.id})
          ORDER BY "createdAt" ASC, id ASC
          LIMIT ${limit + 1}`
     : await db.$queryRaw<{ id: string }[]>`
         SELECT id FROM moderation_case
          WHERE status = 'OPEN'
-           AND "subjectType" IN ('REVIEW', 'CHAT_MESSAGE', 'CONVERSATION', 'OPEN_GAME_NOTE', 'COACH_REVIEW')
+           AND "subjectType" IN ('REVIEW', 'CHAT_MESSAGE', 'CONVERSATION', 'OPEN_GAME_NOTE', 'COACH_REVIEW', 'ILLEGAL_CONTENT_NOTICE')
          ORDER BY "createdAt" ASC, id ASC
          LIMIT ${limit + 1}`;
 

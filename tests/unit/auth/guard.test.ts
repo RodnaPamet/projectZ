@@ -164,6 +164,8 @@ describe('public routes', () => {
     '/open-play',
     '/coaches',
     '/api/venues',
+    // A notice of illegal content (#715): anyone, account or not.
+    '/report',
   ])('%s is public', (p) => {
     expect(checkPublicRoute(p)).toBe(true);
     expect(checkTenantAccess(p, null).kind).toBe('public');

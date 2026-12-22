@@ -1011,7 +1011,8 @@ export function toRefusalDto(r: ReviewRefusal | null | undefined): ReviewRefusal
   };
 }
 
-export type ModerationCaseItemDto = ReviewCaseItemDto | CoachReviewCaseItemDto | ChatCaseItemDto;
+export type ModerationCaseItemDto =
+  ReviewCaseItemDto | CoachReviewCaseItemDto | ChatCaseItemDto | NoticeCaseItemDto;
 
 export interface ReviewCaseItemDto {
   subject: 'REVIEW';
@@ -1063,6 +1064,28 @@ export interface ChatCaseItemDto {
 }
 
 /**
+ * A notice of illegal content from the public form (#715, DSA Art. 16): where
+ * the content is, what kind of illegal content the sender says it is, why, and
+ * who sent it (null for an anonymous notice about child sexual abuse material,
+ * or once the retention sweep has cleared it).
+ */
+export interface NoticeCaseItemDto {
+  subject: 'ILLEGAL_CONTENT_NOTICE';
+  caseId: string;
+  reason: string;
+  openedAt: string;
+  notice: {
+    id: string;
+    contentUrl: string;
+    category: string;
+    explanation: string;
+    notifier: { name: string | null; email: string | null };
+    locale: string;
+    createdAt: string;
+  };
+}
+
+/**
  * One case in the platform moderation queue.
  *
  * No author, deliberately — see `listReviewCases`. Whether a review is abuse
@@ -1085,6 +1108,15 @@ export function toModerationCaseItem(c: QueueItem): ModerationCaseItemDto {
       },
       coach: c.coach,
       club: c.club,
+    };
+  }
+  if (c.subject === 'ILLEGAL_CONTENT_NOTICE') {
+    return {
+      subject: 'ILLEGAL_CONTENT_NOTICE',
+      caseId: c.caseId,
+      reason: c.reason,
+      openedAt: rfc3339(c.openedAt),
+      notice: { ...c.notice, createdAt: rfc3339(c.notice.createdAt) },
     };
   }
   if (c.subject !== 'REVIEW') {

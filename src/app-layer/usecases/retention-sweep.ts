@@ -48,6 +48,14 @@ import { RETENTION, retentionCutoffs, utcDay, utcWall } from '@/lib/retention/pe
  *                   in the operator's mailbox, outside it.
  *   contactEmails   the email_outbox copy of each enquiry, DELETED with it
  *                   (and a copy whose enquiry is already gone, after 2 years).
+ *   noticeContacts  ANONYMISED 6 months after the decision: the name and the
+ *                   email on a notice of illegal content (#715). The sender
+ *                   may object for that long (DSA Art. 20(1)); after it the
+ *                   platform has nothing more to tell them. `contactErasedAt`
+ *                   marks it done. A notice not yet decided keeps them.
+ *   notices         DELETED 5 years after the decision, as the moderation
+ *                   records they are, with the receipt and decision emails
+ *                   (`email_outbox`, refType `illegal_content_notice`).
  *   sessions        DELETED 90 days after the session ended: signed out, or
  *                   expired, whichever came first. With them go the IP address
  *                   and User-Agent of every sign-in.
@@ -91,7 +99,12 @@ export interface RetentionSweep {
   total: number;
   /** Some category hit its cap; tomorrow's run continues it. */
   truncated: boolean;
-  anonymised: { bookings: number; weeklySeries: number; creditMovements: number };
+  anonymised: {
+    bookings: number;
+    weeklySeries: number;
+    creditMovements: number;
+    noticeContacts: number;
+  };
   deleted: {
     auditEntries: number;
     securityEvents: number;
@@ -100,6 +113,7 @@ export interface RetentionSweep {
     acceptedTexts: number;
     contactRequests: number;
     contactEmails: number;
+    notices: number;
     sessions: number;
   };
 }
@@ -350,6 +364,61 @@ export async function sweepRetention(
     maxBatches,
   );
 
+  // ── Notices of illegal content (#715) ─────────────────────────────────
+  //
+  // The sender's name and email, 6 months after the decision: no case about
+  // the notice is OPEN or was decided since the cut-off. Then the notice and
+  // its two emails, 5 years after the decision, by the same test against the
+  // moderation cut-off (the case itself is swept above).
+  const noticeContactBefore = cut.noticeContactBefore.toISOString();
+  const noticeContactWall = utcWall(cut.noticeContactBefore);
+  const noticeContacts = await drain(
+    (db) => db.$executeRaw`
+      UPDATE illegal_content_notice
+         SET "notifierName" = NULL, "notifierEmail" = NULL, "contactErasedAt" = now()
+       WHERE id IN (
+         SELECT n.id FROM illegal_content_notice n
+          WHERE n."contactErasedAt" IS NULL
+            AND (n."notifierName" IS NOT NULL OR n."notifierEmail" IS NOT NULL)
+            AND n."createdAt" < ${noticeContactBefore}::timestamptz
+            AND NOT EXISTS (
+              SELECT 1 FROM moderation_case c
+               WHERE c."subjectType" = 'ILLEGAL_CONTENT_NOTICE'
+                 AND c."subjectId" = n.id
+                 AND (c.status = 'OPEN'
+                      OR COALESCE(c."resolvedAt", c."updatedAt") >= ${noticeContactWall}::timestamp))
+          ORDER BY n."createdAt", n.id
+          LIMIT ${limit}
+          FOR UPDATE SKIP LOCKED)`,
+    limit,
+    maxBatches,
+  );
+  const noticesBefore = cut.moderationBefore.toISOString();
+  const notices = await drain(
+    async (db) => {
+      const rows = await db.$queryRaw<Array<{ id: string }>>`
+        SELECT n.id FROM illegal_content_notice n
+         WHERE n."createdAt" < ${noticesBefore}::timestamptz
+           AND NOT EXISTS (
+             SELECT 1 FROM moderation_case c
+              WHERE c."subjectType" = 'ILLEGAL_CONTENT_NOTICE'
+                AND c."subjectId" = n.id
+                AND (c.status = 'OPEN'
+                     OR COALESCE(c."resolvedAt", c."updatedAt") >= ${moderationBefore}::timestamp))
+         ORDER BY n."createdAt", n.id
+         LIMIT ${limit}
+         FOR UPDATE SKIP LOCKED`;
+      if (rows.length === 0) return 0;
+      const ids = rows.map((r) => r.id);
+      await db.$executeRaw`
+        DELETE FROM email_outbox
+         WHERE "refType" = 'illegal_content_notice' AND "refId" = ANY(${ids}::text[])`;
+      return db.$executeRaw`DELETE FROM illegal_content_notice WHERE id = ANY(${ids}::text[])`;
+    },
+    limit,
+    maxBatches,
+  );
+
   // ── Sessions: 90 days after they ended ────────────────────────────────
   const sessionsBefore = utcWall(cut.sessionsEndedBefore);
   const sessions = await drain(
@@ -409,6 +478,7 @@ export async function sweepRetention(
     bookings: bookings.count,
     weeklySeries: weeklySeries.count,
     creditMovements,
+    noticeContacts: noticeContacts.count,
   };
   const deleted = {
     auditEntries: auditEntries.count,
@@ -418,6 +488,7 @@ export async function sweepRetention(
     acceptedTexts: acceptedTexts.count,
     contactRequests: contactRequests.count,
     contactEmails: contactEmailCount + orphanEmails.count,
+    notices: notices.count,
     sessions: sessions.count,
   };
   const total = [...Object.values(anonymised), ...Object.values(deleted)].reduce(
@@ -435,6 +506,8 @@ export async function sweepRetention(
     acceptedTexts,
     contactRequests,
     orphanEmails,
+    noticeContacts,
+    notices,
     sessions,
   ].some((c) => c.truncated);
 

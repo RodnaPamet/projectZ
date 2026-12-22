@@ -275,6 +275,13 @@ const ALLOWED: Record<string, string> = {
     "row and, in the same transaction, the operator's outbox email by the id just created " +
     '(email_outbox rows with no user are invisible to app_user too). It reads nothing back. ' +
     'Reading the enquiries is NOT here: that is asPlatformAdmin under CONTACT_READ, audited.',
+  'src/app-layer/usecases/illegal-content-notices.ts':
+    'notices of illegal content (#715, DSA Art. 16): ANYONE may send one, account or not, so the ' +
+    'row belongs to no user and no club; illegal_content_notice denies app_user outright (P100). ' +
+    'The form writes the notice, its moderation case and the receipt in the outbox, each by the ' +
+    'id just created, and reads nothing back. Reading notices and deciding them is NOT here: ' +
+    'the queue and the resolve route call these functions with the asPlatformAdmin handle ' +
+    '(REVIEW_MODERATE, audited).',
   'src/app-layer/usecases/account-deletion.ts':
     'deleting an account (#370): the person’s rows sit at every club they played at under ' +
     'tenant-scoped RLS, and on owner-only tables keyed on app.user_id, so no binding means ' +

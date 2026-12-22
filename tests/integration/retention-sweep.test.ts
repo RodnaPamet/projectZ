@@ -701,7 +701,7 @@ describe('POST /api/cron/sweep-retention', () => {
     expect(body).toEqual({
       total: 1,
       truncated: false,
-      anonymised: { bookings: 0, weeklySeries: 0, creditMovements: 0 },
+      anonymised: { bookings: 0, weeklySeries: 0, creditMovements: 0, noticeContacts: 0 },
       deleted: {
         auditEntries: 0,
         securityEvents: 0,
@@ -710,6 +710,7 @@ describe('POST /api/cron/sweep-retention', () => {
         acceptedTexts: 0,
         contactRequests: 0,
         contactEmails: 0,
+        notices: 0,
         sessions: 1,
       },
     });

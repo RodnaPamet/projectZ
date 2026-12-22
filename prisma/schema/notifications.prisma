@@ -83,6 +83,13 @@ enum NotificationKind {
   /// …to a player the host found by name: they are invited to a game and
   /// their place is held until they accept or decline.
   GAME_INVITED
+  /// #715 (P100), to the sender of a notice of illegal content (DSA Art. 16):
+  /// we received it. Email only, no bell: the sender may have no account. Its
+  /// address is read from the notice at send time (category `notice`).
+  NOTICE_RECEIVED
+  /// …the moderator decided it: what was done, that a person decided, and how
+  /// to object (Art. 16(5)–(6)). Email only, like the receipt.
+  NOTICE_DECIDED
 }
 
 /// Where an email stands in the outbox (#367).
@@ -192,9 +199,16 @@ model Notification {
 /// CHECK keeps `userId` NULL to that category alone; such a row is invisible
 /// to `app_user` (the owner policy never matches NULL) and is written and
 /// drained BYPASSRLS.
+///
+/// A second kind has none either (#715, P100): category `notice`, the receipt
+/// and the decision for somebody who sent a notice of illegal content, who
+/// may have no account. The address is the notice's own, read at send time
+/// through `refId`; once the retention sweep has cleared it, the row is
+/// skipped.
 model EmailOutbox {
   id        String           @id @default(cuid())
-  /// NULL only for category `contact` (CHECK `email_outbox_user_or_contact`).
+  /// NULL only for categories `contact` and `notice` (CHECK
+  /// `email_outbox_user_or_contact`): the operator, or a notice's sender.
   userId    String?
   kind      NotificationKind
   /// The settings category it is sent under: `confirmation`, `reminder` or

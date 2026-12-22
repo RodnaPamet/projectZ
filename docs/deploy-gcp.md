@@ -246,6 +246,32 @@ docker exec -i playerz-db psql -U playerz -d playerz_production -v ON_ERROR_STOP
 A conversation a moderator closed (`blockedSide` PLATFORM) needs nothing: the
 column is text, and the previous image reads it as blocked by the other side.
 
+### Rolling back past p100
+
+`20261222120000_p100_illegal_content_notices` (#715) adds
+`ILLEGAL_CONTENT_NOTICE` to `ModerationSubject` and `NOTICE_RECEIVED` and
+`NOTICE_DECIDED` to `NotificationKind`: a notice of illegal content from the
+public form at /report, its case in the platform moderation queue, and the
+receipt and decision emailed to its sender. The previous image's queue reads
+every open case, so one notice would break the whole queue, and its outbox
+drain would fail on the emails. Park those rows before starting the previous
+image:
+
+```bash
+docker exec -i playerz-db psql -U playerz -d playerz_production -v ON_ERROR_STOP=1 \
+  < /opt/playerz/repo/deploy/rollback/p100-park.sql
+```
+
+and give them back after rolling forward again, with the p100 image serving:
+
+```bash
+docker exec -i playerz-db psql -U playerz -d playerz_production -v ON_ERROR_STOP=1 \
+  < /opt/playerz/repo/deploy/rollback/p100-unpark.sql
+```
+
+The `illegal_content_notice` table stays: the previous image never names it.
+While it runs, /report does not exist, and notices arrive by email only.
+
 ### Rolling back past p96
 
 `20261206120000_p96_close_circle` («Близък кръг», owner 2026-12-06) adds
