@@ -361,7 +361,7 @@ describe('notices in the platform moderation queue (#715)', () => {
       ['maria@example.test', 'The decision on your notice'],
       ['maria@example.test', 'We received your notice'],
     ]);
-    const decision = mails[1]!.text;
+    const decision = mails.find((m) => m.subject === 'The decision on your notice')!.text;
     expect(decision).toContain(sent.reference);
     expect(decision).not.toContain('clubs/demo');
     expect(decision).toContain('we removed the content or restricted access to it');
