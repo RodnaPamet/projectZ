@@ -240,6 +240,13 @@ export function DayGrid({
     fresh;
   const shownDay = parseYMD(isoDay);
   const dayValueLabel = shownDay ? formatDayValue(shownDay) : null;
+  // The picker's name starts with the day its trigger shows (WCAG 2.5.3,
+  // Label in Name): "Дата" alone named a button whose only text is
+  // "29.09.2026 г.", so saying what is on screen reached nothing, and axe 4.14
+  // reports it (#727). The plain word stays for a day that cannot be read.
+  const pickDayLabel = dayValueLabel
+    ? t('nav.pickDayNamed', { day: dayValueLabel })
+    : t('nav.pickDay');
   // "4 писти" at a karting club, "4 корта и писти" at one with both (P51).
   const nouns = combineNouns(courts.map((c) => c.noun));
   const [noShowTarget, setNoShowTarget] = useState<DayBooking | null>(null);
@@ -397,14 +404,14 @@ export function DayGrid({
         <div className="w-44">
           <Suspense
             fallback={
-              <DayTrigger aria-label={t('nav.pickDay')} data-value={isoDay} disabled>
+              <DayTrigger aria-label={pickDayLabel} data-value={isoDay} disabled>
                 {dayValueLabel}
               </DayTrigger>
             }
           >
             <DatePicker
               id={`${ids}-day`}
-              aria-label={t('nav.pickDay')}
+              aria-label={pickDayLabel}
               value={parseYMD(isoDay)}
               onChange={(day) => {
                 const value = toYMD(day);
@@ -784,39 +791,65 @@ function BookingBlock({
     // than a sliver with clipped text.
     height: Math.max((b.durationMinutes / 60) * ROW_HEIGHT - 2, 22),
   };
+  // The parts are set apart by a SPACE, not by `ml-1`. A margin draws a gap
+  // but puts nothing in the text, so the block read "Иван18:00–19:0064,00 €"
+  // to a screen reader naming it from its content, and to axe. With spaces it
+  // is words, and a block can wrap between them.
   const content = (
     <>
       <span className="font-medium">{b.who}</span>
       {b.lessonCoach && (
-        <span className="ml-1" data-booking-lesson>
-          {t('lesson', { coach: b.lessonCoach })}
-        </span>
+        <>
+          {' '}
+          <span data-booking-lesson>{t('lesson', { coach: b.lessonCoach })}</span>
+        </>
       )}
       {b.players.length > 0 && (
-        <span className="ml-1 tabular-nums" data-booking-players={b.players.length}>
-          {t('players.more', { count: b.players.length })}
-        </span>
-      )}
-      <span className="ml-1 tabular-nums">
+        <>
+          {' '}
+          <span className="tabular-nums" data-booking-players={b.players.length}>
+            {t('players.more', { count: b.players.length })}
+          </span>
+        </>
+      )}{' '}
+      <span className="tabular-nums">
         {b.startLabel}–{b.endLabel}
-      </span>
-      <span className="ml-1 tabular-nums">{b.priceLabel}</span>
+      </span>{' '}
+      <span className="tabular-nums">{b.priceLabel}</span>
       {pending && b.expiresLabel && (
-        <StatusBadge size="sm" icon={null} className="ml-1 align-middle">
-          {t('expiresAt', { time: b.expiresLabel })}
-        </StatusBadge>
+        <>
+          {' '}
+          <StatusBadge size="sm" icon={null} className="align-middle">
+            {t('expiresAt', { time: b.expiresLabel })}
+          </StatusBadge>
+        </>
       )}
       {b.seriesId && (
-        <StatusBadge
-          size="sm"
-          variant="info"
-          icon={null}
-          className="ml-1 align-middle"
-          data-desk-series-mark
-        >
-          {t('desk.seriesMark')}
-        </StatusBadge>
+        <>
+          {' '}
+          <StatusBadge
+            size="sm"
+            variant="info"
+            icon={null}
+            className="align-middle"
+            data-desk-series-mark
+          >
+            {t('desk.seriesMark')}
+          </StatusBadge>
+        </>
       )}
+    </>
+  );
+  // A block that opens something is named by what it SHOWS, then what it does
+  // (WCAG 2.5.3, Label in Name). It had an `aria-label` of who and when only,
+  // a strict subset of its text (the price, the series mark and the badges were
+  // on screen but not in the name), so saying what is on the block reached
+  // nothing and axe 4.14 reports it (#727). No label now: the name is the
+  // content, which holds by construction, and the action follows it, for a
+  // screen reader only, since the block's look already says it can be tapped.
+  const withAction = (action: string) => (
+    <>
+      {content} <span className="sr-only">{action}</span>
     </>
   );
 
@@ -831,10 +864,9 @@ function BookingBlock({
         style={style}
         data-booking-status={b.status}
         data-booking-desk
-        aria-label={t('desk.open', { who: b.who, start: b.startLabel, end: b.endLabel })}
         onClick={onOpenDesk}
       >
-        {content}
+        {withAction(t('desk.openAction'))}
       </button>
     );
   }
@@ -853,10 +885,9 @@ function BookingBlock({
         )}
         style={style}
         data-booking-status={b.status}
-        aria-label={t('players.open', { who: b.who, start: b.startLabel, end: b.endLabel })}
         onClick={onOpenPlayers}
       >
-        {content}
+        {withAction(t('players.openAction'))}
       </button>
     );
   }
@@ -878,10 +909,9 @@ function BookingBlock({
       )}
       style={style}
       data-booking-status={b.status}
-      aria-label={t('noShow.open', { who: b.who, start: b.startLabel, end: b.endLabel })}
       onClick={onMarkNoShow}
     >
-      {content}
+      {withAction(t('noShow.openAction'))}
     </button>
   );
 }

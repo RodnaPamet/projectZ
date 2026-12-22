@@ -88,7 +88,17 @@ export function ShellSidebar({
           <button
             type="button"
             onClick={onToggleCollapse}
-            aria-label={collapsed ? tNav('expandSidebar') : tNav('collapseSidebar')}
+            // WCAG 2.5.3 (Label in Name), as upstream's `SidebarNav` does (its
+            // #4018). EXPANDED, the button shows the context's name, so a label
+            // of only "Collapse sidebar" named something nobody can see: saying
+            // "click Demo club" reached nothing, and axe 4.14 reports it (#727).
+            // The label starts with the name instead. COLLAPSED the button is an
+            // icon with no text, so the plain label stays and 2.5.3 is silent.
+            aria-label={
+              collapsed
+                ? tNav('expandSidebar')
+                : tNav('collapseSidebarNamed', { name: contextName })
+            }
             aria-pressed={collapsed}
             data-testid="sidebar-collapse-toggle"
             className={cn(

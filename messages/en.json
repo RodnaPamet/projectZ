@@ -194,9 +194,9 @@
     "brandHome": "playerz.bg — go to the start",
     "account": "Account",
     "accountMenu": "Account menu",
-    "accountMenuFor": "Account menu for {name}",
+    "accountMenuForNamed": "{initials}: account menu for {name}",
     "expandSidebar": "Expand sidebar",
-    "collapseSidebar": "Collapse sidebar",
+    "collapseSidebarNamed": "{name} — collapse sidebar",
     "noBreadcrumbs": "No breadcrumbs"
   },
   "sports": {
@@ -1403,7 +1403,8 @@
         "previous": "‹ Previous day",
         "next": "Next day ›",
         "today": "Today",
-        "pickDay": "Date"
+        "pickDay": "Date",
+        "pickDayNamed": "{day} — change the date"
       },
       "scroll": {
         "hint": "{count} courts: scroll sideways or pick a court.",
@@ -1426,7 +1427,7 @@
       },
       "noShow": {
         "hint": "Once a booking has started, select it to mark the player as a no-show.",
-        "open": "{who}, {start}–{end}: mark as a no-show",
+        "openAction": "mark as a no-show",
         "confirmTitle": "Mark as a no-show?",
         "confirmBody": "{who}, {start}–{end}. The booking will no longer count as played, the player cannot review it, and it is added to their no-show count at this club. This cannot be undone here.",
         "confirm": "Mark no-show",
@@ -1442,7 +1443,7 @@
       "desk": {
         "new": "+ Booking",
         "newAt": "{court}, {time}: new booking",
-        "open": "{who}, {start}–{end}: details",
+        "openAction": "details",
         "seriesMark": "Series",
         "hint": "Choose a free hour to make a booking for a customer.",
         "create": {
@@ -1593,7 +1594,7 @@
       },
       "players": {
         "more": "+{count}",
-        "open": "Players: {who}, {start}–{end}",
+        "openAction": "see the players",
         "when": "{start}–{end} · {price}",
         "booker": "booked",
         "call": "Call {name}: {phone}",

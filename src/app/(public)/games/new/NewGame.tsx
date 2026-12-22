@@ -506,6 +506,9 @@ export function NewGame({ sports, renderedAt }: { sports: string[]; renderedAt: 
                                         key={startTs}
                                         type="button"
                                         aria-pressed={selected}
+                                        // Starts with what the button shows, in the same order
+                                        // (WCAG 2.5.3); the {' '} between the spans keeps "21:00"
+                                        // and "24 €" two words. See VenueBooking's slot (#727).
                                         aria-label={`${time(o.startTs)} · ${price(o.priceCents, r.currency)}`}
                                         className={cn(
                                           'flex min-h-14 flex-col justify-center rounded-[11px] border px-2.5 py-2 text-left transition-colors',
@@ -528,7 +531,7 @@ export function NewGame({ sports, renderedAt }: { sports: string[]; renderedAt: 
                                       >
                                         <span className="font-display text-content-emphasis text-xl leading-none font-extrabold tabular-nums">
                                           {time(o.startTs)}
-                                        </span>
+                                        </span>{' '}
                                         <span
                                           className={cn(
                                             'text-xs tabular-nums',
