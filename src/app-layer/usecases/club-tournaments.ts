@@ -1,6 +1,7 @@
 import {
   Prisma,
   type PrismaClient,
+  type ResourceType,
   type SportType,
   type TournamentEntryStatus,
   type TournamentFeePayment,
@@ -1106,13 +1107,17 @@ export async function myTournamentEntries(
   return views.filter((v): v is TournamentView => v !== null);
 }
 
-/** The club's venues and the sports their courts are for: where a tournament can be played. */
+/**
+ * The club's venues and the sports their courts are for: where a tournament can
+ * be played. Each court carries its type, for the noun the schedule sheet names
+ * it by ("Мач на маса" at a table tennis club, #724).
+ */
 export async function clubVenuesForTournaments(tenantId: string): Promise<
   Array<{
     id: string;
     name: string;
     sports: SportType[];
-    courts: Array<{ id: string; name: string }>;
+    courts: Array<{ id: string; name: string; resourceType: ResourceType }>;
   }>
 > {
   return runInTenantContext(tenantId, async (db) => {
@@ -1123,7 +1128,7 @@ export async function clubVenuesForTournaments(tenantId: string): Promise<
         name: true,
         resources: {
           where: { status: 'ACTIVE' },
-          select: { id: true, name: true, sport: true },
+          select: { id: true, name: true, sport: true, resourceType: true },
           orderBy: { name: 'asc' },
           take: 200,
         },
@@ -1135,7 +1140,7 @@ export async function clubVenuesForTournaments(tenantId: string): Promise<
       id: v.id,
       name: v.name,
       sports: [...new Set(v.resources.map((r) => r.sport))],
-      courts: v.resources.map((r) => ({ id: r.id, name: r.name })),
+      courts: v.resources.map((r) => ({ id: r.id, name: r.name, resourceType: r.resourceType })),
     }));
   });
 }

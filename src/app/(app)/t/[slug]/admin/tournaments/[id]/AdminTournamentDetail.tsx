@@ -54,7 +54,7 @@ export function AdminTournamentDetail({
     id: string;
     name: string;
     sports: string[];
-    courts: Array<{ id: string; name: string }>;
+    courts: Array<{ id: string; name: string; resourceType: string }>;
   }>;
   /** Whether the club can take entry fees online (#581). */
   onlineFees: boolean;

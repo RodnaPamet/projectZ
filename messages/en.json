@@ -895,8 +895,8 @@
       "subtitle": "The club's courts, their pricing and capacity.",
       "truncated": "Showing the first {limit} courts. This club has more.",
       "empty": {
-        "title": "No courts yet",
-        "description": "Add the first court to start taking bookings."
+        "title": "No places to play yet",
+        "description": "Add the first one to start taking bookings."
       },
       "capacity": "{count, plural, one {# player} other {# players}}",
       "field": {
@@ -931,7 +931,7 @@
         "SUSPENDED": "Suspended",
         "CLOSED": "Closed"
       },
-      "needVenue": "Add a venue before creating a court.",
+      "needVenue": "Add a venue first. Places to play are added to a venue.",
       "action": {
         "add": "Add court",
         "edit": "Edit",
@@ -1077,7 +1077,37 @@
         "zoomIn": "Zoom in on the plan",
         "zoomOut": "Zoom out of the plan",
         "fit": "Whole plan",
-        "credit": "© OpenStreetMap contributors"
+        "credit": "© OpenStreetMap contributors",
+        "pitch": {
+          "subtitle": "Lay the pitches out as they are on site. Players pick a time and a pitch from this plan.",
+          "hint": "Drag a pitch to move it. The dots on its sides resize it, and the dot above it turns it.",
+          "empty": "No pitch is on the plan yet. Pick a pitch below and press «Draw»."
+        },
+        "track": {
+          "subtitle": "Lay the tracks out as they are on site. Players pick a time and a track from this plan.",
+          "hint": "Drag a track to move it. The dots on its sides resize it, and the dot above it turns it.",
+          "empty": "No track is on the plan yet. Pick a track below and press «Draw»."
+        },
+        "table": {
+          "subtitle": "Lay the tables out as they are on site. Players pick a time and a table from this plan.",
+          "hint": "Drag a table to move it. The dots on its sides resize it, and the dot above it turns it.",
+          "empty": "No table is on the plan yet. Pick a table below and press «Draw»."
+        },
+        "hall": {
+          "subtitle": "Lay the halls out as they are on site. Players pick a time and a hall from this plan.",
+          "hint": "Drag a hall to move it. The dots on its sides resize it, and the dot above it turns it.",
+          "empty": "No hall is on the plan yet. Pick a hall below and press «Draw»."
+        },
+        "route": {
+          "subtitle": "Lay the routes out as they are on site. Players pick a time and a route from this plan.",
+          "hint": "Drag a route to move it. The dots on its sides resize it, and the dot above it turns it.",
+          "empty": "No route is on the plan yet. Pick a route below and press «Draw»."
+        },
+        "several": {
+          "subtitle": "Lay the {nouns} out as they are on site. Players pick a time and a {anyNoun} from this plan.",
+          "hint": "Drag a {anyNoun} to move it. The dots on its sides resize it, and the dot above it turns it.",
+          "empty": "Nothing is on the plan yet. Pick a {anyNoun} below and press «Draw»."
+        }
       },
       "route": {
         "metaTitle": "Routes",
@@ -1128,8 +1158,8 @@
         "description": "Without rules every booking is charged at the base price."
       },
       "noCourts": {
-        "title": "Add a court first",
-        "description": "Pricing rules belong to a specific court."
+        "title": "Add a place to play first",
+        "description": "Pricing rules are set for each place to play on its own."
       },
       "condition": {
         "always": "Always",
@@ -1387,7 +1417,7 @@
       },
       "expiresAt": "expires {time}",
       "emptyDay": "No bookings on {day}.",
-      "noCourts": "Add a court first — the calendar shows the club’s courts.",
+      "noCourts": "Add a place to play first — the calendar has a column for each one.",
       "guest": "Guest",
       "unknownPlayer": "Unknown player",
       "tz": {
@@ -1414,7 +1444,7 @@
         "newAt": "{court}, {time}: new booking",
         "open": "{who}, {start}–{end}: details",
         "seriesMark": "Series",
-        "hint": "Choose a free hour to book a court for a customer.",
+        "hint": "Choose a free hour to make a booking for a customer.",
         "create": {
           "title": "New booking",
           "description": "For a walk-in or phone customer. Paid at the club.",
@@ -1578,7 +1608,7 @@
         "cancelLesson": {
           "button": "Cancel the lesson",
           "title": "Cancel the lesson?",
-          "description": "The court will be released, and everyone on it will get a notification and an email saying the club cancelled.",
+          "description": "The slot will be released, and everyone signed up will get a notification and an email saying the club cancelled.",
           "yes": "Yes, cancel the lesson",
           "no": "Back",
           "failed": "The lesson was not cancelled. Try again."
@@ -1621,6 +1651,48 @@
           "reason": {
             "taken": "taken",
             "unavailable": "outside opening hours"
+          }
+        },
+        "pitch": {
+          "subtitle": "The desk’s weekly bookings that still have weeks ahead. Move a series to another time or pitch from a date on.",
+          "form": {
+            "description": "Every upcoming week from the date on moves to the new time and pitch. If any week is taken, nothing moves.",
+            "court": "Pitch"
+          }
+        },
+        "track": {
+          "subtitle": "The desk’s weekly bookings that still have weeks ahead. Move a series to another time or track from a date on.",
+          "form": {
+            "description": "Every upcoming week from the date on moves to the new time and track. If any week is taken, nothing moves.",
+            "court": "Track"
+          }
+        },
+        "table": {
+          "subtitle": "The desk’s weekly bookings that still have weeks ahead. Move a series to another time or table from a date on.",
+          "form": {
+            "description": "Every upcoming week from the date on moves to the new time and table. If any week is taken, nothing moves.",
+            "court": "Table"
+          }
+        },
+        "hall": {
+          "subtitle": "The desk’s weekly bookings that still have weeks ahead. Move a series to another time or hall from a date on.",
+          "form": {
+            "description": "Every upcoming week from the date on moves to the new time and hall. If any week is taken, nothing moves.",
+            "court": "Hall"
+          }
+        },
+        "route": {
+          "subtitle": "The desk’s weekly bookings that still have weeks ahead. Move a series to another time or route from a date on.",
+          "form": {
+            "description": "Every upcoming week from the date on moves to the new time and route. If any week is taken, nothing moves.",
+            "court": "Route"
+          }
+        },
+        "several": {
+          "subtitle": "The desk’s weekly bookings that still have weeks ahead. Move a series to another time, or another {anyNoun}, from a date on.",
+          "form": {
+            "description": "Every upcoming week from the date on moves to the new time and the new {anyNoun}. If any week is taken, nothing moves.",
+            "court": "{AnyNoun}"
           }
         }
       },
@@ -1767,7 +1839,7 @@
       "notApprovedHint": "Players will see them once playerz.bg has approved their profile.",
       "notSet": "Not set",
       "missing": "The coach has not yet set everything needed for lessons to be booked with them.",
-      "missingCourts": "The venue has no court in use for this coach’s sports, so lessons cannot be booked with them.",
+      "missingCourts": "The venue has no place to play in use for this coach’s sports, so lessons cannot be booked with them.",
       "field": {
         "sports": "Teaches",
         "bio": "Introduction",
@@ -1846,7 +1918,7 @@
       "metaTitle": "Tournaments",
       "title": "Tournaments",
       "subtitle": "Create a tournament, open sign-up, and confirm entries up to the draw size.",
-      "noVenues": "Add a venue with courts first: the tournament is played there.",
+      "noVenues": "Add a venue with places to play first: the tournament is played there.",
       "new": "New tournament",
       "none": "No tournaments yet.",
       "noneHint": "A new tournament starts as a draft; players see it once you open sign-up.",
@@ -1945,7 +2017,37 @@
         "firstDeadline": "First round’s deadline",
         "roundDays": "Days between rounds",
         "leagueProblem": "Choose the first round’s deadline.",
-        "overdue": "{count, plural, one {# match was not played by its deadline} other {# matches were not played by their deadline}}: decide each — a walkover to one side, or lost by both."
+        "overdue": "{count, plural, one {# match was not played by its deadline} other {# matches were not played by their deadline}}: decide each — a walkover to one side, or lost by both.",
+        "pitch": {
+          "scheduleTitle": "A match on a pitch",
+          "court": "Pitch",
+          "scheduleProblem": "Choose a pitch, a start, and a length of 15 minutes or more."
+        },
+        "track": {
+          "scheduleTitle": "A match on a track",
+          "court": "Track",
+          "scheduleProblem": "Choose a track, a start, and a length of 15 minutes or more."
+        },
+        "table": {
+          "scheduleTitle": "A match at a table",
+          "court": "Table",
+          "scheduleProblem": "Choose a table, a start, and a length of 15 minutes or more."
+        },
+        "hall": {
+          "scheduleTitle": "A match in a hall",
+          "court": "Hall",
+          "scheduleProblem": "Choose a hall, a start, and a length of 15 minutes or more."
+        },
+        "route": {
+          "scheduleTitle": "A match on a route",
+          "court": "Route",
+          "scheduleProblem": "Choose a route, a start, and a length of 15 minutes or more."
+        },
+        "several": {
+          "scheduleTitle": "Schedule a match",
+          "court": "{AnyNoun}",
+          "scheduleProblem": "Choose a {anyNoun}, a start, and a length of 15 minutes or more."
+        }
       }
     },
     "payouts": {
@@ -2827,7 +2929,7 @@
       "approve": "Approve",
       "decline": "Decline",
       "remove": "Stop the coach",
-      "removeLessons": "{count, plural, one {# lesson is booked} other {# lessons are booked}} with them. Removing the coach cancels every upcoming lesson, releases the courts and tells the players by notification and email.",
+      "removeLessons": "{count, plural, one {# lesson is booked} other {# lessons are booked}} with them. Removing the coach cancels every upcoming lesson, frees those slots and tells the players by notification and email.",
       "removeConfirm": {
         "title": "Remove this coach?",
         "description": "{count, plural, one {# upcoming lesson will be cancelled} other {# upcoming lessons will be cancelled}}. The slots are released, and each player gets a notification and an email.",
@@ -4019,7 +4121,7 @@
     },
     "at": "{club} · {city}",
     "missing": "For lessons to be booked here, set a price, a lesson length and working hours.",
-    "missingCourts": "This venue has no court in use for the sports you teach, so lessons cannot be booked here.",
+    "missingCourts": "This venue has no place to play in use for the sports you teach, so lessons cannot be booked here.",
     "summary": "{rate} an hour · {lengths} min",
     "action": {
       "terms": "Price and hours",
@@ -4448,7 +4550,7 @@
       "bye": "Bye",
       "walkover": "Walkover",
       "scheduled": "{when}, {court}",
-      "notScheduled": "Not on a court yet",
+      "notScheduled": "Not scheduled yet",
       "toBooking": "To the booking: enter the result there",
       "division": "Division {n}",
       "lostByBoth": "Lost by both",

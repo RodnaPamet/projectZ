@@ -8,8 +8,8 @@ import { PageBreadcrumbs } from '@/components/layout/PageBreadcrumbs';
 import { Heading } from '@/components/ui/typography';
 import { resolveTenantPageContext } from '@/lib/auth/page-context';
 import { runInTenantContext } from '@/lib/db/rls-middleware';
-import { nounListValues } from '@/lib/sports/noun-list';
-import { nounsOf } from '@/lib/sports/resource-kinds';
+import { nounListValues, nounMessage } from '@/lib/sports/noun-list';
+import { nounsOf, resourceNouns } from '@/lib/sports/resource-kinds';
 
 import { PlanEditor } from './PlanEditor';
 
@@ -18,6 +18,10 @@ import { PlanEditor } from './PlanEditor';
  * turned, resized or drawn. Under Кортове, for the same people: staff with
  * `courts.manage`, checked here as on the courts page (a page GET has no
  * edge rule), and again by the save action itself.
+ *
+ * Its copy names the VENUE's resources (#724): "Наредете пистите" at a karting
+ * venue, "…кортове и маси" at one with both. The breadcrumb, like the nav,
+ * names the club's.
  *
  * Read in the club's tenant context, so another club's venue id finds nothing
  * and is a 404, like a venue that does not exist.
@@ -77,7 +81,15 @@ export default async function VenuePlanEditorPage({
       />
       <header className="mb-section">
         <Heading level={1}>{title}</Heading>
-        <p className="text-content-muted mt-1 text-sm">{t('subtitle')}</p>
+        <p className="text-content-muted mt-1 text-sm">
+          {nounMessage(
+            t,
+            tNouns,
+            locale,
+            resourceNouns(venue.courts.map((c) => c.resourceType)),
+            'subtitle',
+          )}
+        </p>
       </header>
       <PlanEditor
         slug={slug}

@@ -149,12 +149,23 @@ function missingNounKeys(keys: ReadonlySet<string>, nouns: readonly string[]): s
 }
 
 /**
- * What is wrong with a `several.` wording: it fills no list slot, or it names a
- * noun itself, which the list it is given may not hold.
+ * `several.` wordings that name no place on purpose, the one rule they are
+ * spared: a list slot. The tournament schedule's title («Насрочване на мач»,
+ * #724): «Мач на {anyNoun}» reads «Мач на корт или зала», where a hall wants
+ * «в»; its label and problem fill the list. They still may not name a noun.
  */
-function severalWordingErrors(text: string, locale: 'bg' | 'en'): string[] {
+const NEUTRAL_SEVERAL = new Set(['admin.tournaments.draw.several.scheduleTitle']);
+
+/**
+ * What is wrong with a `several.` wording: it fills no list slot (unless it is
+ * neutral by design), or it names a noun itself, which the list it is given
+ * may not hold.
+ */
+function severalWordingErrors(text: string, locale: 'bg' | 'en', neutral = false): string[] {
   const errors: string[] = [];
-  if (!LIST_SLOTS.some((s) => text.includes(`{${s}}`))) errors.push('fills no list slot');
+  if (!neutral && !LIST_SLOTS.some((s) => text.includes(`{${s}}`))) {
+    errors.push('fills no list slot');
+  }
   for (const noun of NOUN_ORDER) {
     if (STEMS[noun][locale].test(text)) errors.push(`names a ${noun} itself`);
   }
@@ -284,8 +295,9 @@ describe('every noun has its wording wherever a message names a resource', () =>
       const bg = BG.get(k)!;
       const en = EN.get(k) ?? '';
       if (variant === SEVERAL) {
-        for (const e of severalWordingErrors(bg, 'bg')) wrong.push(`bg ${k}: ${e}: ${bg}`);
-        for (const e of severalWordingErrors(en, 'en')) wrong.push(`en ${k}: ${e}: ${en}`);
+        const neutral = NEUTRAL_SEVERAL.has(k);
+        for (const e of severalWordingErrors(bg, 'bg', neutral)) wrong.push(`bg ${k}: ${e}: ${bg}`);
+        for (const e of severalWordingErrors(en, 'en', neutral)) wrong.push(`en ${k}: ${e}: ${en}`);
         continue;
       }
       for (const other of NOUN_ORDER.filter((n) => n !== variant)) {
@@ -311,10 +323,72 @@ describe('every noun has its wording wherever a message names a resource', () =>
       'fills no list slot',
       'names a table itself',
     ]);
+    // A neutral wording is spared the slot, never the noun.
+    expect(severalWordingErrors('Насрочване на мач', 'bg', true)).toEqual([]);
+    expect(severalWordingErrors('Всички маси', 'bg', true)).toEqual(['names a table itself']);
+    // And every neutral key is one the catalogue has.
+    for (const k of NEUTRAL_SEVERAL) expect(BG.has(k) && EN.has(k)).toBe(true);
     // The bounded stems: "масаж" is not a table, "местност" not a seat.
     expect(STEMS.table.bg.test('масаж')).toBe(false);
     expect(STEMS.hall.bg.test('залез')).toBe(false);
     expect(STEMS.hall.bg.test('Залата е пълна.')).toBe(true);
     expect(STEMS.route.bg.test('Трасето е пълно.')).toBe(true);
+  });
+});
+
+/**
+ * ADMIN COPY NAMES A COURT ONLY AS ITS COURT WORDING (#724).
+ *
+ * A message with noun variants is the court's wording of a family the tests
+ * above hold to every noun. Any other club-admin or platform message that
+ * says «корт» reads «корт» to a karting, esports or running club too: #725
+ * gave the courts screen its nouns, #724 the empty states, the venue plan, the
+ * weekly series and the tournament schedule. What still reads no noun of its
+ * own is worded for every place to play («място за игра», «часът»).
+ */
+describe('admin copy says «корт» only where it has a noun of its own (#724)', () => {
+  /** A name in the catalogue, not a resource: "Hard court" is a surface. */
+  const NOT_A_RESOURCE = new Set(['admin.courts.surface.HARD']);
+  /** `{court}` is a value, the resource's own name; only the words count. */
+  const words = (text: string) => text.replace(/\{\w+\}/g, '');
+
+  function strayCourts(bg: ReadonlyMap<string, string>, en: ReadonlyMap<string, string>): string[] {
+    const family = new Set<string>();
+    const parents = nounParents(bg.keys());
+    for (const k of bg.keys()) {
+      const v = variantOf(k, parents);
+      if (v) family.add(k).add(v.twin);
+    }
+    const stray: string[] = [];
+    for (const [locale, cat] of [
+      ['bg', bg],
+      ['en', en],
+    ] as const) {
+      for (const [k, text] of cat) {
+        if (!/^(admin|platform)\./.test(k) || family.has(k) || NOT_A_RESOURCE.has(k)) continue;
+        if (STEMS.court[locale].test(words(text))) stray.push(`${locale} ${k}: ${text}`);
+      }
+    }
+    return stray;
+  }
+
+  it('no admin or platform message hard-codes the court', () => {
+    expect(strayCourts(BG, EN)).toEqual([]);
+  });
+
+  it('negative control: a stray «корт» is reported, a family and a value are not', () => {
+    const bg = new Map([
+      ['admin.x.empty', 'Първо добавете корт'],
+      ['admin.x.title', 'Кортове'],
+      ['admin.x.track.title', 'Писти'],
+      ['admin.x.when', '{when} · {court}'],
+    ]);
+    const en = new Map([
+      ['admin.x.empty', 'Add a place to play'],
+      ['admin.x.title', 'Courts'],
+      ['admin.x.track.title', 'Tracks'],
+      ['admin.x.when', '{when} · {court}'],
+    ]);
+    expect(strayCourts(bg, en)).toEqual(['bg admin.x.empty: Първо добавете корт']);
   });
 });
