@@ -38,13 +38,19 @@ const PLAYER_NAV = [n.play, n.games, n.bookings, n.messages, n.profile];
 const MENU_ROWS = '[role="menu"] a, [role="menu"] [data-testid="user-menu-sign-out"]';
 const COLLAPSE_KEY = `${UI_STORAGE_PREFIX}:sidebar-collapsed`;
 
-/** Opens the account menu and returns it once it has finished fading in (#463). */
+/**
+ * Opens the account menu and returns its panel once it has finished fading in
+ * (#463). The panel, not the `role="menu"`: since #393 took upstream's menu the
+ * menu holds only the menu items, and the identity header, Тема and Език sit
+ * beside it in the same popover (upstream #3254, axe aria-required-children).
+ */
 async function openMenu(page: Page) {
   await page.locator('header').getByTestId('top-chrome-user-menu').click();
   const menu = page.getByRole('menu', { name: bg.nav.accountMenu });
   await expect(menu).toBeVisible();
-  await settleAnimations(menu);
-  return menu;
+  const panel = page.getByRole('dialog').filter({ has: menu });
+  await settleAnimations(panel);
+  return panel;
 }
 
 async function expectAxeClean(page: Page, disableRules: string[] = []) {

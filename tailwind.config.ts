@@ -54,6 +54,8 @@ const config: Config = {
         bg: {
           default: 'var(--bg-default)',
           muted: 'var(--bg-muted)',
+          // The boxed list row's shade (vendored ShadedRow, #393).
+          shaded: 'var(--bg-shaded)',
           subtle: 'var(--bg-subtle)',
           elevated: 'var(--bg-elevated)',
           page: 'var(--bg-page)',

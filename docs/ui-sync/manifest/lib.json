@@ -18,6 +18,14 @@
       "sha256": "909ab8356dcf6ccf384b3df9bd1d8a62fcc1363c75f56f09f82cca71f287c6e9"
     },
     {
+      "path": "src/lib/date-locale-scope.ts",
+      "inflectPath": "packages/ui/src/lib/date-locale-scope.ts",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "19253d80c18ba149a64cfff6d3770d4fda17a8a33334557a5ee15ff9883d73ce"
+    },
+    {
       "path": "src/lib/format-bytes.ts",
       "inflectPath": "src/lib/format-bytes.ts",
       "baseSha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
@@ -28,10 +36,10 @@
     {
       "path": "src/lib/format-date.ts",
       "inflectPath": "packages/ui/src/lib/format-date.ts",
-      "baseSha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
-      "sha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
       "status": "vendored",
-      "sha256": "49b0727b2463b0c9bffa8ef42884d767daddab7e65335dd31e482f9fd9c262f6"
+      "sha256": "0e781c3b3f02059aa10332e01bd90967cec4985a6bec476b808248d641075325"
     },
     {
       "path": "src/lib/hooks/keyboard-shortcut-internals.ts",

@@ -5,8 +5,8 @@ import { useFormatter, useTranslations } from 'next-intl';
 
 import type { ResourceSlotsDto } from '@/app/api/v1/_lib/dto';
 import { Button } from '@/components/ui/button';
-import { Minus } from '@/components/ui/icons/nucleo/minus';
-import { Plus } from '@/components/ui/icons/nucleo/plus';
+import { Minus } from '@/components/ui/icons/glyphs/minus';
+import { Plus } from '@/components/ui/icons/glyphs/plus';
 import { ToggleGroup } from '@/components/ui/toggle-group';
 import { Caption, TextLink } from '@/components/ui/typography';
 import type { Offer } from '@/lib/booking/offers';
