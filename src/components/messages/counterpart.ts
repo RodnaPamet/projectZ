@@ -18,7 +18,13 @@ export function counterpartName(
   return c.deleted ? words.deletedUser : (c.name ?? words.unnamed);
 }
 
-/** A player's picture; a club and a game chat show initials. */
+/**
+ * A player's picture; a club's logo, and for a game chat the logo of the club
+ * it is played at (#668). A team chat, and anything without one, shows
+ * initials.
+ */
 export function counterpartAvatar(c: Counterpart): string | null {
-  return c.kind === 'player' ? c.avatarUrl : null;
+  if (c.kind === 'player') return c.avatarUrl;
+  if (c.kind === 'club' || c.kind === 'game') return c.logoUrl ?? null;
+  return null;
 }

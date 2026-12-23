@@ -866,6 +866,9 @@ export async function deleteAccount(
       // app_user_deleted_has_no_apple_subject keeps it null on a tombstone.
       appleSubject: null,
       avatarUrl: null,
+      // Whether the picture was the person's own choice (#668): nothing to
+      // keep once there is no person.
+      providerPictureOffAt: null,
       passwordHash: null,
       emailVerified: null,
       mfaSecret: null,

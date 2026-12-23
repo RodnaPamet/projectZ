@@ -101,7 +101,8 @@ async function main(): Promise<void> {
     for (const r of legacy) {
       const source = avatarSourceOf(r.avatarUrl);
       let key: string | null = null;
-      if (source) {
+      // A provider's URL from before #458 names its provider; never `upload`.
+      if (source && source !== 'upload') {
         try {
           key = await copyProviderPicture(storage, { userId: r.id, source, url: r.avatarUrl });
         } catch (error) {

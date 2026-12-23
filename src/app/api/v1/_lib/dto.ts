@@ -1051,7 +1051,11 @@ export function toRefusalDto(r: ReviewRefusal | null | undefined): ReviewRefusal
 }
 
 export type ModerationCaseItemDto =
-  ReviewCaseItemDto | CoachReviewCaseItemDto | ChatCaseItemDto | NoticeCaseItemDto;
+  | ReviewCaseItemDto
+  | CoachReviewCaseItemDto
+  | ChatCaseItemDto
+  | PictureCaseItemDto
+  | NoticeCaseItemDto;
 
 export interface ReviewCaseItemDto {
   subject: 'REVIEW';
@@ -1125,6 +1129,22 @@ export interface NoticeCaseItemDto {
 }
 
 /**
+ * A reported profile picture (#668): the player, the reported picture, and
+ * what the reports about it said, newest first. `pictureUrl` is null once the
+ * player no longer shows it.
+ */
+export interface PictureCaseItemDto {
+  subject: 'PROFILE';
+  caseId: string;
+  reason: string;
+  openedAt: string;
+  player: { id: string; name: string | null; deleted: boolean };
+  pictureUrl: string | null;
+  pictureSource: string | null;
+  reports: Array<{ reason: string; at: string }>;
+}
+
+/**
  * One case in the platform moderation queue.
  *
  * No author, deliberately — see `listReviewCases`. Whether a review is abuse
@@ -1156,6 +1176,18 @@ export function toModerationCaseItem(c: QueueItem): ModerationCaseItemDto {
       reason: c.reason,
       openedAt: rfc3339(c.openedAt),
       notice: { ...c.notice, createdAt: rfc3339(c.notice.createdAt) },
+    };
+  }
+  if (c.subject === 'PROFILE') {
+    return {
+      subject: 'PROFILE',
+      caseId: c.caseId,
+      reason: c.reason,
+      openedAt: rfc3339(c.openedAt),
+      player: c.player,
+      pictureUrl: c.pictureUrl,
+      pictureSource: c.pictureSource,
+      reports: c.reports.map((r) => ({ reason: r.reason, at: rfc3339(r.at) })),
     };
   }
   if (c.subject !== 'REVIEW') {

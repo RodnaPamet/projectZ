@@ -12,6 +12,7 @@ import { Sheet } from '@/components/ui/sheet';
 import { isApiClientError } from '@/lib/data/errors';
 import { MAX_NAME_LENGTH, MIN_NAME_LENGTH } from '@/lib/profile/limits';
 
+import { ProfilePictureRow } from './ProfilePictureRow';
 import { PROFILE_ROW, ProfileSection } from './ProfileSection';
 import { useAccount } from './use-account';
 
@@ -26,13 +27,15 @@ export function nameErrorKey(e: unknown): NameErrorKey {
 }
 
 /**
- * "Лични данни" on /me/profile/settings (#359): the display name, and a way to set it.
+ * "Лични данни" on /me/profile/settings (#359): the picture (#668) and the
+ * display name, and a way to set each.
  *
  * N01: a new account had no name, so the menu said its email twice, and
  * nothing anywhere let the person fix that. The name is what other players
- * see on a booking. The email and the picture are the sign-in provider's
- * (Google, Facebook) and are not edited here; #362's identity header already
- * shows them, so they are not repeated in this section.
+ * see on a booking. The email is the sign-in provider's (Google, Facebook)
+ * and is not edited here; #362's identity header already shows it. The
+ * picture started as the provider's too, and since #668 the player uploads,
+ * changes or removes their own (`ProfilePictureRow`).
  *
  * The name is edited in a sheet (bottom on a phone, side on a desktop), not
  * inline: on a phone an inline field puts the keyboard over the rows below.
@@ -91,6 +94,7 @@ export function PersonalDataSection({
   return (
     <>
       <ProfileSection title={t('title')} testId="profile-personal">
+        <ProfilePictureRow seed={seed} name={account.name ?? seed.email} />
         <div className={PROFILE_ROW}>
           <div className="min-w-0">
             <p className="text-content-muted text-xs">{t('name')}</p>

@@ -2,9 +2,15 @@ import { createHash } from 'node:crypto';
 
 import { logger } from '@/lib/observability/logger';
 
+import { deleteAvatarObjectsQuietly } from './avatar-objects';
 import { copiesAvatar, isAvatarKey, isProviderPictureUrl, ownAvatar } from './avatar-url';
 import { AVATAR_SIZE, ImageRejectedError, processAvatar } from './image';
-import { avatarKey, IMMUTABLE_CACHE_CONTROL, type AvatarSource } from './keys';
+import {
+  avatarKey,
+  IMMUTABLE_CACHE_CONTROL,
+  type AvatarSource,
+  type ProviderPictureSource,
+} from './keys';
 import type { MediaStorage } from './storage';
 
 /**
@@ -30,6 +36,13 @@ import type { MediaStorage } from './storage';
  *
  * Nothing here fails a sign-in. A picture that cannot be copied leaves the
  * initials (`InitialsAvatar`), and the next sign-in tries again.
+ *
+ * ═══ A PICTURE THE PERSON UPLOADS (#668) ═══
+ *
+ * The same pipeline from `process` on (`storeUploadedAvatar`): the person's
+ * file instead of the provider's, `upload` as its source in the name. Once a
+ * person uploads or removes a picture, sign-in leaves it alone
+ * (`providerPictureOff`), so a removed picture is not fetched back.
  */
 
 /** The most a provider's picture may weigh. Theirs are tens of kilobytes. */
@@ -130,19 +143,19 @@ function alreadyStored(error: unknown): boolean {
   return e?.code === 412 || (typeof e?.message === 'string' && /already exists/i.test(e.message));
 }
 
-/** Copy a provider's picture into `storage`, and return the copy's key. Throws on any failure. */
-export async function copyProviderPicture(
+/**
+ * Process `bytes` into our square WebP and store it under the account's
+ * prefix, named by its hash; returns the key. The same bytes again are the
+ * same name, and are not written twice.
+ */
+async function storeAvatar(
   storage: MediaStorage,
-  input: { userId: string; source: AvatarSource; url: string },
-  opts: { fetch?: typeof fetch; timeoutMs?: number } = {},
+  userId: string,
+  source: AvatarSource,
+  bytes: Buffer,
 ): Promise<string> {
-  const bytes = await fetchProviderPicture(atOurSize(input.url), opts);
   const webp = await processAvatar(bytes);
-  const key = avatarKey(
-    input.userId,
-    input.source,
-    createHash('sha256').update(webp).digest('hex'),
-  );
+  const key = avatarKey(userId, source, createHash('sha256').update(webp).digest('hex'));
   try {
     await storage.put(key, webp, {
       contentType: 'image/webp',
@@ -154,16 +167,28 @@ export async function copyProviderPicture(
   return key;
 }
 
-/** Delete copies; a failure is logged, and the daily sweep finds what is left. */
-async function deleteQuietly(storage: MediaStorage, keys: string[]): Promise<void> {
-  try {
-    await storage.deleteMany(keys);
-  } catch (error) {
-    logger.warn('profile picture: an old copy was not deleted', {
-      component: 'media',
-      error: error instanceof Error ? error.name : 'unknown',
-    });
-  }
+/** Copy a provider's picture into `storage`, and return the copy's key. Throws on any failure. */
+export async function copyProviderPicture(
+  storage: MediaStorage,
+  input: { userId: string; source: ProviderPictureSource; url: string },
+  opts: { fetch?: typeof fetch; timeoutMs?: number } = {},
+): Promise<string> {
+  const bytes = await fetchProviderPicture(atOurSize(input.url), opts);
+  return storeAvatar(storage, input.userId, input.source, bytes);
+}
+
+/**
+ * A picture the person uploaded (#668), stored as our square WebP; returns
+ * its key. The caller has capped the body at `MAX_UPLOAD_BYTES`; the format
+ * is decided by the magic bytes, and a refusal is `ImageRejectedError`
+ * (`processAvatar`), before anything is written.
+ */
+export async function storeUploadedAvatar(
+  storage: MediaStorage,
+  userId: string,
+  bytes: Buffer,
+): Promise<string> {
+  return storeAvatar(storage, userId, 'upload', bytes);
 }
 
 /**
@@ -182,6 +207,11 @@ export async function syncAvatarAtSignIn(
     stored: string | null;
     picture: string | null;
     /**
+     * The person uploaded or removed a picture themselves, or a moderator
+     * removed one (`User.providerPictureOffAt`, #668): nothing is copied.
+     */
+    providerPictureOff?: boolean;
+    /**
      * Writes `User.avatarUrl` if it still holds `stored`, and says whether it
      * did; given by the caller, which holds the binding.
      */
@@ -192,7 +222,8 @@ export async function syncAvatarAtSignIn(
 ): Promise<void> {
   const source =
     input.provider === 'google' || input.provider === 'facebook' ? input.provider : null;
-  if (!source || !storage || !copiesAvatar(source, input.stored)) return;
+  if (!source || !storage || input.providerPictureOff) return;
+  if (!copiesAvatar(source, input.stored)) return;
   if (!input.picture && source === 'google') return;
 
   let next: string | null = null;
@@ -228,5 +259,5 @@ export async function syncAvatarAtSignIn(
     });
     return;
   }
-  if (saved && isAvatarKey(input.stored)) await deleteQuietly(storage, [input.stored]);
+  if (saved && isAvatarKey(input.stored)) await deleteAvatarObjectsQuietly(storage, [input.stored]);
 }
