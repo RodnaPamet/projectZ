@@ -17,13 +17,14 @@ import { isApiClientError } from '@/lib/data/errors';
 import { KEYS, V1, type V1Page } from '@/lib/data/keys';
 import { useV1Mutation } from '@/lib/data/use-v1-mutation';
 import { needsSkeleton, useV1SWR, useV1SWRInfinite } from '@/lib/data/use-v1-swr';
+import { NOTICE_CATEGORIES } from '@/lib/moderation/illegal-content';
 import { REFUSAL_REASONS, refusalReasonFor, type RefusalReason } from '@/lib/moderation/refusal';
 
 import { StepUpForm } from '../StepUpForm';
 
 /**
- * The moderation queue: reviews, and (#375) reported messages and
- * conversations, oldest first.
+ * The moderation queue: reviews, (#375) reported messages and conversations,
+ * and (#715) notices of illegal content from anyone, oldest first.
  *
  * ═══ IT CALLS THE PLATFORM API, AND HOLDS NOTHING ITSELF ═══
  *
@@ -124,10 +125,36 @@ interface ChatCaseItem {
   reports: Array<{ reason: string; at: string }>;
 }
 
-type CaseItem = ReviewCaseItem | CoachReviewCaseItem | ChatCaseItem;
+/**
+ * A notice of illegal content (#715, DSA Art. 16) from the public form: where,
+ * what kind, why, and who sent it (null when the Act let them stay anonymous).
+ */
+interface NoticeCaseItem {
+  subject: 'ILLEGAL_CONTENT_NOTICE';
+  caseId: string;
+  reason: string;
+  openedAt: string;
+  notice: {
+    id: string;
+    contentUrl: string;
+    category: string;
+    explanation: string;
+    notifier: { name: string | null; email: string | null };
+    locale: string;
+    createdAt: string;
+  };
+}
 
-const isChatCase = (item: CaseItem): item is ChatCaseItem =>
-  item.subject !== 'REVIEW' && item.subject !== 'COACH_REVIEW';
+type CaseItem = ReviewCaseItem | CoachReviewCaseItem | ChatCaseItem | NoticeCaseItem;
+
+const isReviewCase = (item: CaseItem): item is ReviewCaseItem | CoachReviewCaseItem =>
+  item.subject === 'REVIEW' || item.subject === 'COACH_REVIEW';
+
+const isNoticeCase = (item: CaseItem): item is NoticeCaseItem =>
+  item.subject === 'ILLEGAL_CONTENT_NOTICE';
+
+/** The kinds a notice's card has words for; anything else reads as `other`. */
+const NOTICE_KINDS: ReadonlySet<string> = new Set(NOTICE_CATEGORIES);
 
 type Decision = 'APPROVE' | 'REJECT';
 
@@ -201,11 +228,14 @@ export function ModerationQueue() {
     V1Page<CaseItem>[]
   >({
     // A review's decision moves a venue's (or a coach's) rating; a message's
-    // does not, and has its own route so the audit row names it (#375).
+    // does not, and has its own route so the audit row names it (#375); a
+    // notice's tells its sender, and has its own too (#715).
     url: ({ caseId, subject }) =>
       subject === 'REVIEW' || subject === 'COACH_REVIEW'
         ? V1.resolveCase(caseId)
-        : V1.resolveMessageCase(caseId),
+        : subject === 'ILLEGAL_CONTENT_NOTICE'
+          ? V1.resolveNoticeCase(caseId)
+          : V1.resolveMessageCase(caseId),
     // A review's refusal names its rule to the author (#714); a message's
     // route takes none.
     body: ({ decision, note, rule }) => (rule ? { decision, note, rule } : { decision, note }),
@@ -239,7 +269,7 @@ export function ModerationQueue() {
     const note = (notes[caseId] ?? '').trim();
     // Only a refusal names a rule; an approval publishes, and has none.
     const rule =
-      decision === 'REJECT' && !isChatCase(item)
+      decision === 'REJECT' && isReviewCase(item)
         ? (rules[caseId] ?? refusalReasonFor(item.reason))
         : undefined;
     setNotice(null);
@@ -332,7 +362,16 @@ export function ModerationQueue() {
         ) : (
           <ul className="grid gap-4">
             {items.map((item) =>
-              !isChatCase(item) ? (
+              isNoticeCase(item) ? (
+                <NoticeCaseCard
+                  key={item.caseId}
+                  item={item}
+                  note={notes[item.caseId] ?? ''}
+                  onNote={(v) => setNotes((prev) => ({ ...prev, [item.caseId]: v }))}
+                  error={cardErrors[item.caseId] ?? null}
+                  onDecide={(decision) => void decide(item, decision)}
+                />
+              ) : isReviewCase(item) ? (
                 <CaseCard
                   key={item.caseId}
                   item={item}
@@ -671,6 +710,113 @@ function ChatCaseCard({
               : item.subject === 'OPEN_GAME_NOTE'
                 ? tChat('removeNote')
                 : tChat('closeConversation')}
+          </Button>
+        </div>
+        {error && <InlineNotice variant="error">{t(`error.${error}` as never)}</InlineNotice>}
+      </div>
+    </li>
+  );
+}
+
+/**
+ * A notice of illegal content (#715): where the content is, the kind the
+ * sender named, their reasons, and who they are. The moderator removes the
+ * content with its own tools first; «Съдържанието е премахнато» then closes
+ * the notice and tells the sender, as «Остави съдържанието» does. A notice
+ * names no club, so the line under the title is when it was sent.
+ */
+function NoticeCaseCard({
+  item,
+  note,
+  onNote,
+  error,
+  onDecide,
+}: {
+  item: NoticeCaseItem;
+  note: string;
+  onNote: (note: string) => void;
+  error: string | null;
+  onDecide: (decision: Decision) => void;
+}) {
+  const t = useTranslations('platform.moderation');
+  const tNotice = useTranslations('platform.moderation.notice');
+  const format = useFormatter();
+  const noteReady = note.trim().length >= MIN_REASON;
+  const noteId = `note-${item.caseId}`;
+  const { notice } = item;
+  const kind = NOTICE_KINDS.has(notice.category) ? notice.category : 'other';
+
+  return (
+    <li
+      className="border-border-subtle bg-bg-default rounded-lg border p-4"
+      data-testid="moderation-notice-case"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-content-emphasis font-medium">{tNotice('title')}</p>
+          <p className="text-content-muted text-sm">
+            {t('opened', {
+              when: format.dateTime(new Date(item.openedAt), {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+                timeZone: QUEUE_TIME_ZONE,
+              }),
+            })}
+          </p>
+        </div>
+        <StatusBadge variant="warning">
+          {tNotice('category', { category: tNotice(`categories.${kind}` as never) })}
+        </StatusBadge>
+      </div>
+
+      <dl className="mt-3 grid gap-2 text-sm">
+        <div>
+          <dt className="text-content-muted text-xs font-medium">{tNotice('where')}</dt>
+          {/* Shown, not linked: the address is the sender's text, and the
+              moderator opens it knowing that. */}
+          <dd className="text-content-default break-all" data-testid="notice-url">
+            {notice.contentUrl}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-content-muted text-xs font-medium">{tNotice('why')}</dt>
+          <dd className="text-content-default whitespace-pre-wrap">{notice.explanation}</dd>
+        </div>
+      </dl>
+      <p className="text-content-muted mt-2 text-sm" data-testid="notice-sender">
+        {notice.notifier.name || notice.notifier.email
+          ? tNotice('from', {
+              name: notice.notifier.name ?? '—',
+              email: notice.notifier.email ?? '—',
+            })
+          : tNotice('anonymous')}
+      </p>
+
+      <div className="border-border-subtle mt-4 grid gap-1.5 border-t pt-3">
+        <p className="text-content-default text-sm">{tNotice('hint')}</p>
+        <Label htmlFor={noteId}>{t('note.label')}</Label>
+        <Textarea
+          id={noteId}
+          rows={2}
+          value={note}
+          onChange={(e) => onNote(e.target.value)}
+          maxLength={500}
+        />
+        <p className="text-content-muted text-sm">
+          {t('note.hint', { min: MIN_REASON })}{' '}
+          {notice.notifier.email ? tNotice('notifies') : tNotice('noEmail')}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" disabled={!noteReady} onClick={() => onDecide('APPROVE')}>
+            {tNotice('keep')}
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={!noteReady}
+            onClick={() => onDecide('REJECT')}
+          >
+            {tNotice('removed')}
           </Button>
         </div>
         {error && <InlineNotice variant="error">{t(`error.${error}` as never)}</InlineNotice>}

@@ -2,6 +2,7 @@ import type { PrismaClient, ReviewStatus } from '@prisma/client';
 
 import { moderationQueuePageIds, type SeekCursor } from '@/app-layer/repositories/platform-paging';
 
+import { noticeCaseItems, type NoticeQueueItem } from './illegal-content-notices';
 import { chatCaseItems, type ChatQueueItem } from './moderation-messages';
 
 /**
@@ -30,9 +31,10 @@ export const QUEUE_PAGE_SIZE = 50;
 
 /**
  * A case in the queue: a review, or (#375) a reported message or
- * conversation — `moderation-messages.ts` builds those.
+ * conversation — `moderation-messages.ts` builds those — or (#715) a notice
+ * of illegal content from anyone, account or not (`illegal-content-notices.ts`).
  */
-export type QueueItem = ReviewQueueItem | CoachReviewQueueItem | ChatQueueItem;
+export type QueueItem = ReviewQueueItem | CoachReviewQueueItem | ChatQueueItem | NoticeQueueItem;
 
 export interface ReviewQueueItem {
   subject: 'REVIEW';
@@ -81,11 +83,13 @@ function toScores(raw: unknown): Record<string, number> {
 
 /**
  * One page of OPEN cases, oldest first — the order a queue is worked in:
- * reviews, and since #375 reported messages and conversations.
+ * reviews, since #375 reported messages and conversations, and since #715
+ * notices of illegal content.
  *
  * Five reads for a whole page — the ids, then cases, reviews, venues and clubs
- * by id — never one per case, and the chat cases' own handful
- * (`chatCaseItems`). Each is bounded by the page.
+ * by id — never one per case, the chat cases' own handful
+ * (`chatCaseItems`) and one for the notices (`noticeCaseItems`). Each is
+ * bounded by the page.
  *
  * `nextCursor` comes from the page's IDS, not from the items: a case whose
  * review has gone is skipped below, and a cursor taken from the last item
@@ -118,6 +122,7 @@ export async function listModerationCases(
     take: ids.length,
   });
   const chat = await chatCaseItems(db, cases);
+  const notices = await noticeCaseItems(db, cases);
 
   // guardrail-allow: cross-tenant — the reviews those cases are about, by id.
   const reviews = await db.review.findMany({
@@ -225,6 +230,11 @@ export async function listModerationCases(
         },
         club: { id: club.id, slug: club.slug, name: club.name },
       });
+      continue;
+    }
+    if (c.subjectType === 'ILLEGAL_CONTENT_NOTICE') {
+      const item = notices.get(c.id);
+      if (item) items.push(item);
       continue;
     }
     if (c.subjectType !== 'REVIEW') {

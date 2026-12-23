@@ -645,6 +645,18 @@ script does not touch it. If the person asks for theirs to be erased too:
 DELETE FROM contact_request WHERE lower(email) = 'maria@example.bg';
 ```
 
+**A notice of illegal content** (`illegal_content_notice`, #715) belongs to no
+account either. The retention sweep clears the sender's name and email 6 months
+after the decision on its own. If the sender asks for theirs to be erased
+sooner, clear them and keep the notice, which is a moderation record (a notice
+still in the queue then gets no decision email):
+
+```sql
+UPDATE illegal_content_notice
+   SET "notifierName" = NULL, "notifierEmail" = NULL, "contactErasedAt" = now()
+ WHERE lower("notifierEmail") = 'maria@example.bg';
+```
+
 ## Copying the profile pictures (#458)
 
 Since #458, sign-in keeps its own copy of a Google or Facebook profile picture

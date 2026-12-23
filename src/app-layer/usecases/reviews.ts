@@ -407,6 +407,9 @@ function moderatorRefusal(
   };
 }
 
+/** The cases `resolveCase` decides: the rest have their own (see below). */
+const REVIEW_SUBJECTS: ('REVIEW' | 'COACH_REVIEW')[] = ['REVIEW', 'COACH_REVIEW'];
+
 /**
  * A human resolves a case.
  *
@@ -420,6 +423,12 @@ function moderatorRefusal(
  * The case is closed by an UPDATE that only matches an OPEN case, so two
  * moderators deciding at once cannot both win: the second matches nothing and
  * is told so, rather than overturning the first.
+ *
+ * It only matches a case about a review (a venue's or a coach's). A message's
+ * case has `resolveChatCase` and a notice's `resolveNoticeCase` (#715), each
+ * with its own audit action and its own follow-up — the notice's sender is
+ * told the decision. Sent here by id, either would close with neither, so
+ * any other case is a 404, as if it were not there.
  */
 export async function resolveCase(
   db: PrismaClient,
@@ -437,7 +446,7 @@ export async function resolveCase(
     // belongs to. Outside tests the only caller is the platform moderation
     // route, through asPlatformAdmin with REVIEW_MODERATE.
     const [closed] = await tx.moderationCase.updateManyAndReturn({
-      where: { id: input.caseId, status: 'OPEN' },
+      where: { id: input.caseId, status: 'OPEN', subjectType: { in: REVIEW_SUBJECTS } },
       data: {
         status: input.approve ? 'APPROVED' : 'REJECTED',
         resolvedByUserId: input.moderatorUserId,
@@ -456,7 +465,9 @@ export async function resolveCase(
 
     if (!closed) {
       // guardrail-allow: cross-tenant — only to say WHICH refusal it is.
-      const exists = await tx.moderationCase.count({ where: { id: input.caseId } });
+      const exists = await tx.moderationCase.count({
+        where: { id: input.caseId, subjectType: { in: REVIEW_SUBJECTS } },
+      });
       throw exists > 0 ? new CaseAlreadyResolvedError() : new ModerationCaseNotFoundError();
     }
 

@@ -26,6 +26,10 @@ enum ModerationSubject {
   /// A player's review of a coach (#551, P74); the subject id is the
   /// coach_review's id. Rolling back past P74 runs deploy/rollback/p74-park.sql.
   COACH_REVIEW
+  /// A notice of illegal content from the public form (#715, P100, DSA Art. 16);
+  /// the subject id is the illegal_content_notice's id. Rolling back past P100
+  /// runs deploy/rollback/p100-park.sql.
+  ILLEGAL_CONTENT_NOTICE
 }
 
 /// The human review queue — the backstop the classifier is not.
@@ -104,4 +108,63 @@ model ContentReport {
   @@index([subjectId])
   @@index([reporterUserId])
   @@map("content_report")
+}
+
+/// A notice of illegal content (#715, P100): the Digital Services Act's
+/// notice-and-action route (Regulation (EU) 2022/2065, Art. 16), open to
+/// ANYONE, with or without an account, from the public form at /report.
+///
+/// What Art. 16(2) asks a notice to carry, and where it is:
+///
+///   where the content is             `contentUrl`, a playerz.bg address
+///   why the sender says it is illegal `explanation`, with `category`
+///   the sender's name and email       `notifierName`, `notifierEmail`; both
+///                                     NULL only for a notice about child
+///                                     sexual abuse material, where the Act
+///                                     lets the sender stay anonymous
+///   a statement of good faith         `goodFaith`, always true (CHECK): the
+///                                     form refuses a notice without it
+///
+/// Each notice opens one `ModerationCase` (subject ILLEGAL_CONTENT_NOTICE) in
+/// the platform queue, and the decision lives there, as every other case's.
+///
+/// ═══ THE SENDER'S CONTACT IS KEPT ONLY AS LONG AS IT IS NEEDED ═══
+///
+/// The address is what the receipt (Art. 16(4)) and the decision (16(5)) are
+/// sent to, read at send time; the outbox stores none. Once the case is
+/// decided the sender may still object for six months (Art. 20(1)), so the
+/// retention sweep clears the name and the address six months after the
+/// decision (`contactErasedAt`). The notice itself is a moderation record and
+/// goes with its case, five years after the decision.
+///
+/// Belongs to no user and no club: `app_user` may neither read nor write it
+/// (deny-all). The form writes it BYPASSRLS; the queue reads it through
+/// `asPlatformAdmin` (REVIEW_MODERATE, audited). The sender's IP address is
+/// NOT stored: the form's rate limit keys on a keyed hash of it, in Redis, for
+/// the window only.
+model IllegalContentNotice {
+  id          String  @id @default(cuid())
+  /// The exact address of the content, on playerz.bg (CHECK: http(s), ≤ 2048).
+  contentUrl  String
+  /// What kind of illegal content the sender says it is
+  /// (`src/lib/moderation/illegal-content.ts`, CHECK `illegal_content_notice_category`).
+  category    String
+  /// Why the sender says it is illegal, in their own words (the form asks for 10
+  /// to 5000 characters; the CHECK for 1 to 5000).
+  explanation String
+  /// NULL only for `csam`, or once the retention sweep cleared it.
+  notifierName  String?
+  notifierEmail String?
+  /// The sender confirmed they believe the notice is accurate and complete.
+  goodFaith   Boolean
+  /// The language the form was read in: the receipt and the decision use it.
+  locale      Locale
+  /// When the retention sweep cleared the name and the address.
+  contactErasedAt DateTime? @db.Timestamptz(3)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  /// The retention sweep, oldest first.
+  @@index([createdAt])
+  @@map("illegal_content_notice")
 }

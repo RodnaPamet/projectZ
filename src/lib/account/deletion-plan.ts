@@ -643,6 +643,12 @@ export const DELETION_PLAN: readonly DeletionPlanEntry[] = [
     reason: 'The account’s phones: the APNs token and the device name.',
   },
   {
+    model: 'IllegalContentNotice',
+    action: 'keep',
+    reason:
+      'A notice of illegal content from the public form (#715, DSA Art. 16): linked to no account, signed in or not. The retention sweep clears the sender’s name and email 6 months after the decision and deletes the notice 5 years after it, with its moderation case.',
+  },
+  {
     model: 'ContactRequest',
     action: 'keep',
     reason:

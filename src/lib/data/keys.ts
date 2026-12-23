@@ -517,6 +517,9 @@ export const V1 = {
   /** A moderator decides a reported message or conversation. */
   resolveMessageCase: (caseId: string) =>
     `${BASE}/platform/moderation/message-cases/${seg(caseId)}/resolve`,
+  /** A moderator decides a notice of illegal content (#715). */
+  resolveNoticeCase: (caseId: string) =>
+    `${BASE}/platform/moderation/notice-cases/${seg(caseId)}/resolve`,
   /** A request in «Заявки» (a player's only). */
   acceptRequest: (id: string) => `${BASE}/me/conversations/${seg(id)}/accept`,
   declineRequest: (id: string) => `${BASE}/me/conversations/${seg(id)}/decline`,

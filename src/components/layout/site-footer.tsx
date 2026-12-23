@@ -5,13 +5,14 @@ import { Caption } from '@/components/ui/typography';
 import { DELETE_ACCOUNT_HELP_HREF } from '@/lib/account/links';
 import { DEFAULT_LOCALE, isLocale } from '@/lib/i18n/locales';
 import { legalHrefs } from '@/lib/legal/texts';
+import { ILLEGAL_CONTENT_NOTICE_HREF } from '@/lib/moderation/illegal-content';
 
 import { LocaleSwitcher } from './LocaleSwitcher';
 
 /**
  * The public site's footer (#368, #369, #370): the wordmark, its links (the
- * venues, the clubs' form, the legal texts that exist, how to delete an
- * account), and the language switch a visitor who is not signed in can reach.
+ * venues, the clubs' form, the legal texts that exist, the notice form for
+ * illegal content (#715), how to delete an account), and the language switch a visitor who is not signed in can reach.
  *
  * Mounted by `PlayerChrome` on the public pages and the landing page, for a
  * signed-out visitor only. A signed-in account wears the AppShell instead
@@ -39,6 +40,9 @@ export async function SiteFooter() {
     ...(legal.privacy ? [{ href: legal.privacy, label: t('privacy') }] : []),
     ...(legal.terms ? [{ href: legal.terms, label: t('terms') }] : []),
     ...(legal.cookies ? [{ href: legal.cookies, label: t('cookies') }] : []),
+    // Anyone may report illegal content, account or not (#715, DSA Art. 16):
+    // ours, and always there, as how to delete an account is.
+    { href: ILLEGAL_CONTENT_NOTICE_HREF, label: t('illegalContent') },
     { href: DELETE_ACCOUNT_HELP_HREF, label: t('deleteAccount') },
   ];
   const linkClass =

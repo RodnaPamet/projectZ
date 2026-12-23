@@ -151,7 +151,8 @@
       "privacy": "Privacy",
       "terms": "Terms",
       "cookies": "Cookies",
-      "deleteAccount": "Deleting your account"
+      "deleteAccount": "Deleting your account",
+      "illegalContent": "Report illegal content"
     },
     "metaDescription": "Book a court, a pitch or a table and find people to play with in Sofia.",
     "deletedUser": "Deleted user",
@@ -2469,7 +2470,7 @@
     "moderation": {
       "metaTitle": "Moderation — playerz.bg",
       "title": "Moderation",
-      "subtitle": "Reviews of clubs and coaches held by the classifier or reported by players, and reports about messages and conversations, from every club. Oldest first.",
+      "subtitle": "Reviews of clubs and coaches held by the classifier or reported by players, reports about messages and conversations, and notices of illegal content, from every club. Oldest first.",
       "reason": {
         "label": "Why are you opening the queue?",
         "hint": "At least {min} characters. It is written to the platform audit log with every page you load — a ticket or shift reference is ideal."
@@ -2577,6 +2578,29 @@
           "false_review": "a false review",
           "other": "a breach of the terms of use"
         }
+      },
+      "notice": {
+        "title": "Notice of illegal content",
+        "category": "Kind: {category}",
+        "categories": {
+          "csam": "Child sexual abuse material",
+          "terrorism": "Terrorist content",
+          "hate": "Hate speech",
+          "violence": "Violence or threats",
+          "privacy": "Personal data or images shared without consent",
+          "intellectualProperty": "Copyright or trademark infringement",
+          "fraud": "Fraud or scams",
+          "other": "Other illegal content"
+        },
+        "where": "Where",
+        "why": "Why it is illegal",
+        "from": "Sent by: {name}, {email}",
+        "anonymous": "The sender left no name and no email.",
+        "hint": "If the content is illegal, remove it first with its own tools. Deciding here only closes the notice and tells the sender.",
+        "notifies": "The sender will get an email with the decision. They do not see the note.",
+        "noEmail": "The sender left no email and will not learn the decision.",
+        "keep": "Keep the content",
+        "removed": "Content removed"
       }
     },
     "usage": {
@@ -3105,7 +3129,8 @@
       "privacy": "Privacy policy",
       "terms": "Terms of use",
       "cookies": "Cookie policy",
-      "deleteAccount": "How to delete your account"
+      "deleteAccount": "How to delete your account",
+      "illegalContent": "Report illegal content"
     },
     "searchVisibility": {
       "label": "Show me in search",
@@ -3569,6 +3594,25 @@
       "objectOthers": "you can also turn to the Communications Regulation Commission (КРС), to the Commission for Consumer Protection (КЗП), or to the courts. You do not have to come to us first.",
       "link": "Your bookings and reviews",
       "footer": "You are getting this email because you wrote a review on playerz.bg. It is an account notice and has no switch."
+    },
+    "notice": {
+      "received": {
+        "subject": "We received your notice",
+        "intro": "We received your notice of illegal content on playerz.bg.",
+        "next": "A moderator on our team will review it. We will write to you when we decide."
+      },
+      "decided": {
+        "subject": "The decision on your notice",
+        "intro": "We reviewed your notice of illegal content on playerz.bg.",
+        "removed": "Decision: we removed the content or restricted access to it.",
+        "kept": "Decision: we found no violation. The content stays.",
+        "how": "How it was decided: by a moderator on the playerz.bg team, with no automated means.",
+        "objectTitle": "If you think we got it wrong:",
+        "objectUs": "write to us at {email} and ask for a person to review the decision again;",
+        "objectOthers": "you can also turn to the Communications Regulation Commission (CRC), the Consumer Protection Commission (CPC) or the courts. You do not have to come to us first."
+      },
+      "reference": "Notice reference",
+      "footer": "You are getting this email because you sent a notice on playerz.bg. If it was not you, do nothing."
     }
   },
   "billing": {
@@ -3876,7 +3920,8 @@
       "close": "Close",
       "sent": "Thank you. Moderators will review your report.",
       "failed": "The report was not sent. Please try again.",
-      "titleReview": "Report a review"
+      "titleReview": "Report a review",
+      "illegal": "Think it is illegal? <link>Report illegal content</link>."
     },
     "lineupShare": "The lineup for the game, {format} v {format}"
   },
@@ -4786,6 +4831,61 @@
       "invalid": "Check the name, number or position.",
       "gone": "This team is gone.",
       "other": "Something went wrong. Try again."
+    }
+  },
+  "notice": {
+    "metaTitle": "Report illegal content — playerz.bg",
+    "metaDescription": "Report illegal content on playerz.bg. No account needed.",
+    "title": "Report illegal content",
+    "lead": "Seen something on playerz.bg that you believe is illegal? Tell us here. You do not need an account.",
+    "inApp": "If you have an account, you can also report straight from the message, the game note or a coach review.",
+    "next": "Your notice goes to a moderator on our team. If you leave an email, we will confirm we received it and tell you what we decided.",
+    "byEmail": "You can also write to us at <link>{email}</link>.",
+    "terms": "How we moderate (Terms of use, section 10)",
+    "form": {
+      "contentUrl": "Where the content is",
+      "contentUrlHint": "The exact address of the page on playerz.bg.",
+      "category": "What the content is",
+      "categories": {
+        "csam": "Child sexual abuse material",
+        "terrorism": "Terrorist content",
+        "hate": "Hate speech",
+        "violence": "Violence or threats",
+        "privacy": "Personal data or images shared without consent",
+        "intellectualProperty": "Copyright or trademark infringement",
+        "fraud": "Fraud or scams",
+        "other": "Other illegal content"
+      },
+      "explanation": "Why it is illegal",
+      "explanationHint": "Describe exactly what is illegal and why. If you know which law it breaks, say so.",
+      "name": "Your name",
+      "email": "Email",
+      "contactWhy": "We need them to confirm we received your notice and to tell you the decision.",
+      "contactOptional": "For child sexual abuse material, your name and email are optional. Without an email we cannot write to you.",
+      "goodFaith": "I confirm that I am writing in good faith and that the information in this notice is accurate and complete.",
+      "honeypot": "Do not fill in this field",
+      "privacy": "We use your name and email for this notice only. We keep them for up to 6 months after the decision, then delete them. <link>Privacy policy</link>",
+      "privacyNoLink": "We use your name and email for this notice only. We keep them for up to 6 months after the decision, then delete them.",
+      "submit": "Send the notice",
+      "sending": "Sending…",
+      "success": {
+        "title": "Thank you!",
+        "reference": "We received your notice. Its reference is {reference}.",
+        "receipt": "You will get a confirmation email, and later the decision.",
+        "noReceipt": "You left no email, so we will not write to you. A moderator will review the notice."
+      },
+      "errors": {
+        "required": "Fill in this field.",
+        "tooShort": "Please write a little more.",
+        "tooLong": "The text is too long.",
+        "url": "Enter the address of a page on playerz.bg.",
+        "email": "Enter a valid email.",
+        "goodFaith": "Confirm that you are writing in good faith.",
+        "rateLimited": "You have sent several notices in a row. Try again in an hour.",
+        "rateLimitedAddress": "We have sent too many emails to this address today. Try again tomorrow.",
+        "failed": "The notice was not sent. Try again.",
+        "unavailable": "This page is out of date. Reload it and try again."
+      }
     }
   }
 }

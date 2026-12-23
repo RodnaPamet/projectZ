@@ -48,7 +48,11 @@ describe('messaging moderation (#375)', () => {
 
     const { items } = await queue();
     const cases = items.flatMap((i) =>
-      i.subject === 'REVIEW' || i.subject === 'COACH_REVIEW' ? [] : [i],
+      i.subject === 'REVIEW' ||
+      i.subject === 'COACH_REVIEW' ||
+      i.subject === 'ILLEGAL_CONTENT_NOTICE'
+        ? []
+        : [i],
     );
     expect(cases).toHaveLength(1);
     const item = cases[0]!;

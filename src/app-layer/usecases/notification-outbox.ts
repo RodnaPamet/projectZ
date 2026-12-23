@@ -52,6 +52,14 @@ import { sanitizePlainText } from '@/lib/security/sanitize';
  * the drain sends it to `CONTACT_INBOX_EMAIL` as read at send time, and skips
  * it ('no-address') when that is unset. It is written by
  * `usecases/contact-requests.ts`, BYPASSRLS, in the enquiry's own transaction.
+ *
+ * ═══ NOR DOES A NOTICE'S SENDER (#715) ═══
+ *
+ * Category `notice` is the receipt or the decision for somebody who sent a
+ * notice of illegal content, who may have no account. No `userId` and no
+ * stored address either: the drain reads the notice's own address at send
+ * time, by `refId`, and skips the row ('no-address') once the retention sweep
+ * has cleared it. Written by `usecases/illegal-content-notices.ts`.
  */
 
 export type EmailCategory =
@@ -63,6 +71,9 @@ export type EmailCategory =
   // A coach's emails about the lessons they teach (#550, decision 22).
   | 'lessonsTaught'
   | 'contact'
+  // The receipt and the decision for a notice of illegal content (#715): to
+  // its sender, who may have no account. No setting turns it off.
+  | 'notice'
   // The answer to something the person asked of the platform about their own
   // account (P72: whether they may teach). No setting turns it off.
   | 'account';
@@ -73,7 +84,7 @@ export type EmailCategory =
  * has no switch, as for email. `sportFacts` («Факт на седмицата», P88) is the one
  * kind that is push only: it is never emailed.
  */
-export type PushKind = Exclude<EmailCategory, 'contact'> | 'sportFacts';
+export type PushKind = Exclude<EmailCategory, 'contact' | 'notice'> | 'sportFacts';
 
 export const NOTIFICATION_TITLE_MAX = 80;
 export const NOTIFICATION_BODY_MAX = 200;
@@ -143,7 +154,7 @@ export async function deliver(d: Delivery): Promise<{ bell: boolean; email: bool
 function pushKindOf(d: Delivery): PushKind | null {
   if (d.push !== undefined) return d.push;
   const category = d.email?.category;
-  return category && category !== 'contact' ? category : null;
+  return category && category !== 'contact' && category !== 'notice' ? category : null;
 }
 
 /** Whether the person wants this kind on the phone. `account` always rings. */
@@ -364,7 +375,7 @@ export interface DrainResult {
 
 interface Claimed {
   id: string;
-  /** Null only for category `contact`: the operator, not a user. */
+  /** Null only for categories `contact` (the operator) and `notice` (a notice's sender). */
   userId: string | null;
   kind: NotificationKind;
   category: string;
@@ -451,7 +462,14 @@ export async function drainEmailOutbox(
   const bookingIds = [
     ...new Set(claimed.flatMap((c) => (c.refType === 'booking' && c.refId ? [c.refId] : []))),
   ];
-  const [users, bookings] = await runAsSuperuser(async (db) =>
+  const noticeIds = [
+    ...new Set(
+      claimed.flatMap((c) =>
+        c.category === 'notice' && c.userId === null && c.refId ? [c.refId] : [],
+      ),
+    ),
+  ];
+  const [users, bookings, notices] = await runAsSuperuser(async (db) =>
     Promise.all([
       db.user.findMany({
         // A deleted account (#370) has no address: its rows are skipped.
@@ -477,9 +495,19 @@ export async function drainEmailOutbox(
             select: { id: true, status: true, startTs: true },
             take: bookingIds.length,
           }),
+      // A notice's sender (#715): the address as it stands now, so one the
+      // retention sweep cleared is never written to. Ids from the rows claimed.
+      noticeIds.length === 0
+        ? Promise.resolve([])
+        : db.illegalContentNotice.findMany({
+            where: { id: { in: noticeIds } },
+            select: { id: true, notifierEmail: true },
+            take: noticeIds.length,
+          }),
     ]),
   );
   const userById = new Map(users.map((u) => [u.id, u]));
+  const noticeAddress = new Map(notices.map((n) => [n.id, n.notifierEmail]));
   const bookingById = new Map(bookings.map((b) => [b.id, b]));
   // A message's email goes only while the message is still unread (#375).
   const stillUnread = await unreadAtSendTime(
@@ -494,11 +522,17 @@ export async function drainEmailOutbox(
 
   for (const row of claimed) {
     const user = row.userId ? userById.get(row.userId) : undefined;
-    // The operator's enquiry email: the inbox as configured NOW.
+    // The operator's enquiry email: the inbox as configured NOW. A notice's
+    // sender: the address on the notice NOW (#715). Neither is a user.
     const operator = row.category === 'contact' && row.userId === null;
-    const to = operator ? contactInboxAddress() : (user?.email ?? null);
+    const sender = row.category === 'notice' && row.userId === null;
+    const to = operator
+      ? contactInboxAddress()
+      : sender
+        ? ((row.refId ? noticeAddress.get(row.refId) : null) ?? null)
+        : (user?.email ?? null);
     const skip =
-      skipReason(row, now, operator ? to : user, bookingById) ??
+      skipReason(row, now, operator || sender ? to : user, bookingById) ??
       (row.category === 'messages' &&
       row.refType === 'conversation' &&
       !stillUnread.has(`${row.userId}:${row.refId}`)
@@ -580,7 +614,7 @@ export async function drainEmailOutbox(
 function skipReason(
   row: Claimed,
   now: Date,
-  /** The recipient user, or for the operator's row the inbox address (or null). */
+  /** The recipient user, or for the operator's or a notice's row the address (or null). */
   user:
     | {
         email: string;
@@ -597,7 +631,8 @@ function skipReason(
   bookings: Map<string, { status: string; startTs: Date }>,
 ): string | null {
   if (row.expiresAt && row.expiresAt.getTime() <= now.getTime()) return 'expired';
-  // The operator has no settings to re-check: an inbox, or nothing.
+  // The operator and a notice's sender have no settings to re-check: an
+  // address, or nothing.
   if (typeof user === 'string' || user === null) {
     return user && isDeliverableAddress(user) ? null : 'no-address';
   }

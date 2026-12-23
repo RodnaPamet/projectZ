@@ -37,6 +37,7 @@ import { playsAsPlayer } from '@/lib/auth/account-kind';
 import { DELETE_ACCOUNT_HELP_HREF } from '@/lib/account/links';
 import { V1 } from '@/lib/data/keys';
 import { persistMyLocale, refreshSession } from '@/lib/i18n/persist-my-locale';
+import { ILLEGAL_CONTENT_NOTICE_HREF } from '@/lib/moderation/illegal-content';
 
 /**
  * A titled group of rows: the vendored `Heading` over a flat `Card` whose rows
@@ -221,6 +222,12 @@ export function ProfileView({
           { key: 'privacy', href: legal.privacy, label: t('legal.privacy') },
           { key: 'terms', href: legal.terms, label: t('legal.terms') },
           { key: 'cookies', href: legal.cookies, label: t('legal.cookies') },
+          // #715: a notice of illegal content (DSA Art. 16), always there.
+          {
+            key: 'illegalContent',
+            href: ILLEGAL_CONTENT_NOTICE_HREF,
+            label: t('legal.illegalContent'),
+          },
           { key: 'deleteAccount', href: DELETE_ACCOUNT_HELP_HREF, label: t('legal.deleteAccount') },
         ].map(({ key, href, label }) =>
           href ? (

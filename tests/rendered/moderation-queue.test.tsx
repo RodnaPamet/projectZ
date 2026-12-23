@@ -50,6 +50,15 @@ const moderation = (messages as unknown as { platform: { moderation: Record<stri
     removeMessage: string;
     reason: Record<string, string>;
   };
+  notice: {
+    title: string;
+    category: string;
+    categories: Record<string, string>;
+    notifies: string;
+    noEmail: string;
+    anonymous: string;
+    removed: string;
+  };
 };
 
 const REASON = 'review moderation shift 2026-09-29';
@@ -579,5 +588,73 @@ describe('a review of a coach (#551)', () => {
     expect(calls.find((c) => c.method === 'POST')!.url).toBe(
       '/api/v1/platform/moderation/cases/cc1/resolve',
     );
+  });
+});
+
+describe('a notice of illegal content (#715)', () => {
+  const noticeCase = (email: string | null) => ({
+    subject: 'ILLEGAL_CONTENT_NOTICE' as const,
+    caseId: 'n1',
+    reason: 'dsa_notice',
+    openedAt: '2026-12-22T10:00:00Z',
+    notice: {
+      id: 'notice1',
+      contentUrl: 'https://playerz.bg/clubs/alpha',
+      category: 'intellectualProperty',
+      explanation: 'my photo used without a licence',
+      notifier: { name: email ? 'Мария' : null, email },
+      locale: 'bg',
+      createdAt: '2026-12-22T10:00:00Z',
+    },
+  });
+
+  it('shows where, its kind, why and who, and is decided through its own route', async () => {
+    const n = moderation.notice;
+    const calls = installFakeFetch((c) => {
+      if (c.method === 'POST') return ok({ caseId: 'n1', status: 'REJECTED', notified: true });
+      return ok({
+        items: [item('c1', 'the owner is a thief'), noticeCase('maria@example.test')],
+        nextCursor: null,
+      });
+    });
+    mount();
+    await openQueue();
+    const card = screen.getByTestId('moderation-notice-case');
+    expect(card).toHaveTextContent(n.title);
+    expect(card).toHaveTextContent(
+      n.category.replace('{category}', n.categories.intellectualProperty),
+    );
+    expect(within(card).getByTestId('notice-url')).toHaveTextContent(
+      'https://playerz.bg/clubs/alpha',
+    );
+    expect(card).toHaveTextContent('my photo used without a licence');
+    expect(within(card).getByTestId('notice-sender')).toHaveTextContent('maria@example.test');
+    expect(card).toHaveTextContent(n.notifies);
+
+    await decide(
+      'my photo used without a licence',
+      'removed the photo from the club page',
+      n.removed,
+    );
+    await waitFor(() =>
+      expect(screen.queryByText('my photo used without a licence')).not.toBeInTheDocument(),
+    );
+    const post = calls.find((c) => c.method === 'POST')!;
+    expect(post.url).toBe('/api/v1/platform/moderation/notice-cases/n1/resolve');
+    // No rule: that is what a review's author reads, and a notice has none.
+    expect(post.body).toEqual({ decision: 'REJECT', note: 'removed the photo from the club page' });
+  });
+
+  it('an anonymous notice says nobody will be told', async () => {
+    installFakeFetch(() =>
+      ok({ items: [item('c1', 'the owner is a thief'), noticeCase(null)], nextCursor: null }),
+    );
+    mount();
+    await openQueue();
+    const card = screen.getByTestId('moderation-notice-case');
+    expect(within(card).getByTestId('notice-sender')).toHaveTextContent(
+      moderation.notice.anonymous,
+    );
+    expect(card).toHaveTextContent(moderation.notice.noEmail);
   });
 });

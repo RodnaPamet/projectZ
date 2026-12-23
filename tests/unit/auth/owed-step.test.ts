@@ -58,6 +58,8 @@ describe('owedStep', () => {
     '/offline',
     // An email's unsubscribe link (#528): stopping an email never waits on a step.
     '/email/unsubscribe/abc.def',
+    // A notice of illegal content (#715): open to anyone, account or not.
+    '/report',
     '/api/v1/me',
     '/api/auth/session',
   ])('%s stays open: the step, the texts, the way out', (pathname) => {

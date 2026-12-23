@@ -77,6 +77,13 @@ const GLOBAL_MODELS = new Set([
   // app_user outright. Only the platform reads it, through asPlatformAdmin.
   'contactRequest',
   //
+  // ── P100 notices of illegal content (#715) ─────────────────────────
+  //
+  // `illegalContentNotice` is a notice from anyone, account or not (DSA
+  // Art. 16): no club and no user, no tenantId column, deny-all for app_user.
+  // Only the platform reads it, through asPlatformAdmin.
+  'illegalContentNotice',
+  //
   // ── P71 coaches (#377) ─────────────────────────────────────────────
   //
   // A coach's PROFILE is one per account, not per club: the text, the sports,

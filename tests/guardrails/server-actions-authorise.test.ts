@@ -69,6 +69,16 @@ const OPEN_TO_ANYONE: Record<string, { guard: string; module: string; why: strin
       "and an email that only ever goes to the operator's one configured inbox, never to an " +
       'address the visitor typed.',
   },
+  'src/app/(public)/report/actions.ts': {
+    guard: 'submitIllegalContentNotice',
+    module: 'src/app-layer/usecases/illegal-content-notices.ts',
+    why:
+      'the notice form for illegal content (#715) is for anyone, with or without an account: ' +
+      'the Digital Services Act (Art. 16) gives the route to everybody. What stands in for a ' +
+      'session is submitIllegalContentNotice: zod on every field, the content on playerz.bg, a ' +
+      'honeypot, a per-IP and a per-address rate limit (keyed hashes, never stored), and a ' +
+      'receipt that repeats nothing the sender wrote, so the form cannot mail strangers.',
+  },
   'src/app/(public)/email/unsubscribe/[token]/actions.ts': {
     guard: 'unsubscribeByToken',
     module: 'src/app-layer/usecases/email-unsubscribe.ts',
