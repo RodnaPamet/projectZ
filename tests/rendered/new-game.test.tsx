@@ -51,6 +51,9 @@ const club: VenueSummary = {
   cover: null,
   lat: 42.69,
   lng: 23.32,
+  timezone: 'Europe/Sofia',
+  amenities: [],
+  hours: [],
 };
 const noPrice: VenueSummary = { ...club, id: 'v0', name: 'Без корт', fromPriceCents: null };
 

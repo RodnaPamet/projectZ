@@ -35,8 +35,16 @@ model Venue {
   phone    String?
   email    String
 
+  /// Nothing writes it. Kept only because `VenueDetail`
+  /// still passes it through as `openingHours`. The hours a club gives are
+  /// `hours` (VenueHours) below.
   openingHoursJson Json     @default("{}")
-  amenityIds       String[]
+  /// What the venue has besides its courts (#667): codes of VENUE_AMENITIES
+  /// (src/lib/venues/facilities.ts), in that list's order, written by the
+  /// club admin's «Информация». The labels live in the code, in both
+  /// languages; a code the list no longer has is dropped on read. NOT NULL
+  /// and at most 20 since P101.
+  amenityIds       String[] @default([])
   coverPhotoUrl    String?
 
   /// Drives the refund calculation on cancellation. Stored per venue so a
@@ -70,6 +78,8 @@ model Venue {
   reviews      Review[]
   /// What its plan shows besides the courts (#623).
   planFeatures VenuePlanFeature[]
+  /// Its opening hours (#667): one row per day it opens.
+  hours        VenueHours[]
 
   @@unique([tenantId, slug])
   @@index([tenantId, slug])
@@ -82,8 +92,8 @@ model Venue {
   // proposed `DROP INDEX "venue_geog_idx"` in four separate unrelated
   // migrations before this line existed.
   @@index([geog], map: "venue_geog_idx", type: Gist)
-  @@map("venue")
   @@index([cityKey])
+  @@map("venue")
 }
 
 /// Formerly `Court`.
@@ -197,6 +207,10 @@ model PricingRule {
   @@map("pricing_rule")
 }
 
+/// Never written. Amenities are codes in `Venue.amenityIds` (#667), whose
+/// labels live in the code in both languages: a row here would have carried a
+/// label in one language only. Kept, empty, rather than dropped in the same
+/// change that stopped reading it.
 model VenueAmenity {
   id       String @id @default(cuid())
   tenantId String
@@ -211,6 +225,38 @@ model VenueAmenity {
   @@index([tenantId])
   @@index([venueId])
   @@map("venue_amenity")
+}
+
+/// One day a venue opens, and from when to when (#667), as the club gives it in
+/// «Информация». A day with no row is a day it is closed; a venue with no row
+/// at all has not given its hours, and the pages say nothing rather than
+/// "closed every day".
+///
+/// DISPLAY ONLY. What can be booked is still each court's own
+/// `ResourceAvailability`; nothing in booking or availability reads this.
+///
+/// Minutes from the venue's local midnight, in its `timezone`, on the quarter
+/// hour: `closeMinute` up to 1440 ("24:00", open until midnight), always after
+/// `openMinute`. Plain integers rather than a `time` column, so there is no
+/// UTC accessor to get wrong (see `minutesFromTimeColumn`). One window a day;
+/// the database CHECKs the same limits (P101).
+model VenueHours {
+  id          String @id @default(cuid())
+  tenantId    String
+  venueId     String
+  /// 0 = Sunday … 6 = Saturday, as `ResourceAvailability.dayOfWeek`.
+  dayOfWeek   Int
+  openMinute  Int
+  closeMinute Int
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+
+  @@unique([venueId, dayOfWeek])
+  @@index([tenantId])
+  @@map("venue_hours")
 }
 
 /// A club's photo of one venue (#366): its cover, or one picture of its

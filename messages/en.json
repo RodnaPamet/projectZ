@@ -71,7 +71,16 @@
       "nextMonth": "Go to next month",
       "nextYear": "Go to next year",
       "selectDate": "Select date",
-      "clear": "Clear"
+      "clear": "Clear",
+      "weekday": {
+        "0": "Sunday",
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Saturday"
+      }
     },
     "scrollToTop": "Back to top",
     "skeleton": {
@@ -299,6 +308,11 @@
       "label": "Venues map, {count, plural, one {# venue} other {# venues}}",
       "hint": "Tap a venue on the map.",
       "count": "{count, plural, one {# venue on the map} other {# venues on the map}}"
+    },
+    "free": {
+      "label": "Free times",
+      "tomorrow": "tomorrow {time}",
+      "none": "No free times today or tomorrow"
     }
   },
   "venue": {
@@ -425,6 +439,13 @@
     },
     "route": {
       "metaTitle": "{name} — book a route | playerz.bg"
+    },
+    "info": {
+      "hours": "Opening hours",
+      "range": "{open} – {close}",
+      "closed": "Closed",
+      "today": "today",
+      "amenities": "Amenities"
     }
   },
   "club": {
@@ -1743,14 +1764,23 @@
           "description": "About the venue",
           "hint": "Shown on the venue’s page. Up to {max} characters.",
           "phone": "Venue phone",
-          "phoneHint": "Shown on the venue’s page. Leave empty if there is none."
+          "phoneHint": "Shown on the venue’s page. Leave empty if there is none.",
+          "hours": "Opening hours",
+          "hoursHint": "Shown on the venue page. Bookings still follow the bookable hours you set.",
+          "from": "{day}, from",
+          "to": "{day}, to",
+          "closed": "Closed",
+          "amenities": "Amenities",
+          "amenitiesHint": "Tick what the venue has."
         },
         "save": "Save",
         "saved": "Saved.",
         "error": {
           "TOO_LONG": "The text is too long.",
           "PHONE_INVALID": "That phone number does not look right. Check the digits.",
-          "VENUE_NOT_FOUND": "The venue was not found."
+          "VENUE_NOT_FOUND": "The venue was not found.",
+          "HOURS_INVALID": "Check the hours: closing has to be after opening. If you are open past midnight, choose 00:00 as the closing time.",
+          "AMENITY_UNKNOWN": "One of the amenities is unknown. Reload the page."
         }
       },
       "notConfigured": {
@@ -5026,5 +5056,15 @@
       "started": "Your level already moves on match results. The questionnaire can’t change it.",
       "retry": "Try again"
     }
+  },
+  "amenities": {
+    "PARKING": "Parking",
+    "CHANGING_ROOMS": "Changing rooms",
+    "SHOWERS": "Showers",
+    "LOCKERS": "Lockers",
+    "FLOODLIGHTS": "Lights for evening play",
+    "EQUIPMENT_RENTAL": "Equipment rental",
+    "CAFE": "Café or bar",
+    "ACCESSIBLE": "Accessible entrance"
   }
 }

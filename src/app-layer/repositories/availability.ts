@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client';
+import type { PrismaClient, SportType } from '@prisma/client';
 
 import { InternalError } from '@/lib/errors/types';
 
@@ -241,6 +241,107 @@ export async function getAvailabilityInputs(
         `from a truncated list.`,
     );
   }
+
+  return { resources, bookings };
+}
+
+/**
+ * The most courts one page of venue cards reads for its free-time chips
+ * (#667): a page is at most 50 venues (MAX_PAGE_SIZE), and no club has more
+ * than 50 courts at one venue (the detail's own ceiling).
+ */
+export const MAX_FREE_START_RESOURCES = 50 * 50;
+
+/**
+ * The most bookings a page of cards reads for its chips. Far above anything
+ * real — a page of 20 venues, six courts each, booked solid every half hour
+ * for the two days the chips look at, is under 12,000 — and, unlike the
+ * venue's own availability, going past it is not an error worth a 500 on the
+ * index: `getFreeStartInputs` answers null and the cards go without chips.
+ */
+export const MAX_FREE_START_BOOKINGS = 20_000;
+
+export interface FreeStartInputs {
+  resources: Array<{
+    id: string;
+    venueId: string;
+    minBookingMinutes: number;
+    slotStepMinutes: number;
+    availability: AvailabilityInputs['resources'][number]['availability'];
+  }>;
+  bookings: Array<{ resourceId: string; startTs: Date; endTs: Date }>;
+}
+
+/**
+ * What the free-time chips of a page of venue cards need (#667), for EVERY
+ * card at once: two queries, never one per venue.
+ *
+ * The courts of all the page's venues (of one sport, when the list is
+ * filtered by one) with their opening windows, then the bookings that hold
+ * any of them between `from` and `to`. No pricing rules: a chip is a time,
+ * not a price.
+ *
+ * The venue ids come from a public read that already went through
+ * `publicVenueFilter` (the list, or the near-me search), so scoping to them is
+ * the public scope, as `getAvailabilityInputs` scopes to its one venue.
+ *
+ * Null when the bookings run past MAX_FREE_START_BOOKINGS: a cut list would
+ * make a taken time look free (see getAvailabilityInputs), and no chip is
+ * better than a wrong one.
+ */
+export async function getFreeStartInputs(
+  db: PrismaClient,
+  opts: { venueIds: string[]; sport?: SportType; from: Date; to: Date },
+): Promise<FreeStartInputs | null> {
+  if (opts.venueIds.length === 0) return { resources: [], bookings: [] };
+
+  // guardrail-allow: cross-tenant — the public cards' chips. The venue ids
+  // were resolved through publicVenueFilter by the read that listed them, and
+  // venueId is unique across tenants, so scoping to them IS the tenant scope.
+  const resources = await db.resource.findMany({
+    where: {
+      venueId: { in: opts.venueIds },
+      status: 'ACTIVE',
+      ...(opts.sport ? { sport: opts.sport } : {}),
+    },
+    orderBy: [{ venueId: 'asc' }, { name: 'asc' }],
+    take: MAX_FREE_START_RESOURCES,
+    select: {
+      id: true,
+      venueId: true,
+      minBookingMinutes: true,
+      slotStepMinutes: true,
+      availability: {
+        select: {
+          dayOfWeek: true,
+          openTime: true,
+          closeTime: true,
+          effectiveFrom: true,
+          effectiveTo: true,
+          exceptionDate: true,
+        },
+      },
+    },
+  });
+  if (resources.length === 0) return { resources: [], bookings: [] };
+
+  // guardrail-allow: cross-tenant — restricted to the resource ids read above.
+  // Three columns, none of which identifies the booker.
+  const longestSlot = Math.max(0, ...resources.map((r) => r.minBookingMinutes));
+  const bookings = await db.booking.findMany({
+    take: MAX_FREE_START_BOOKINGS + 1,
+    where: {
+      resourceId: { in: resources.map((r) => r.id) },
+      status: { in: [...SLOT_HOLDING_STATUSES] },
+      // Half-open overlap, as the exclusion constraint. A chip is a slot of
+      // the court's minimum length, and `computeSlots` offers one that STARTS
+      // before `to`, so a booking up to one such length past it still counts.
+      startTs: { lt: new Date(opts.to.getTime() + longestSlot * 60_000) },
+      endTs: { gt: opts.from },
+    },
+    select: { resourceId: true, startTs: true, endTs: true },
+  });
+  if (bookings.length > MAX_FREE_START_BOOKINGS) return null;
 
   return { resources, bookings };
 }

@@ -3,10 +3,17 @@ import type { PrismaClient } from '@prisma/client';
 import {
   getAvailabilityInputs,
   minutesFromTimeColumn,
+  type AvailabilityInputs,
   type PublicVenue,
 } from '@/app-layer/repositories/availability';
 
-import { computeSlots, slotDurations, type DurationOption, type Slot } from './availability';
+import {
+  computeSlots,
+  slotDurations,
+  type AvailabilityWindow,
+  type DurationOption,
+  type Slot,
+} from './availability';
 
 /**
  * One venue's bookable slots over a window, each free slot with the lengths it
@@ -37,6 +44,27 @@ export interface VenueAvailabilityResource {
   slots: Array<Slot & { durations?: DurationOption[] }>;
 }
 
+/**
+ * A court's availability rows as `computeSlots` reads them. Shared with the
+ * venue cards' free-time chips (#667), so the chips and the slot picker read
+ * a court's hours the same way.
+ */
+export function windowsOf(
+  rows: AvailabilityInputs['resources'][number]['availability'],
+): AvailabilityWindow[] {
+  return rows.map((w) => ({
+    dayOfWeek: w.dayOfWeek,
+    // `openTime`/`closeTime` are `time` columns: a Date pinned to 1970-01-01
+    // UTC. The wall clock lives in the UTC accessors and nowhere else — see
+    // minutesFromTimeColumn.
+    openMinutes: minutesFromTimeColumn(w.openTime),
+    closeMinutes: minutesFromTimeColumn(w.closeTime),
+    effectiveFrom: w.effectiveFrom,
+    effectiveTo: w.effectiveTo,
+    exceptionDate: w.exceptionDate,
+  }));
+}
+
 export async function loadVenueAvailability(
   db: PrismaClient,
   opts: { venue: PublicVenue; from: Date; to: Date; resourceId?: string | null },
@@ -45,17 +73,7 @@ export async function loadVenueAvailability(
 
   return inputs.resources.map((resource) => {
     const booked = inputs.bookings.filter((b) => b.resourceId === resource.id);
-    const windows = resource.availability.map((w) => ({
-      dayOfWeek: w.dayOfWeek,
-      // `openTime`/`closeTime` are `time` columns: a Date pinned to 1970-01-01
-      // UTC. The wall clock lives in the UTC accessors and nowhere else — see
-      // minutesFromTimeColumn.
-      openMinutes: minutesFromTimeColumn(w.openTime),
-      closeMinutes: minutesFromTimeColumn(w.closeTime),
-      effectiveFrom: w.effectiveFrom,
-      effectiveTo: w.effectiveTo,
-      exceptionDate: w.exceptionDate,
-    }));
+    const windows = windowsOf(resource.availability);
     const pricingRules = resource.pricingRules.map((r) => ({
       id: r.id,
       name: r.name,

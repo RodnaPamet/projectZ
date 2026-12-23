@@ -103,6 +103,8 @@ export const AUDIT_ACTIONS = {
   /// (#530): the club's description; a venue's description and phone.
   CLUB_DESCRIPTION_CHANGED: 'CLUB_DESCRIPTION_CHANGED',
   VENUE_INFO_CHANGED: 'VENUE_INFO_CHANGED',
+  /// A venue's opening hours or amenities (#667), the week and the list whole.
+  VENUE_FACILITIES_CHANGED: 'VENUE_FACILITIES_CHANGED',
   /// A club admin changed how many upcoming online bookings one player may hold (#380).
   CLUB_ONLINE_BOOKING_CAP_CHANGED: 'CLUB_ONLINE_BOOKING_CAP_CHANGED',
   /// Staff entered a booking from the diary for a customer (#364). A desk

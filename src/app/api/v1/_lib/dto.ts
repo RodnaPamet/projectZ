@@ -8,6 +8,13 @@ import { bookingCutoffHours, playerCancellableUntil } from '@/lib/booking/cutoff
 import { coachFeeCents } from '@/lib/coaches/lessons';
 import { cityKey, type CityKey } from '@/lib/geo/cities';
 import { splitPhotos, type PhotoRow, type PhotoView } from '@/lib/media/photo-view';
+import {
+  amenitiesFromColumn,
+  openingDays,
+  type OpeningDay,
+  type VenueAmenity,
+  type VenueHoursRow,
+} from '@/lib/venues/facilities';
 import type { ReviewRefusal } from '@/lib/moderation/refusal';
 import { CATEGORY_OF, type NotificationCategory } from '@/lib/notifications/category';
 import type { QueueItem } from '@/app-layer/usecases/moderation-queue';
@@ -47,6 +54,8 @@ import { cityNames, type CityNames } from './city-names';
  */
 type VenueWithResources = Prisma.VenueGetPayload<{ include: { resources: true } }> & {
   photos?: PhotoRow[];
+  /** Read with the card (`VENUE_CARD_INCLUDE`) and the detail; absent reads as none given. */
+  hours?: VenueHoursRow[];
 };
 
 /**
@@ -108,6 +117,29 @@ export interface VenueSummary {
   /** WGS-84, for a pin on the clubs map (#697). */
   lat: number;
   lng: number;
+  /** IANA zone (#667): the zone `hours` and `nextFreeStarts` are read in. */
+  timezone: string;
+  /**
+   * What the venue has besides its courts (#667), as the club ticked it in
+   * «Информация»: codes of VENUE_AMENITIES (src/lib/venues/facilities.ts), in
+   * that list's order. Empty when the club has ticked none.
+   */
+  amenities: VenueAmenity[];
+  /**
+   * The days the venue opens and its hours (#667), as the club gave them; a
+   * day that is not listed is closed. Empty when the club has not given its
+   * hours. Display only: what can be booked is each court's own hours.
+   */
+  hours: OpeningDay[];
+  /**
+   * The card's free-time chips (#667): the next three starts from now at which
+   * some court (of the list's sport, when it is filtered by one) is free,
+   * today and then tomorrow at the venue, ascending, RFC 3339. Fewer, or
+   * empty, when there are not three. Only on `GET /venues` and
+   * `GET /venues/near` (and the /venues page): absent everywhere else, and
+   * absent there when they could not be worked out for the page.
+   */
+  nextFreeStarts?: string[];
 }
 
 /**
@@ -149,6 +181,9 @@ export function toVenueSummary(
     cover,
     lat: Number(v.lat),
     lng: Number(v.lng),
+    timezone: v.timezone,
+    amenities: amenitiesFromColumn(v.amenityIds),
+    hours: openingDays(v.hours),
   };
 }
 
@@ -165,6 +200,10 @@ export interface VenueDetail extends VenueSummary {
    */
   cancellationCutoffHours: number;
   phone: string | null;
+  /**
+   * The unused `openingHoursJson` column, always `{}` in practice. Kept for
+   * clients that decode it; the hours a club gives are `hours` (#667).
+   */
   openingHours: unknown;
   /** The gallery (#366), in the club's order; the cover is `cover`, not here. */
   photos: VenuePhotoDto[];
@@ -180,9 +219,9 @@ export interface VenueDetail extends VenueSummary {
   }>;
 }
 
-type VenueFull = Prisma.VenueGetPayload<{
-  include: { resources: true; photos: true; amenities: true };
-}>;
+type VenueFull = Prisma.VenueGetPayload<{ include: { resources: true; photos: true } }> & {
+  hours?: VenueHoursRow[];
+};
 
 export function toVenueDetail(
   v: VenueFull,
@@ -228,8 +267,8 @@ export function toVenueDetail(
 
 /**
  * Deliberately absent from both shapes: `email`, `phone` on the summary,
- * `tenantId`, `cancellationPolicyJson`, `amenityIds`, `geog`, `createdAt`,
- * `updatedAt`. `email` is the club's internal contact, not a public field;
+ * `tenantId`, `cancellationPolicyJson`, `geog`, `createdAt`, `updatedAt`.
+ * `amenityIds` is served as `amenities`, known codes only (#667). `email` is the club's internal contact, not a public field;
  * `tenantId` would hand a client the tenancy model it is not supposed to know.
  * `clubSlug` is NOT that: it is the public address of a club, already in every
  * `/t/{slug}` URL, and a client cannot book without it.
@@ -1238,6 +1277,10 @@ export interface ClubPublicDto {
     sports: string[];
     resourceTypes: string[];
     cover: VenuePhotoDto | null;
+    /** As on a venue card (#667). */
+    amenities: VenueAmenity[];
+    /** As on a venue card (#667). */
+    hours: OpeningDay[];
   }>;
 }
 
@@ -1264,6 +1307,8 @@ export function toClubPublicDto(c: ClubPage): ClubPublicDto {
       sports: [...v.sports],
       resourceTypes: [...v.resourceTypes],
       cover: v.cover,
+      amenities: [...v.amenities],
+      hours: v.hours.map((h) => ({ ...h })),
     })),
   };
 }

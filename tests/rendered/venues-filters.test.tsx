@@ -58,6 +58,9 @@ const venue = (over: Partial<VenueSummary> = {}): VenueSummary => ({
   cover: null,
   lat: 42.69,
   lng: 23.32,
+  timezone: 'Europe/Sofia',
+  amenities: [],
+  hours: [],
   ...over,
 });
 

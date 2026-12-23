@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { SWRConfig } from 'swr';
 
 import { VenueList, type VenueFilters } from '@/app/(public)/venues/VenueList';
@@ -51,6 +52,9 @@ const venue = (over: Partial<VenueSummary> = {}): VenueSummary => ({
   cover: null,
   lat: 42.69,
   lng: 23.32,
+  timezone: 'Europe/Sofia',
+  amenities: [],
+  hours: [],
   ...over,
 });
 
@@ -277,5 +281,95 @@ describe('/venues — more than one page (#332)', () => {
     fireEvent.click(screen.getByTestId('venues-load-more'));
     await waitFor(() => expect(screen.getByText(v.loadMoreError)).toBeInTheDocument());
     expect(cards()).toHaveLength(1);
+  });
+});
+
+describe('/venues — the free-time chips (#667)', () => {
+  // Tuesday 2026-12-22, 17:00 in Sofia (UTC+2). Timers still run, for SWR.
+  const NOW = new Date('2026-12-22T15:00:00Z');
+  beforeEach(() => jest.useFakeTimers({ now: NOW, advanceTimers: true }));
+  afterEach(() => jest.useRealTimers());
+
+  it('shows each start in the venue’s time, tomorrow’s as «утре»', async () => {
+    const withChips = venue({
+      nextFreeStarts: ['2026-12-22T15:30:00Z', '2026-12-22T16:00:00Z', '2026-12-23T07:00:00Z'],
+    });
+    installFakeFetch(() => ok(page([withChips])));
+    mount(page([withChips]));
+
+    const chips = screen.getByRole('list', { name: v.free.label });
+    expect(
+      within(chips)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['17:30', '18:00', v.free.tomorrow.replace('{time}', '09:00')]);
+    await act(tick);
+  });
+
+  it('an empty list says nothing is free today or tomorrow', async () => {
+    const full = venue({ nextFreeStarts: [] });
+    installFakeFetch(() => ok(page([full])));
+    mount(page([full]));
+
+    expect(screen.getByTestId('venue-free-none')).toHaveTextContent(v.free.none);
+    expect(screen.queryByRole('list', { name: v.free.label })).toBeNull();
+    await act(tick);
+  });
+
+  it('a card whose read carried no chips says nothing about free times', async () => {
+    installFakeFetch(() => ok(page([venue()])));
+    mount(page([venue()]));
+
+    expect(screen.queryByTestId('venue-free')).toBeNull();
+    expect(screen.queryByTestId('venue-free-none')).toBeNull();
+    await act(tick);
+  });
+
+  // The server renders the chips by its clock; the browser hydrates them a
+  // moment later. Both must start from the server's `renderedAt`, or a start
+  // that passed in between makes different markup and React says so.
+  it('hydrates the chips the server rendered, then drops the start that passed', async () => {
+    const renderedAt = Date.parse('2026-12-22T14:20:00Z');
+    const card = venue({ nextFreeStarts: ['2026-12-22T14:30:00Z', '2026-12-22T16:00:00Z'] });
+    installFakeFetch(() => ok(page([card])));
+    const ui = withIntl(
+      <DataProvider>
+        <SWRConfig value={{ provider: () => new Map() }}>
+          <VenueList seed={page([card])} initialFilters={{}} renderedAt={renderedAt} />
+        </SWRConfig>
+      </DataProvider>,
+    );
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    // The server renders at 16:20 in Sofia; the browser hydrates at 17:00,
+    // after the 16:30 start.
+    jest.setSystemTime(renderedAt);
+    container.innerHTML = renderToString(ui);
+    jest.setSystemTime(NOW);
+    const recoverable = jest.fn();
+    render(ui, { container, hydrate: true, onRecoverableError: recoverable });
+
+    await act(tick);
+    expect(recoverable).not.toHaveBeenCalled();
+    const chips = screen.getByRole('list', { name: v.free.label });
+    expect(
+      within(chips)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['18:00']);
+  });
+
+  it('a start that has passed while the page was open is dropped', async () => {
+    const stale = venue({ nextFreeStarts: ['2026-12-22T14:30:00Z', '2026-12-22T16:00:00Z'] });
+    installFakeFetch(() => ok(page([stale])));
+    mount(page([stale]));
+
+    const chips = screen.getByRole('list', { name: v.free.label });
+    expect(
+      within(chips)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['18:00']);
+    await act(tick);
   });
 });

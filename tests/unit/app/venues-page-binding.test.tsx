@@ -45,6 +45,8 @@ jest.mock('@/lib/db/rls-middleware', () => {
         where.id.in.filter((id) => id !== 't_gone').map((id) => ({ id, slug: `club-${id}` })),
       ),
     },
+    // The free-time chips' courts (#667): none of the sport asked for.
+    resource: { findMany: jest.fn(async () => []) },
   };
   return {
     runAsSuperuser: jest.fn((fn: (handle: unknown) => unknown) => Promise.resolve(fn(db))),
@@ -78,6 +80,9 @@ const row = (id: string, tenantId: string): Row =>
     coverPhotoUrl: null,
     lat: 42.6977,
     lng: 23.3219,
+    timezone: 'Europe/Sofia',
+    amenityIds: ['SHOWERS', 'NOT_ON_THE_LIST', 'PARKING'],
+    hours: [{ dayOfWeek: 1, openMinute: 480, closeMinute: 1320 }],
     resources: [
       { sport: 'PADEL', basePriceCents: 2400, currency: 'EUR', status: 'ACTIVE' },
       { sport: 'TENNIS', basePriceCents: 1800, currency: 'EUR', status: 'ACTIVE' },
@@ -180,6 +185,12 @@ describe('public venues page database binding', () => {
           cover: null,
           lat: 42.6977,
           lng: 23.3219,
+          timezone: 'Europe/Sofia',
+          // Known codes in the list's order; the hours as the API writes them.
+          amenities: ['PARKING', 'SHOWERS'],
+          hours: [{ dayOfWeek: 1, open: '08:00', close: '22:00' }],
+          // The chips (#667), as the route adds them: no padel court, none.
+          nextFreeStarts: [],
         },
       ],
       nextCursor: 'c1',
@@ -187,12 +198,16 @@ describe('public venues page database binding', () => {
   });
 
   it('an empty search seeds an empty, unfiltered list', async () => {
+    const before = Date.now();
     const tree = await VenuesPage({ searchParams: Promise.resolve({}) });
 
     expect(listProps(tree)).toEqual({
       seed: { items: [], nextCursor: null },
       initialFilters: {},
       facets: { cities: ['Sofia'], sports: ['PADEL'] },
+      // The server's clock, so the cards' free-time chips hydrate as rendered.
+      renderedAt: expect.any(Number),
     });
+    expect(listProps(tree).renderedAt).toBeGreaterThanOrEqual(before);
   });
 });
