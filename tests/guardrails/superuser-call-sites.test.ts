@@ -241,7 +241,7 @@ const ALLOWED: Record<string, string> = {
     "open play (#376), on booking-players.ts's two phases. The cross-club READS: the public " +
     "Игри listing and one game by id (venue, court, time, spots, level wish, note, the booker's " +
     'first name; never a user id, booking id, email or phone), "which club is this game at?" ' +
-    "before asking, the caller's own requests by their user id, the public cards (#375) of the " +
+    "before asking or moving a side (#796), the caller's own requests by their user id, the public cards (#375) of the " +
     "people who asked to join the caller's own game, and the lapse sweep, which runs for every " +
     'club at once as the reminder sweep does and touches PENDING requests only. Every other ' +
     "write runs in runInTenantContext under the booking's row lock.",

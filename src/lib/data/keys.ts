@@ -400,6 +400,8 @@ export const V1 = {
     `${BASE}/me/bookings/${seg(bookingId)}/lineup/slots/${seg(slotId)}`,
   /** `POST { note? }`: ask to join an open game (#376). */
   askToJoinGame: (gameId: string) => `${BASE}/games/${seg(gameId)}/requests`,
+  /** `PUT { side, participantId? }`: switch one's half, or the booker moves a player (#796). */
+  gameSide: (gameId: string) => `${BASE}/games/${seg(gameId)}/side`,
   /** `DELETE`: withdraw one's request, or leave the game it put one in (#376). */
   withdrawGameRequest: (requestId: string) => `${BASE}/me/game-requests/${seg(requestId)}`,
   /** Report the public note on a game to the moderators (#526). */

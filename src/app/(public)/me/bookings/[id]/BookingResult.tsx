@@ -188,6 +188,12 @@ export function BookingResult({ bookingId, seed }: { bookingId: string; seed: Bo
               players={view.players}
               format={view.format as 'PERIODS' | 'TOTAL'}
               fixedSides={view.fixedSides ?? null}
+              // The teams start from the game's sides (#796); the reporter can change them.
+              initial={
+                view.startSides
+                  ? { sides: view.startSides.map((side) => side.map((p) => p.userId)), score: [] }
+                  : null
+              }
               busy={report.isMutating}
               submitLabel={t('send')}
               onSubmit={(draft) => void send(draft)}

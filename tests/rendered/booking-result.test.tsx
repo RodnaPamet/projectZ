@@ -132,6 +132,46 @@ describe('a booking result', () => {
     expect(screen.queryByTestId('booking-result-confirm')).toBeNull();
   });
 
+  it('starts the teams from the open game’s sides (#796), and they can still be changed', async () => {
+    const calls = installFakeFetch(() => ok(state()));
+    wrap(
+      <BookingResult
+        bookingId="bk1"
+        seed={state({
+          // Ана and Цвета played on side A, Борис and Димо on B.
+          startSides: [
+            [PLAYERS[0]!, PLAYERS[2]!],
+            [PLAYERS[1]!, PLAYERS[3]!],
+          ],
+        })}
+      />,
+    );
+    fireEvent.click(screen.getByTestId('booking-result-report'));
+    const rows = screen.getAllByTestId('result-editor-player');
+    const seat = (i: number) => within(rows[i]!).getByRole('radio', { checked: true });
+    expect(seat(0)).toHaveTextContent('Отбор 1');
+    expect(seat(1)).toHaveTextContent('Отбор 2');
+    expect(seat(2)).toHaveTextContent('Отбор 1');
+    expect(seat(3)).toHaveTextContent('Отбор 2');
+
+    // The reporter changes one: Димо did not play.
+    fireEvent.click(within(rows[3]!).getByRole('radio', { name: results.editor.out }));
+    for (const [cell, v] of [
+      ['0-0', '6'],
+      ['0-1', '4'],
+      ['1-0', '6'],
+      ['1-1', '3'],
+    ] as const) {
+      fireEvent.change(screen.getByTestId(`result-editor-cell-${cell}`), { target: { value: v } });
+    }
+    fireEvent.click(screen.getByTestId('result-editor-submit'));
+    await waitFor(() => expect(calls.some((c) => c.method === 'POST')).toBe(true));
+    expect((calls.find((c) => c.method === 'POST')!.body as { sides: string[][] }).sides).toEqual([
+      ['u_ana', 'u_cveta'],
+      ['u_boris'],
+    ]);
+  });
+
   it('an empty box is stopped before anything is sent', () => {
     const calls = installFakeFetch(() => ok(state()));
     wrap(<BookingResult bookingId="bk1" seed={state()} />);

@@ -3,6 +3,7 @@ import type { OpenGameRequestStatus, SportType } from '@prisma/client';
 import type {
   BookingGameView,
   MyGameRequest,
+  OpenGameHalf,
   OpenGamePlayer,
   OpenGameSummary,
   RequestCard,
@@ -39,6 +40,8 @@ export interface OpenGameDto {
   courtPrice: { totalCents: number; currency: string };
   /** Booker first; null unless the viewer books, plays or has asked (#668). */
   players: OpenGamePlayer[] | null;
+  /** The two halves' counts (#796); null for a game with no sides. */
+  sides: { A: OpenGameHalf; B: OpenGameHalf } | null;
   startTs: string;
   endTs: string;
   timezone: string;
@@ -74,6 +77,7 @@ export function toOpenGameDto(g: OpenGameSummary): OpenGameDto {
     venue: { ...g.venue, cityNames: cityNames(g.venue.city, g.venue.cityKey as CityKey | null) },
     courtPrice: g.courtPrice,
     players: g.players,
+    sides: g.sides,
     startTs: g.startTs.toISOString(),
     endTs: g.endTs.toISOString(),
     timezone: g.timezone,
@@ -147,6 +151,8 @@ export interface BookingGameDto {
     levelMin: number | null;
     levelMax: number | null;
     note: string | null;
+    /** Played in two halves (#796): `GET /games/{id}` has them. */
+    hasSides: boolean;
   } | null;
   requests: OpenGameRequestDto[];
   myRequest: { id: string; status: OpenGameRequestStatusDto } | null;

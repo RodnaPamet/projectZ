@@ -11,14 +11,15 @@ import { UnauthorizedError } from '@/lib/errors/types';
 import { getRequestId } from '@/lib/observability/context';
 
 /**
- * POST /api/v1/games/{id}/requests — ask to join (#376). Body `{ note?, slotId? }`:
- * on a football game, the free position tapped (#750).
+ * POST /api/v1/games/{id}/requests — ask to join (#376). Body `{ note?, slotId?, side? }`:
+ * on a football game, the free position tapped (#750); on a game with sides,
+ * the half asked for (#796), which an old build leaves out.
  * Every join is a request the booker answers (owner decision 2026-10-13).
  * Answers the game with the caller's request in `viewer.request`; 201 for a
  * new request, 200 when one was already waiting. Rate limited per person.
  *
  * 409 GAME_CLOSED, GAME_FULL, OPEN_PLAY_CUTOFF_PASSED, ALREADY_PLAYING,
- * ASK_DECLINED; 403 PLAYER_ACCOUNT_REQUIRED, NO_SHOW_BLOCKED; 404 GAME_NOT_FOUND.
+ * ASK_DECLINED, SIDE_FULL, NO_SIDES; 403 PLAYER_ACCOUNT_REQUIRED, NO_SHOW_BLOCKED; 404 GAME_NOT_FOUND.
  */
 async function handler(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -31,6 +32,7 @@ async function handler(req: NextRequest, { params }: { params: Promise<{ id: str
     gameId: id,
     note: body.note,
     slotId: body.slotId ?? null,
+    side: body.side ?? null,
   });
   return ok(toOpenGameDto(game), { status: created ? 201 : 200 });
 }

@@ -20,6 +20,12 @@ export const OPEN_PLAY_ERRORS = [
   'SPOTS_UNAVAILABLE',
   'BOOKING_FULL',
   'NOTE_TOO_LONG',
+  // The halves of a game with sides (#796).
+  'SIDE_FULL',
+  'NO_SIDES',
+  'NOT_BOOKER',
+  'PLAYER_NOT_FOUND',
+  'BOOKING_PLAYERS_CLOSED',
 ] as const;
 
 export type OpenPlayErrorKey = (typeof OPEN_PLAY_ERRORS)[number] | 'FAILED';

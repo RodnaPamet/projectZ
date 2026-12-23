@@ -1,4 +1,5 @@
-/// Which half of a football lineup (#750): A attacks up, B down.
+/// Which half of a football lineup (#750): A attacks up, B down. Also the
+/// half a player is on in an open game with sides (#796), in any sport.
 enum LineupSide {
   A
   B

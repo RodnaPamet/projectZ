@@ -37,6 +37,7 @@ const GAME: OpenGameDto = {
   },
   courtPrice: { totalCents: 4000, currency: 'EUR' },
   players: null,
+  sides: null,
   startTs: '2026-10-20T16:00:00.000Z',
   endTs: '2026-10-20T17:30:00.000Z',
   timezone: 'Europe/Sofia',
@@ -150,6 +151,116 @@ describe('a game card', () => {
   });
 });
 
+describe('a game with sides (#796)', () => {
+  const sd = g.sides;
+  type P = NonNullable<OpenGameDto['players']>[number];
+  const seat = (over: Partial<P>): P => ({
+    firstName: 'Иван',
+    avatarUrl: null,
+    level: null,
+    isBooker: false,
+    isYou: false,
+    side: 'A',
+    participantId: null,
+    ...over,
+  });
+  const SIDED: OpenGameDto = {
+    ...GAME,
+    sides: { A: { taken: 1, free: 1 }, B: { taken: 1, free: 1 } },
+    players: [
+      seat({ isBooker: true, side: 'A' }),
+      seat({ firstName: 'Мария', side: 'B', participantId: 'p_maria', isYou: true }),
+    ],
+    viewer: { ...GAME.viewer!, isPlaying: true, bookingId: 'b1' },
+  };
+  const halfOf = (side: 'A' | 'B') =>
+    screen.getAllByTestId('game-side').find((el) => el.dataset.side === side)!;
+
+  it('draws each player on their half; a player switches theirs', async () => {
+    const calls = installFakeFetch(() => ok({ ...SIDED }));
+    const changed = jest.fn();
+    mount(<GameCard game={SIDED} signInHref="/login" onChanged={changed} />);
+
+    expect(within(halfOf('A')).getByText('Иван')).toBeInTheDocument();
+    expect(within(halfOf('B')).getByText(sd.you)).toBeInTheDocument();
+    expect(halfOf('A')).toHaveTextContent(sd.name.replace('{letter}', sd.letterA));
+    // A player is not offered the booker's menu.
+    expect(screen.queryByTestId('game-side-menu')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: sd.switch }));
+    await waitFor(() => expect(changed).toHaveBeenCalled());
+    const put = calls.find((c) => c.method === 'PUT')!;
+    expect(put.url).toBe('/api/v1/games/g1/side');
+    expect(put.body).toEqual({ side: 'A', participantId: 'p_maria' });
+  });
+
+  it('says so when the other half is full, and shows a refusal', async () => {
+    const full: OpenGameDto = { ...SIDED, sides: { A: { taken: 2, free: 0 }, B: SIDED.sides!.B } };
+    const { unmount } = mount(<GameCard game={full} signInHref="/login" />);
+    expect(screen.queryByRole('button', { name: sd.switch })).toBeNull();
+    expect(screen.getByText(sd.switchFull)).toBeInTheDocument();
+    unmount();
+
+    installFakeFetch(() => fail(409, 'SIDE_FULL'));
+    mount(<GameCard game={SIDED} signInHref="/login" />);
+    fireEvent.click(screen.getByRole('button', { name: sd.switch }));
+    expect(await screen.findByText(g.error.SIDE_FULL)).toBeInTheDocument();
+  });
+
+  it('the booker moves a player from a small menu', async () => {
+    const booker: OpenGameDto = {
+      ...SIDED,
+      players: [
+        seat({ isBooker: true, isYou: true, side: 'A' }),
+        seat({ firstName: 'Мария', side: 'B', participantId: 'p_maria' }),
+      ],
+      viewer: { ...SIDED.viewer!, isBooker: true },
+    };
+    const calls = installFakeFetch(() => ok(booker));
+    mount(<GameCard game={booker} signInHref="/login" />);
+
+    fireEvent.click(screen.getByRole('button', { name: sd.menu.replace('{name}', 'Мария') }));
+    fireEvent.click(
+      await screen.findByRole('menuitem', { name: sd.moveTo.replace('{letter}', sd.letterA) }),
+    );
+    await waitFor(() => expect(calls.some((c) => c.method === 'PUT')).toBe(true));
+    expect(calls.find((c) => c.method === 'PUT')!.body).toEqual({
+      side: 'A',
+      participantId: 'p_maria',
+    });
+  });
+
+  it('the ask offers the halves with room, a full one not at all', async () => {
+    const calls = installFakeFetch(() => ok(GAME));
+    const asking: OpenGameDto = {
+      ...GAME,
+      sides: { A: { taken: 2, free: 0 }, B: { taken: 0, free: 2 } },
+    };
+    mount(<GameCard game={asking} signInHref="/login" onChanged={jest.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: g.card.ask }));
+    const sides = await screen.findByTestId('ask-sides');
+    const a = within(sides).getByRole('radio', { name: /А/ });
+    const b = within(sides).getByRole('radio', { name: /Б/ });
+    expect(a).toBeDisabled();
+    // The one with more room is picked first.
+    expect(b).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(screen.getByRole('button', { name: g.ask.submit }));
+    await waitFor(() => expect(calls.some((c) => c.method === 'POST')).toBe(true));
+    expect(calls.find((c) => c.method === 'POST')!.body).toEqual({ side: 'B' });
+  });
+
+  it('nothing about sides on a game without them', () => {
+    installFakeFetch(() => ok(GAME));
+    mount(
+      <GameCard
+        game={{ ...GAME, players: [seat({ isBooker: true, side: null })] }}
+        signInHref="/login"
+      />,
+    );
+    expect(screen.queryByTestId('game-sides')).toBeNull();
+  });
+});
+
 describe('reporting a game’s note (#526)', () => {
   const r = messages.messaging.report;
 
@@ -233,6 +344,7 @@ describe('the booker’s requests', () => {
       levelMin: null,
       levelMax: null,
       note: null,
+      hasSides: false,
     },
     requests: [
       {

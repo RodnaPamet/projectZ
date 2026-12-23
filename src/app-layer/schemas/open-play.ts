@@ -42,6 +42,20 @@ export const askToJoinBodySchema = z
     note,
     /** A football game's free position (#750): `LineupMarker.slotId`. */
     slotId: z.string().min(1).max(64).nullish(),
+    /** The half asked for, on a game with sides (#796). Left out: either. */
+    side: z.enum(['A', 'B']).nullish(),
+  })
+  .strict();
+
+/**
+ * `PUT /games/{id}/side` (#796): put a player on a half. Without
+ * `participantId`, the caller; with it, the player on that place
+ * (`OpenGamePlayer.participantId`), which only the booker moves.
+ */
+export const moveSideBodySchema = z
+  .object({
+    side: z.enum(['A', 'B']),
+    participantId: z.string().min(1).max(64).nullish(),
   })
   .strict();
 

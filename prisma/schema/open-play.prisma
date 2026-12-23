@@ -37,6 +37,11 @@ model OpenGame {
   /// `participantId`: a conversation is the messaging module's.
   conversationId String? @unique
 
+  /// The booker's half (#796), as `booking_participant.side` is everybody
+  /// else's: the booker is not a participant row. Null is filled as theirs
+  /// is, the booker first: side A on a game where nobody has a side yet.
+  bookerSide LineupSide?
+
   /// When the booker last opened (or reopened) it.
   openedAt DateTime  @default(now()) @db.Timestamptz(3)
   /// Set when the booker closes it, or the booking is cancelled. Null: open.
@@ -96,6 +101,12 @@ model OpenGameRequest {
   /// there when it is still free. Null: any place.
   slotId String?
   slot   LineupSlot? @relation(fields: [slotId], references: [id], onDelete: SetNull)
+
+  /// The half asked for, on a game with sides (#796). Accepting puts the
+  /// player there when it still has room, and on the other half when not; the
+  /// booker can move them after. Null: either half (an old app build sends
+  /// none), and they go where there is more room.
+  side LineupSide?
 
   /// The `booking_participant` row this request put on the booking, while
   /// ACCEPTED. No foreign key: leaving or removal deletes the row, and the

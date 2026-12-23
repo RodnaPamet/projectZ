@@ -157,6 +157,9 @@ export const AUDIT_ACTIONS = {
   OPEN_PLAY_REQUESTED: 'OPEN_PLAY_REQUESTED',
   OPEN_PLAY_WITHDRAWN: 'OPEN_PLAY_WITHDRAWN',
   OPEN_PLAY_DECLINED: 'OPEN_PLAY_DECLINED',
+  /// Somebody's half of a game with sides changed (#796): a player switched
+  /// their own, or the booker moved one (or themselves); actor: who moved.
+  OPEN_GAME_SIDE_CHANGED: 'OPEN_GAME_SIDE_CHANGED',
   /// Staff recorded that a player who joined through open play did not come
   /// (#376, rule 2). The booking-level BOOKING_NO_SHOW is the booker's.
   BOOKING_PLAYER_NO_SHOW: 'BOOKING_PLAYER_NO_SHOW',

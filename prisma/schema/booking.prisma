@@ -192,6 +192,14 @@ model BookingParticipant {
   /// towards the booker's (`noShowStanding`).
   noShowAt DateTime? @db.Timestamptz(3)
 
+  /// Which half of the game they play on (#796, owner 2026-12-23): only on an
+  /// open game of a sport played in teams or pairs, for four or more players
+  /// (`src/lib/open-play/sides.ts`). Null: not chosen yet, or a game with no
+  /// sides. A null on a game with sides is read as the half with more room, in
+  /// the order people joined, and written down the next time anybody's side
+  /// changes (`src/app-layer/usecases/open-play-sides.ts`).
+  side LineupSide?
+
   booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 
   @@unique([bookingId, position])

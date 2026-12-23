@@ -55,9 +55,15 @@ export function BookingGame({ bookingId, seed }: { bookingId: string; seed: Book
   // Accepting or removing changes who plays: the players card re-reads too.
   const related = bookingPlayerReads(bookingId);
 
+  // The game's own card too: its halves (#796, `BookingSides`) gain the player.
+  const gameKey = view.game ? KEYS.game(view.game.id) : null;
+  const underBooking = keysUnder(KEYS.meBooking(bookingId));
   const answer = useV1Mutation<{ id: string; verb: 'accept' | 'decline' }, BookingGameDto>({
     url: ({ id, verb }) => V1.answerGameRequest(bookingId, id, verb),
-    related: { keys: keysUnder(KEYS.meBooking(bookingId)), infinite: related.infinite },
+    related: {
+      keys: (k) => underBooking(k) || (gameKey !== null && k === gameKey),
+      infinite: related.infinite,
+    },
   });
   const close = useV1Mutation<void, BookingGameDto>({
     url: () => V1.bookingGame(bookingId),

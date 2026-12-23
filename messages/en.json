@@ -4190,6 +4190,11 @@
       "SPOTS_UNAVAILABLE": "There aren't that many free spots.",
       "BOOKING_FULL": "There are no free spots.",
       "NOTE_TOO_LONG": "The note is too long.",
+      "SIDE_FULL": "That team is already full.",
+      "NO_SIDES": "This game has no teams.",
+      "NOT_BOOKER": "Only the organiser moves other players.",
+      "PLAYER_NOT_FOUND": "That player is no longer in the game.",
+      "BOOKING_PLAYERS_CLOSED": "The game has started. The teams can't change now.",
       "FAILED": "That didn't work. Try again."
     },
     "ask": {
@@ -4259,6 +4264,25 @@
       "noGame": "But looking for players didn't start. Start it from the booking.",
       "toBooking": "Go to the booking",
       "create": "Create game"
+    },
+    "sides": {
+      "heading": "Teams",
+      "name": "Team {letter}",
+      "letterA": "A",
+      "letterB": "B",
+      "count": "{taken} of {limit}",
+      "free": "{count, plural, one {# free spot} other {# free spots}}",
+      "you": "You",
+      "unnamed": "Player",
+      "switch": "Switch sides",
+      "switchFull": "The other team is full.",
+      "menu": "Actions for {name}",
+      "moveTo": "Move to team {letter}",
+      "moveFull": "Team {letter} is full",
+      "pick": "Which team do you want to play on?",
+      "pickOption": "Team {letter} · {count, plural, one {# spot} other {# spots}}",
+      "pickFull": "Team {letter} · full",
+      "pickHint": "The organiser may move you to keep the teams even."
     }
   },
   "coachProfile": {
