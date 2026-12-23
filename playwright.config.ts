@@ -123,6 +123,12 @@ export default defineConfig({
       // «Резултат» to a completed booking, «Резултати» to the club admin, and
       // the rated level beside a declared one.
       MODULE_RANKING: '1',
+      // Coaches (#377), before production switches it on (#570,
+      // docs/coaches.md): «Треньори» in a player's sidebar, a coach's «Профил
+      // на треньор», the club admin's «Треньори», and the coaches on a venue
+      // page. The coach journeys load their pages either way; this runs them,
+      // and every other spec, with the links people will see.
+      MODULE_COACHES: '1',
       FACEBOOK_CLIENT_ID: E2E_FACEBOOK_APP_ID,
       FACEBOOK_CLIENT_SECRET: E2E_FACEBOOK_APP_SECRET,
     },

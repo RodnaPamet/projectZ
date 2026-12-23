@@ -24,7 +24,10 @@ interface Fixtures {
   player: E2EPlayer;
   /** `page`, signed in as `player`. */
   playerPage: import('@playwright/test').Page;
-  /** A COACH account (#362): a player's sidebar until the coach module ships. */
+  /**
+   * A COACH account (#362): a player's sidebar, plus «Профил на треньор» with
+   * the coaches module on (as it is for the run).
+   */
   coach: E2EPlayer;
   /** `page`, signed in as `coach`. */
   coachPage: import('@playwright/test').Page;

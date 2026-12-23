@@ -36,6 +36,8 @@ const PAGES = [
   'photos',
   'players',
   'staff',
+  // The coaches module is on for the run (#570): who teaches at the club.
+  'coaches',
   'reports',
 ] as const;
 const COLLAPSE_KEY = `${UI_STORAGE_PREFIX}:sidebar-collapsed`;
@@ -204,6 +206,8 @@ test.describe('club admin shell — desktop', () => {
       bg.common.nav.photos,
       bg.common.nav.players,
       bg.common.nav.staff,
+      // The coaches module is on for the run (#570).
+      bg.common.nav.coaches,
       bg.common.nav.reports,
     ]);
     await pages.filter({ hasText: bg.common.nav.pricing }).click();
