@@ -1,13 +1,36 @@
 import type { PrismaClient } from '@prisma/client';
 
+import { logger } from '@/lib/observability/logger';
+
 import { AVATAR_KEY, avatarPrefix } from './keys';
 import type { MediaStorage } from './storage';
 
 /**
  * Deleting profile pictures' copies (#458): one account's, when it is deleted
- * (#370), and every copy no live account names, daily. Storage only, no image
- * library, so account deletion and the sweep load nothing heavy.
+ * (#370), the one a new picture or a removal replaced (#668), and every copy
+ * no live account names, daily. Storage only, no image library, so account
+ * deletion, the sweep and a moderator's removal load nothing heavy.
  */
+
+/**
+ * Delete pictures that no account names any more: the one a sign-in, an
+ * upload or a removal replaced. A failure is logged, and the daily sweep
+ * finds what is left.
+ */
+export async function deleteAvatarObjectsQuietly(
+  storage: MediaStorage,
+  keys: readonly string[],
+): Promise<void> {
+  if (keys.length === 0) return;
+  try {
+    await storage.deleteMany(keys);
+  } catch (error) {
+    logger.warn('profile picture: an old copy was not deleted', {
+      component: 'media',
+      error: error instanceof Error ? error.name : 'unknown',
+    });
+  }
+}
 
 /**
  * Every copy of one account's picture (account deletion, #370): returns how

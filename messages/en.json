@@ -2632,6 +2632,12 @@
         "noEmail": "The sender left no email and will not learn the decision.",
         "keep": "Keep the content",
         "removed": "Content removed"
+      },
+      "picture": {
+        "title": "Report of a player's picture",
+        "uploaded": "uploaded by the player",
+        "gone": "The picture is gone.",
+        "remove": "Remove the picture"
       }
     },
     "usage": {
@@ -3062,7 +3068,7 @@
       "prompt": "Add a name so other players recognise you on bookings.",
       "sheetTitle": "Your name",
       "sheetDescription": "This is how other players will see you.",
-      "hint": "Up to {max} characters. Your email and picture come from Google or Facebook.",
+      "hint": "Up to {max} characters. The email comes from Google or Facebook.",
       "save": "Save",
       "cancel": "Cancel",
       "error": {
@@ -3219,7 +3225,34 @@
         "cancel": "Cancel"
       }
     },
-    "settingsMetaTitle": "Settings"
+    "settingsMetaTitle": "Settings",
+    "picture": {
+      "label": "Picture",
+      "hint": "JPEG, PNG or WebP, up to 8 MB.",
+      "upload": "Upload",
+      "change": "Change",
+      "remove": "Remove",
+      "previewTitle": "Your new picture",
+      "previewDescription": "This is how other players will see it.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "removeConfirm": {
+        "title": "Remove your picture?",
+        "description": "Your initials will show until you upload a new picture.",
+        "yes": "Remove",
+        "no": "Cancel"
+      },
+      "error": {
+        "EMPTY": "The file is empty.",
+        "TOO_LARGE": "The picture is larger than {max} MB.",
+        "UNSUPPORTED_TYPE": "Choose a JPEG, PNG or WebP picture.",
+        "TOO_MANY_PIXELS": "The picture is too big. Choose a smaller one.",
+        "UNREADABLE": "The picture cannot be opened. Choose another one.",
+        "MEDIA_NOT_CONFIGURED": "Picture uploads are not switched on yet.",
+        "RATE_LIMITED": "You have uploaded many pictures. Try again in a while.",
+        "FAILED": "The picture was not saved. Try again."
+      }
+    }
   },
   "bookingInvite": {
     "yours": "This is your booking: the invite is for other players.",
@@ -3904,7 +3937,8 @@
       "reportMessage": "Report",
       "blockFailed": "That did not work. Please try again.",
       "gameTitle": "Game at {venue}",
-      "gameSubtitle": "{sport} · {when} · {count, plural, one {# player} other {# players}}"
+      "gameSubtitle": "{sport} · {when} · {count, plural, one {# player} other {# players}}",
+      "reportPicture": "Report picture"
     },
     "start": {
       "write": "Message",
@@ -3953,7 +3987,8 @@
       "sent": "Thank you. Moderators will review your report.",
       "failed": "The report was not sent. Please try again.",
       "titleReview": "Report a review",
-      "illegal": "Think it is illegal? <link>Report illegal content</link>."
+      "illegal": "Think it is illegal? <link>Report illegal content</link>.",
+      "titlePicture": "Report a picture"
     },
     "lineupShare": "The lineup for the game, {format} v {format}"
   },

@@ -493,13 +493,16 @@ describe('GET /api/v1/me/export (#370)', () => {
       'coach',
       'assistant',
     ]);
-    expect(json.version).toBe(17);
+    expect(json.version).toBe(18);
     expect(json.profile).toMatchObject({
       id: player.userId,
       name: 'Мария Иванова',
       phone: '+359888000111',
       phoneConfirmedAt: '2026-10-20T09:00:00.000Z',
       avatarUrl: `https://media.playerz.test/avatars/${player.userId}/google-${'b'.repeat(32)}.webp`,
+      // Where it came from, and whether the person chose their own (#668).
+      avatarSource: 'google',
+      pictureChosenAt: null,
       accountKind: 'PLAYER',
       sports: [{ sport: 'TENNIS', level: 3 }],
       // The terms the account accepted, and when (#462).

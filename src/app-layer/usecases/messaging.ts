@@ -437,6 +437,7 @@ function counterpartOf(
       startTs: game?.startTs ?? '',
       endTs: game?.endTs ?? '',
       timezone: game?.timezone ?? 'Europe/Sofia',
+      logoUrl: game?.logoUrl ?? null,
       members: c.participants.filter((p) => p.role === 'MEMBER' && p.leftAt === null).length,
     };
   }

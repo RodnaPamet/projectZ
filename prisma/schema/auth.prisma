@@ -151,7 +151,16 @@ model User {
   /// the next Apple sign-in finds the account by it. Cleared when the account
   /// is deleted (CHECK app_user_deleted_has_no_apple_subject).
   appleSubject    String?   @unique
+  /// Our copy of the profile picture (#458): an object KEY in the media
+  /// bucket, never a URL (src/lib/media/avatar-url.ts). A sign-in provider's
+  /// picture copied at sign-in, or one the person uploaded (#668).
   avatarUrl       String?
+  /// Set when the picture became the person's own choice (#668): they
+  /// uploaded one, or removed it, or a moderator removed a reported one. From
+  /// then on no Google or Facebook sign-in copies the provider's picture
+  /// again, so a removed picture stays removed. Null: sign-in keeps copying
+  /// it, as before. Cleared when the account is deleted.
+  providerPictureOffAt DateTime? @db.Timestamptz(3)
   locale          Locale    @default(bg)
 
   /// Which emails this person wants (#367, Q22). The bell always gets

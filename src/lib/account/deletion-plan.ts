@@ -107,7 +107,14 @@ export const DELETION_PLAN: readonly DeletionPlanEntry[] = [
     field: 'avatarUrl',
     action: 'anonymise',
     reason:
-      'Set to null. It names our copy of the sign-in provider’s picture (#458), and that object is deleted from media storage too: see DELETION_MEDIA.',
+      'Set to null. It names our copy of the sign-in provider’s picture (#458), or the picture the person uploaded (#668), and that object is deleted from media storage too: see DELETION_MEDIA.',
+  },
+  {
+    model: 'User',
+    field: 'providerPictureOffAt',
+    action: 'anonymise',
+    reason:
+      'Set to null: when the person uploaded or removed a picture themselves, or a moderator removed one (#668), so that sign-in stopped copying the provider’s picture. Nothing to keep once there is no person.',
   },
   {
     model: 'User',
@@ -1016,7 +1023,7 @@ export const DELETION_MEDIA: readonly {
     prefix: 'avatars/{userId}/',
     action: 'delete',
     reason:
-      'Every copy of the profile picture, deleted once the deletion has committed (purgeAccountMedia, from /me/profile and from scripts/delete-account.ts alike). ' +
+      'Every copy of the profile picture, the provider’s and any the person uploaded (#668), deleted once the deletion has committed (purgeAccountMedia, from /me/profile and from scripts/delete-account.ts alike). ' +
       'Storage is not part of the transaction: a failure is logged, and the daily media sweep deletes every copy a deleted account still has.',
   },
 ];

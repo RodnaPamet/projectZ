@@ -328,6 +328,8 @@ export const V1 = {
    * `<a download>` href, not an SWR key, because the browser saves it.
    */
   exportMyData: () => `${BASE}/me/export`,
+  /** `PUT` multipart `file`, or `DELETE`: the caller's own profile picture (#668). */
+  myAvatar: () => `${BASE}/me/avatar`,
   /** `PUT { bio, qualifications, sports }`: a coach's own profile (#545). */
   coachProfile: () => `${BASE}/me/coach-profile`,
   /** `PUT` multipart `file`, or `DELETE`: the coach's uploaded certificate. */
@@ -522,6 +524,8 @@ export const V1 = {
     `${inboxBase(side)}/messages/${seg(messageId)}/report`,
   reportConversation: (side: InboxSide, id: string) =>
     `${inboxBase(side)}/conversations/${seg(id)}/report`,
+  /** Report a player's profile picture (#668): `{ reason, details? }`. */
+  reportPlayerAvatar: (playerId: string) => `${BASE}/players/${seg(playerId)}/avatar/report`,
   /** A moderator decides a reported message or conversation. */
   resolveMessageCase: (caseId: string) =>
     `${BASE}/platform/moderation/message-cases/${seg(caseId)}/resolve`,
