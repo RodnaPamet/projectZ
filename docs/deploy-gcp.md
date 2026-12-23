@@ -154,6 +154,15 @@ production packages works there). CI's trivy job also starts the image it
 builds and waits for `/api/health`, so a runtime package left in
 devDependencies fails the PR, not production.
 
+`.dockerignore` keeps the build context to the source the build reads: no
+`.env*` (the box's env lives in `/opt/playerz/.env`, outside the clone, and
+reaches containers through `--env-file`, never the image), no `node_modules`,
+`.next`, `.git`, tests, docs or test reports. It keeps all of `scripts/` for
+the prebuild and for playerz-migrator. A file the build or a runbook script
+starts reading from somewhere new has to be let through there first;
+`tests/guardrails/dockerignore.test.ts` fails for a secret that is sent or a
+path the Dockerfile copies that is not.
+
 Measured locally on 2026-12-23 (linux/arm64): the runtime image went from 2.23
 to 1.99 GB, node_modules from 1.4 to 1.2 GB, 735 packages fewer, jest, jsdom
 and parse5 gone. The rest is production: next with its SWC binaries, the
