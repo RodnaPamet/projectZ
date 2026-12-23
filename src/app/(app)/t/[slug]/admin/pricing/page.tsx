@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { clubOnlineBookingCap } from '@/app-layer/usecases/booking-rules';
+import { clubPlaceNouns } from '@/app-layer/usecases/club-nouns';
 import { loadPricingScreen } from '@/app-layer/usecases/pricing-rules';
 import { clubAdminCrumbs } from '@/components/layout/crumbs';
 import { PageBreadcrumbs } from '@/components/layout/PageBreadcrumbs';
@@ -99,7 +100,14 @@ export default async function PricingPage({ params }: { params: Promise<{ slug: 
     minBookingMinutes: c.minBookingMinutes,
   }));
 
-  const tNav = await getTranslations('common.nav');
+  // No court in use: «Първо добавете писта» at a karting club, by what it has
+  // (its suspended or archived courts) or the sports it is known to offer
+  // (#724); neutral only when nothing is known.
+  const [tNav, clubNouns] = await Promise.all([
+    getTranslations('common.nav'),
+    // Request-cached: the admin layout's nav asked already.
+    clubPlaceNouns(ctx.tenantId),
+  ]);
 
   return (
     <section>
@@ -113,7 +121,7 @@ export default async function PricingPage({ params }: { params: Promise<{ slug: 
 
       {bookingCap !== null && <OnlineBookingCapForm slug={slug} limit={bookingCap} />}
 
-      <PricingBoard slug={slug} courts={options} rulesByCourt={byCourt} />
+      <PricingBoard slug={slug} courts={options} rulesByCourt={byCourt} clubNouns={clubNouns} />
     </section>
   );
 }

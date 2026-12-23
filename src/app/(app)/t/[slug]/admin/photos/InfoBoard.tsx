@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { Caption, Heading } from '@/components/ui/typography';
+import { allSports } from '@/lib/sports/registry';
 import {
   HOURS_STEP_MINUTES,
   VENUE_AMENITIES,
@@ -21,12 +22,21 @@ import {
   type OpeningDay,
 } from '@/lib/venues/facilities';
 
-import { saveClubDescriptionAction, saveVenueInfoAction, type InfoActionResult } from './actions';
+import {
+  saveClubDescriptionAction,
+  saveClubSportsAction,
+  saveVenueInfoAction,
+  type InfoActionResult,
+} from './actions';
+
+/** Every sport, in the order the court form lists them. */
+const SPORT_KEYS: readonly string[] = allSports().map((s) => s.key);
 
 /**
  * «Информация» (#530): what the club says about itself and about each venue
- * on their public pages. One card for the club, one per venue; each saves on
- * its own, through an action that authorises itself (`admin.venue_manage`).
+ * on their public pages, and the sports it offers (#724). One card for the
+ * club's text, one for its sports, one per venue; each saves on its own,
+ * through an action that authorises itself (`admin.venue_manage`).
  *
  * A venue's card also carries its opening hours and amenities (#667): a row
  * per day, Monday first, switched on for a day it opens with its from–to; and
@@ -60,6 +70,7 @@ export function InfoBoard({
         {t('title')}
       </Heading>
       <ClubCard slug={slug} description={info.description} max={maxDescription} />
+      <SportsCard slug={slug} sports={info.sports} />
       {info.venues.map((v) => (
         <VenueCard key={v.id} slug={slug} venue={v} max={maxDescription} />
       ))}
@@ -115,6 +126,58 @@ function ClubCard({
             maxLength={max}
           />
         </FormField>
+        <Outcome state={state} pending={pending} />
+        <div>
+          <Button type="submit" variant="secondary" loading={pending}>
+            {t('save')}
+          </Button>
+        </div>
+      </form>
+    </Card>
+  );
+}
+
+/**
+ * The club's sports (#724): a checkbox per sport, posted as one `sports` entry
+ * each, as the pricing screen's days are. Its admin names the club's places
+ * by them until it has a court (`clubPlaceNouns`); none chosen is refused.
+ */
+function SportsCard({ slug, sports }: { slug: string; sports: readonly string[] }) {
+  const t = useTranslations('admin.photos.info');
+  const tSport = useTranslations('sports');
+  const ids = useId();
+  const [chosen, setChosen] = useState<readonly string[]>(sports);
+  const [state, save, pending] = useActionState(saveClubSportsAction.bind(null, slug), null);
+
+  const toggle = (key: string, on: boolean) =>
+    setChosen((now) => SPORT_KEYS.filter((k) => (k === key ? on : now.includes(k))));
+
+  return (
+    <Card density="compact" elevation="flat" className="bg-bg-default" data-info-sports>
+      <form action={save} className="gap-compact grid">
+        <fieldset className="min-w-0">
+          <legend className="text-content-emphasis text-sm leading-none font-medium tracking-[-0.005em]">
+            {t('sports.label')}
+          </legend>
+          <p className="text-content-muted mt-1.5 text-sm">{t('sports.hint')}</p>
+          <div className="gap-tight mt-3 grid grid-cols-2 sm:grid-cols-3">
+            {SPORT_KEYS.map((key) => (
+              <div key={key} className="flex min-w-0 items-center gap-2">
+                <Checkbox
+                  id={`${ids}-${key}`}
+                  checked={chosen.includes(key)}
+                  onCheckedChange={(on) => toggle(key, on === true)}
+                />
+                <Label htmlFor={`${ids}-${key}`} className="min-w-0 py-1.5 leading-tight">
+                  {tSport(key)}
+                </Label>
+              </div>
+            ))}
+          </div>
+        </fieldset>
+        {chosen.map((key) => (
+          <input key={key} type="hidden" name="sports" value={key} />
+        ))}
         <Outcome state={state} pending={pending} />
         <div>
           <Button type="submit" variant="secondary" loading={pending}>

@@ -132,6 +132,25 @@ describe('CourtForm', () => {
       screen.getByRole('combobox', { name: `${c.field.sport}, ${bg.sports.FOOTBALL}` }),
     ).toBeInTheDocument();
   });
+
+  it('a club with nothing yet starts on its own sport, the first the form offers (#724)', () => {
+    // A karting club its screen told to add a track gets a karting track, not
+    // a padel court: FOOTBALL, a FIELD, is not made here and is passed over.
+    const { container } = render(
+      withIntl(<CourtForm slug="club" venues={VENUES} clubSports={['FOOTBALL', 'KARTING']} />),
+    );
+    expect(hidden(container.querySelector('form')!, 'sport')).toBe('KARTING');
+    expect(
+      screen.getByRole('combobox', { name: `${c.field.sport}, ${bg.sports.KARTING}` }),
+    ).toBeInTheDocument();
+  });
+
+  it('a club known by none of the sports it offers starts on padel, as before', () => {
+    const { container } = render(
+      withIntl(<CourtForm slug="club" venues={VENUES} clubSports={['FOOTBALL']} />),
+    );
+    expect(hidden(container.querySelector('form')!, 'sport')).toBe('PADEL');
+  });
 });
 
 describe('archive, optimistically', () => {

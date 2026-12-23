@@ -31,9 +31,17 @@ opening hours, would end up as the price or hours of every club.
 | How many upcoming online bookings one player may hold at once (1–50; the app's default is 3)           | `club.maxUpcomingOnlineBookings` |
 | The club fee: % of the court price on played online bookings (0–30, two decimals; optional, default 0) | `club.feePercent`                |
 | The first day the fee is charged, `YYYY-MM-DD` at the club (optional; default today + 2 months)        | `club.feeStartsOn`               |
+| The sports the club offers (optional; default the sports of its courts)                                | `club.sports`                    |
 
 The owner's email is the one thing worth checking twice. See
 [§5](#5-how-the-owner-gets-in).
+
+The sports (#724) are how the club's admin names its places before it has a
+court: «Писти» for karting, «Игрища» for football. Left out, they are the
+sports of the courts in the spec; on a re-run the club keeps its own and gains
+any new court's sport. Stated, they must include every court's sport, and on
+an existing club a different list needs `--update`. The club's owner or
+manager can change them later under «Снимки и информация».
 
 The fee (#372) is the pilot deal with this club. Bookings played before
 `feeStartsOn` are on the club's statement at 0: the free period. Left out on a
@@ -150,7 +158,8 @@ a 5-a-side pitch at a venue with a Monday lunch break. Copy it.
     "cancellationCutoffHours": 24,
     "maxUpcomingOnlineBookings": 3,
     "feePercent": "10",                          // optional, default 0
-    "feeStartsOn": "2027-01-01"                  // optional, default today + 2 months
+    "feeStartsOn": "2027-01-01",                 // optional, default today + 2 months
+    "sports": ["PADEL", "TENNIS", "FOOTBALL5"]   // optional, default its courts' sports
   },
   "venues": [
     {

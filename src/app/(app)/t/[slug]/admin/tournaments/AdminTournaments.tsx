@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import type { TournamentDto } from '@/app/api/v1/_lib/tournament-dto';
@@ -21,6 +21,8 @@ import { Caption, Heading } from '@/components/ui/typography';
 import { KEYS, V1 } from '@/lib/data/keys';
 import { useV1Mutation } from '@/lib/data/use-v1-mutation';
 import { useV1SWR } from '@/lib/data/use-v1-swr';
+import { nounMessage } from '@/lib/sports/noun-list';
+import type { ResourceNouns } from '@/lib/sports/resource-kinds';
 
 import { TournamentForm, type TournamentFormValue } from './TournamentForm';
 
@@ -31,6 +33,7 @@ export function AdminTournaments({
   venues,
   onlineFees,
   paymentsOpen,
+  clubNouns = null,
 }: {
   slug: string;
   seed: TournamentDto[];
@@ -44,8 +47,16 @@ export function AdminTournaments({
   onlineFees: boolean;
   /** Whether this server can take payments at all: it has a Stripe key (#651). */
   paymentsOpen?: boolean;
+  /**
+   * What the club has or offers, for the notice while it has no venue to play
+   * at (#724): «…обект с писти» at a karting club, neutral when nothing is
+   * known (`clubPlaceNouns`).
+   */
+  clubNouns?: ResourceNouns | null;
 }) {
   const t = useTranslations('admin.tournaments');
+  const tNouns = useTranslations('nouns');
+  const locale = useLocale();
   const tT = useTranslations('tournaments');
   const l = useTournamentLabels();
   const router = useRouter();
@@ -77,7 +88,9 @@ export function AdminTournaments({
   return (
     <div className="gap-section flex flex-col">
       {venues.length === 0 ? (
-        <InlineNotice variant="info">{t('noVenues')}</InlineNotice>
+        <InlineNotice variant="info">
+          {nounMessage(t, tNouns, locale, clubNouns, 'noVenues')}
+        </InlineNotice>
       ) : (
         <Button
           type="button"

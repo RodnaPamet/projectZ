@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { startTransition, useActionState, useId, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Heading } from '@/components/ui/typography';
+import { nounMessage } from '@/lib/sports/noun-list';
+import type { ResourceNouns } from '@/lib/sports/resource-kinds';
 
 import {
   answerCoachRequestAction,
@@ -41,6 +43,12 @@ export interface ClubCoachRow {
   cancelCutoffHours: number;
   hours: Array<{ dayOfWeek: number; open: string; close: string }>;
   missing: string[];
+  /**
+   * What a place for this coach's sports is called (#724), for «В обекта няма
+   * игрище …» when the venue has none in use: null when the card lists no
+   * sport, which reads neutral.
+   */
+  nouns: ResourceNouns | null;
 }
 
 /**
@@ -174,6 +182,8 @@ function CoachCard({
   const t = useTranslations('admin.coaches');
   const tSports = useTranslations('sports');
   const tDay = useTranslations('common.calendar.weekdayShort');
+  const tNouns = useTranslations('nouns');
+  const locale = useLocale();
   const format = useFormatter();
 
   const money = (cents: number) =>
@@ -275,7 +285,9 @@ function CoachCard({
             </div>
             {coach.missing.length > 0 ? (
               <p className="text-content-muted" data-testid="club-coach-missing">
-                {coach.missing.includes('courts') ? t('missingCourts') : t('missing')}
+                {coach.missing.includes('courts')
+                  ? nounMessage(t, tNouns, locale, coach.nouns, 'missingCourts')
+                  : t('missing')}
               </p>
             ) : null}
           </>

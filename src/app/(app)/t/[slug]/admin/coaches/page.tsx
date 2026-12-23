@@ -5,6 +5,7 @@ import { listClubCoaches } from '@/app-layer/usecases/coach-links';
 import { clubAdminCrumbs } from '@/components/layout/crumbs';
 import { PageBreadcrumbs } from '@/components/layout/PageBreadcrumbs';
 import { resolveTenantPageContext } from '@/lib/auth/page-context';
+import { sportNouns } from '@/lib/sports/resources';
 
 import { CoachesBoard, type ClubCoachRow } from './CoachesBoard';
 
@@ -55,6 +56,9 @@ export default async function ClubCoachesPage({ params }: { params: Promise<{ sl
     cancelCutoffHours: c.cancelCutoffHours,
     hours: c.hours,
     missing: c.missing,
+    // «В обекта няма игрище …» for a football coach (#724): the coach's own
+    // sports, as a new place for each would read.
+    nouns: sportNouns(c.coach.sports.map((s) => s.sport)),
   }));
 
   return (

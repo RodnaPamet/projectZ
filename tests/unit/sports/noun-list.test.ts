@@ -115,4 +115,30 @@ describe('nounMessage, the admin copy of #724', () => {
       'Изберете корт или зала, начало и продължителност от поне 15 минути.',
     );
   });
+  it('no list at all reads the neutral wording; a known sport its noun (#724)', () => {
+    const courts = ns('admin.courts');
+    expect(nounMessage(courts, words(bg), 'bg', null, 'empty.title')).toBe(
+      'Още няма места за игра',
+    );
+    expect(nounMessage(courts, words(bg), 'bg', 'track', 'empty.title')).toBe('Още няма писти');
+    expect(nounMessage(courts, words(bg), 'bg', 'court', 'empty.title')).toBe('Още няма кортове');
+    expect(nounMessage(courts, words(bg), 'bg', 'courtTable', 'empty.description')).toBe(
+      'Добавете корт или маса, за да започнете да приемате резервации.',
+    );
+    const pricing = ns('admin.pricing');
+    expect(nounMessage(pricing, words(bg), 'bg', 'pitch', 'noCourts.description')).toBe(
+      'Цените се задават за всяко игрище поотделно.',
+    );
+    expect(nounMessage(pricing, words(bg), 'bg', null, 'noCourts.title')).toBe(
+      'Първо добавете място за игра',
+    );
+    const tournaments = ns('admin.tournaments');
+    expect(nounMessage(tournaments, words(bg), 'bg', 'hall', 'noVenues')).toBe(
+      'Първо добавете обект със зали: турнирът се играе в него.',
+    );
+    const enCourts = translate(en.admin.courts as unknown as Record<string, unknown>);
+    expect(
+      nounMessage(enCourts, words(en as unknown as Catalogue), 'en', 'pitchTrack', 'needVenue'),
+    ).toBe('Add a venue first. Pitches and tracks are added to a venue.');
+  });
 });

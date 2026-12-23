@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
+import { clubPlaceNouns } from '@/app-layer/usecases/club-nouns';
 import {
   clubTakesOnlineFees,
   clubVenuesForTournaments,
@@ -35,12 +36,15 @@ export default async function TournamentsPage({ params }: { params: Promise<{ sl
   const { ctx } = resolved;
   if (!ctx.permissions.includes('bookings.view_all')) notFound();
 
-  const [t, tNav, items, venues, onlineFees] = await Promise.all([
+  const [t, tNav, items, venues, onlineFees, clubNouns] = await Promise.all([
     getTranslations('admin.tournaments'),
     getTranslations('common.nav'),
     listClubTournaments(ctx.tenantId),
     clubVenuesForTournaments(ctx.tenantId),
     clubTakesOnlineFees(ctx.tenantId),
+    // For «Първо добавете обект с писти» (#724). Request-cached: the admin
+    // layout's nav asked already.
+    clubPlaceNouns(ctx.tenantId),
   ]);
 
   return (
@@ -57,6 +61,7 @@ export default async function TournamentsPage({ params }: { params: Promise<{ sl
           venues={venues}
           onlineFees={onlineFees}
           paymentsOpen={stripeConfigured()}
+          clubNouns={clubNouns}
         />
       </ViewerScope>
     </section>

@@ -76,16 +76,22 @@ export function nounListValues(
  * A message about the resources a list holds: for one noun, that noun's own
  * wording (`key` for the court, `<noun>.key` for any other); for several,
  * `several.key`, its slot filled.
+ *
+ * With no list at all (`null`), `neutral.key`: a club with no resource whose
+ * sports are not known anywhere either (`clubPlaceNouns`, #724), which no noun
+ * is true of yet («Още няма места за игра»). Only the messages a club can read
+ * before it has a resource have that wording.
  */
 export function nounMessage(
   t: AnyT,
   tNouns: AnyT,
   locale: string,
-  list: ResourceNouns,
+  list: ResourceNouns | null,
   key: string,
   values: Record<string, string | number> = {},
 ): string {
   const say = t as unknown as Translate;
+  if (list === null) return say(`neutral.${key}`, values);
   const held = nounsOf(list);
   if (held.length === 1) return say(held[0] === 'court' ? key : `${held[0]}.${key}`, values);
   return say(`several.${key}`, { ...values, ...nounListValues(tNouns, locale, held) });

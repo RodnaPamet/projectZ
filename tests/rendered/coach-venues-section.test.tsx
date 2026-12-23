@@ -65,14 +65,14 @@ const refuse = (status: number, code: string, details?: unknown): FakeAnswer => 
   body: { error: { code, message: code, requestId: 'r', ...(details ? { details } : {}) } },
 });
 
-function mount(seed: CoachLinksView, timeOff: TimeOffItem[] = []) {
+function mount(seed: CoachLinksView, timeOff: TimeOffItem[] = [], missingCourts?: string) {
   return render(
     withIntl(
       <DataProvider>
         <SWRConfig value={{ provider: () => new Map() }}>
           <TooltipProvider>
             <ViewerScope viewerId="usr_coach">
-              <CoachVenuesSection seed={seed} timeOffSeed={timeOff} />
+              <CoachVenuesSection seed={seed} timeOffSeed={timeOff} missingCourts={missingCourts} />
             </ViewerScope>
           </TooltipProvider>
         </SWRConfig>
@@ -142,6 +142,20 @@ describe('the list', () => {
 
     expect(within(ended!).getByTestId('coach-venue-again')).toBeEnabled();
     expect(within(ended!).queryByTestId('coach-venue-end')).toBeNull();
+  });
+
+  it('a venue with no place for the coach is named by their sports, the page words it (#724)', () => {
+    installFakeFetch(() => ok(view([])));
+    const pitch = 'В този обект няма игрище в употреба за спортовете, които преподавате.';
+    const { unmount } = mount(view([link({ missing: ['courts'] })]), [], pitch);
+    expect(screen.getByTestId('coach-venue-missing')).toHaveTextContent(pitch);
+    unmount();
+    // Not worded by the page: the neutral wording, never «корт».
+    mount(view([link({ missing: ['courts'] })]));
+    expect(screen.getByTestId('coach-venue-missing')).toHaveTextContent(
+      (messages as unknown as { coachVenues: { neutral: { missingCourts: string } } }).coachVenues
+        .neutral.missingCourts,
+    );
   });
 
   it('taking a request back sends one DELETE and shows what the server answers', async () => {

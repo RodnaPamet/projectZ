@@ -22,7 +22,7 @@ import { cn } from '@/lib/cn';
 import { V1 } from '@/lib/data/keys';
 import { useV1Mutation } from '@/lib/data/use-v1-mutation';
 import { nounMessage } from '@/lib/sports/noun-list';
-import { combineNouns, type ResourceNoun } from '@/lib/sports/resource-kinds';
+import { combineNouns, type ResourceNoun, type ResourceNouns } from '@/lib/sports/resource-kinds';
 
 import { markNoShowAction } from './actions';
 import type { DeskCancelRequest } from './DeskBookingDetails';
@@ -211,8 +211,15 @@ export function DayGrid({
   requestedDay,
   day,
   ranking = false,
+  clubNouns = null,
 }: {
   slug: string;
+  /**
+   * What the club has or offers, for the notice while it has no court in use
+   * (#724): «Първо добавете писта» at a karting club, neutral when nothing is
+   * known (`clubPlaceNouns`).
+   */
+  clubNouns?: ResourceNouns | null;
   /** The ranking module is on (#575): a completed booking's sheet takes its result. */
   ranking?: boolean;
   /** The URL's `?day=` as given, or null for the club's today. */
@@ -471,7 +478,7 @@ export function DayGrid({
       )}
 
       {courts.length === 0 ? (
-        <Caption data-perf-ready>{t('noCourts')}</Caption>
+        <Caption data-perf-ready>{nounMessage(t, tNouns, locale, clubNouns, 'noCourts')}</Caption>
       ) : (
         // Horizontal scroll rather than a reflow: a club with eight courts on
         // a phone wants to swipe across a diary it recognises, not read eight

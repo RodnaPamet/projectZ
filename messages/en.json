@@ -919,8 +919,8 @@
       "subtitle": "The club's courts, their pricing and capacity.",
       "truncated": "Showing the first {limit} courts. This club has more.",
       "empty": {
-        "title": "No places to play yet",
-        "description": "Add the first one to start taking bookings."
+        "title": "No courts yet",
+        "description": "Add the first court to start taking bookings."
       },
       "capacity": "{count, plural, one {# player} other {# players}}",
       "field": {
@@ -955,7 +955,7 @@
         "SUSPENDED": "Suspended",
         "CLOSED": "Closed"
       },
-      "needVenue": "Add a venue first. Places to play are added to a venue.",
+      "needVenue": "Add a venue first. Courts are added to a venue.",
       "action": {
         "add": "Add court",
         "edit": "Edit",
@@ -990,7 +990,12 @@
           "confirm": "{count, plural, one {This track has # upcoming booking. Archiving does not cancel it. Continue?} other {This track has # upcoming bookings. Archiving does not cancel them. Continue?}}",
           "title": "Archive this track?",
           "failed": "The track's status was not changed. Try again."
-        }
+        },
+        "empty": {
+          "title": "No tracks yet",
+          "description": "Add the first track to start taking bookings."
+        },
+        "needVenue": "Add a venue first. Tracks are added to a venue."
       },
       "pitch": {
         "metaTitle": "Pitches",
@@ -1013,7 +1018,12 @@
           "confirm": "{count, plural, one {This pitch has # upcoming booking. Archiving does not cancel it. Continue?} other {This pitch has # upcoming bookings. Archiving does not cancel them. Continue?}}",
           "title": "Archive this pitch?",
           "failed": "The pitch's status was not changed. Try again."
-        }
+        },
+        "empty": {
+          "title": "No pitches yet",
+          "description": "Add the first pitch to start taking bookings."
+        },
+        "needVenue": "Add a venue first. Pitches are added to a venue."
       },
       "table": {
         "metaTitle": "Tables",
@@ -1036,7 +1046,12 @@
           "confirm": "{count, plural, one {This table has # upcoming booking. Archiving does not cancel it. Continue?} other {This table has # upcoming bookings. Archiving does not cancel them. Continue?}}",
           "title": "Archive this table?",
           "failed": "The table's status was not changed. Try again."
-        }
+        },
+        "empty": {
+          "title": "No tables yet",
+          "description": "Add the first table to start taking bookings."
+        },
+        "needVenue": "Add a venue first. Tables are added to a venue."
       },
       "hall": {
         "metaTitle": "Halls",
@@ -1059,7 +1074,12 @@
           "confirm": "{count, plural, one {This hall has # upcoming booking. Archiving does not cancel it. Continue?} other {This hall has # upcoming bookings. Archiving does not cancel them. Continue?}}",
           "title": "Archive this hall?",
           "failed": "The hall's status was not changed. Try again."
-        }
+        },
+        "empty": {
+          "title": "No halls yet",
+          "description": "Add the first hall to start taking bookings."
+        },
+        "needVenue": "Add a venue first. Halls are added to a venue."
       },
       "several": {
         "metaTitle": "{Nouns}",
@@ -1068,7 +1088,12 @@
         "truncated": "Showing the first {limit} ({nouns}). This club has more.",
         "action": {
           "add": "Add a {anyNoun}"
-        }
+        },
+        "empty": {
+          "title": "No {nouns} yet",
+          "description": "Add a {anyNoun} to start taking bookings."
+        },
+        "needVenue": "Add a venue first. {Nouns} are added to a venue."
       },
       "plan": {
         "open": "Plan of {venue}",
@@ -1154,7 +1179,19 @@
           "confirm": "{count, plural, one {This route has # upcoming booking. Archiving does not cancel it. Continue?} other {This route has # upcoming bookings. Archiving does not cancel them. Continue?}}",
           "title": "Archive this route?",
           "failed": "The route's status was not changed. Try again."
-        }
+        },
+        "empty": {
+          "title": "No routes yet",
+          "description": "Add the first route to start taking bookings."
+        },
+        "needVenue": "Add a venue first. Routes are added to a venue."
+      },
+      "neutral": {
+        "empty": {
+          "title": "No places to play yet",
+          "description": "Add the first one to start taking bookings."
+        },
+        "needVenue": "Add a venue first. Places to play are added to a venue."
       }
     },
     "onlineShare": {
@@ -1182,8 +1219,8 @@
         "description": "Without rules every booking is charged at the base price."
       },
       "noCourts": {
-        "title": "Add a place to play first",
-        "description": "Pricing rules are set for each place to play on its own."
+        "title": "Add a court first",
+        "description": "Pricing rules are set for each court on its own."
       },
       "condition": {
         "always": "Always",
@@ -1252,6 +1289,10 @@
         },
         "empty": {
           "title": "No rules for this track"
+        },
+        "noCourts": {
+          "title": "Add a track first",
+          "description": "Pricing rules are set for each track on its own."
         }
       },
       "pitch": {
@@ -1260,6 +1301,10 @@
         },
         "empty": {
           "title": "No rules for this pitch"
+        },
+        "noCourts": {
+          "title": "Add a pitch first",
+          "description": "Pricing rules are set for each pitch on its own."
         }
       },
       "table": {
@@ -1268,6 +1313,10 @@
         },
         "empty": {
           "title": "No rules for this table"
+        },
+        "noCourts": {
+          "title": "Add a table first",
+          "description": "Pricing rules are set for each table on its own."
         }
       },
       "hall": {
@@ -1276,11 +1325,19 @@
         },
         "empty": {
           "title": "No rules for this hall"
+        },
+        "noCourts": {
+          "title": "Add a hall first",
+          "description": "Pricing rules are set for each hall on its own."
         }
       },
       "several": {
         "field": {
           "court": "{AnyNoun}"
+        },
+        "noCourts": {
+          "title": "Add a {anyNoun} first",
+          "description": "Pricing rules are set for each {anyNoun} on its own."
         }
       },
       "route": {
@@ -1289,6 +1346,16 @@
         },
         "empty": {
           "title": "No rules for this route"
+        },
+        "noCourts": {
+          "title": "Add a route first",
+          "description": "Pricing rules are set for each route on its own."
+        }
+      },
+      "neutral": {
+        "noCourts": {
+          "title": "Add a place to play first",
+          "description": "Pricing rules are set for each place to play on its own."
         }
       }
     },
@@ -1442,7 +1509,7 @@
       },
       "expiresAt": "expires {time}",
       "emptyDay": "No bookings on {day}.",
-      "noCourts": "Add a place to play first — the calendar has a column for each one.",
+      "noCourts": "Add a court first — the calendar has a column for each one.",
       "guest": "Guest",
       "unknownPlayer": "Unknown player",
       "tz": {
@@ -1607,14 +1674,16 @@
         "scroll": {
           "hint": "{count} tracks: scroll sideways or pick a track.",
           "jumpTo": "Show track"
-        }
+        },
+        "noCourts": "Add a track first — the calendar has a column for each one."
       },
       "pitch": {
         "subtitle": "One day, every pitch. Times are on the club's clock.",
         "scroll": {
           "hint": "{count} pitches: scroll sideways or pick a pitch.",
           "jumpTo": "Show pitch"
-        }
+        },
+        "noCourts": "Add a pitch first — the calendar has a column for each one."
       },
       "players": {
         "more": "+{count}",
@@ -1727,28 +1796,35 @@
         "scroll": {
           "hint": "{count} tables: scroll sideways or pick a table.",
           "jumpTo": "Show table"
-        }
+        },
+        "noCourts": "Add a table first — the calendar has a column for each one."
       },
       "hall": {
         "subtitle": "One day, every hall. Times are on the club's clock.",
         "scroll": {
           "hint": "{count} halls: scroll sideways or pick a hall.",
           "jumpTo": "Show hall"
-        }
+        },
+        "noCourts": "Add a hall first — the calendar has a column for each one."
       },
       "several": {
         "subtitle": "One day, all {nouns}. Times are on the club's clock.",
         "scroll": {
           "hint": "{count} {countedNouns}: scroll sideways or pick one.",
           "jumpTo": "Show {anyNoun}"
-        }
+        },
+        "noCourts": "Add a {anyNoun} first — the calendar has a column for each one."
       },
       "route": {
         "subtitle": "One day, every route. Times are on the club's clock.",
         "scroll": {
           "hint": "{count} routes: scroll sideways or pick a route.",
           "jumpTo": "Show route"
-        }
+        },
+        "noCourts": "Add a route first — the calendar has a column for each one."
+      },
+      "neutral": {
+        "noCourts": "Add a place to play first — the calendar has a column for each one."
       }
     },
     "photos": {
@@ -1781,7 +1857,12 @@
           "PHONE_INVALID": "That phone number does not look right. Check the digits.",
           "VENUE_NOT_FOUND": "The venue was not found.",
           "HOURS_INVALID": "Check the hours: closing has to be after opening. If you are open past midnight, choose 00:00 as the closing time.",
-          "AMENITY_UNKNOWN": "One of the amenities is unknown. Reload the page."
+          "AMENITY_UNKNOWN": "One of the amenities is unknown. Reload the page.",
+          "NO_SPORT": "Choose at least one sport."
+        },
+        "sports": {
+          "label": "The club’s sports",
+          "hint": "What the club offers. Until you add your first place to play, the admin names your places by them."
         }
       },
       "notConfigured": {
@@ -1873,7 +1954,7 @@
       "notApprovedHint": "Players will see them once playerz.bg has approved their profile.",
       "notSet": "Not set",
       "missing": "The coach has not yet set everything needed for lessons to be booked with them.",
-      "missingCourts": "The venue has no place to play in use for this coach’s sports, so lessons cannot be booked with them.",
+      "missingCourts": "The venue has no court in use for this coach’s sports, so lessons cannot be booked with them.",
       "field": {
         "sports": "Teaches",
         "bio": "Introduction",
@@ -1923,6 +2004,27 @@
         "BAD_EMAIL": "Enter a valid email address.",
         "ALREADY_INVITED": "An invitation has already been sent to that address. See it under Staff.",
         "MAIL_FAILED": "The invitation was created, but the email could not be sent. Withdraw it under Staff and try again."
+      },
+      "neutral": {
+        "missingCourts": "The venue has no place to play in use for this coach’s sports, so lessons cannot be booked with them."
+      },
+      "pitch": {
+        "missingCourts": "The venue has no pitch in use for this coach’s sports, so lessons cannot be booked with them."
+      },
+      "track": {
+        "missingCourts": "The venue has no track in use for this coach’s sports, so lessons cannot be booked with them."
+      },
+      "table": {
+        "missingCourts": "The venue has no table in use for this coach’s sports, so lessons cannot be booked with them."
+      },
+      "hall": {
+        "missingCourts": "The venue has no hall in use for this coach’s sports, so lessons cannot be booked with them."
+      },
+      "route": {
+        "missingCourts": "The venue has no route in use for this coach’s sports, so lessons cannot be booked with them."
+      },
+      "several": {
+        "missingCourts": "The venue has no {anyNoun} in use for this coach’s sports, so lessons cannot be booked with them."
       }
     },
     "results": {
@@ -1952,7 +2054,7 @@
       "metaTitle": "Tournaments",
       "title": "Tournaments",
       "subtitle": "Create a tournament, open sign-up, and confirm entries up to the draw size.",
-      "noVenues": "Add a venue with places to play first: the tournament is played there.",
+      "noVenues": "Add a venue with courts first: the tournament is played there.",
       "new": "New tournament",
       "none": "No tournaments yet.",
       "noneHint": "A new tournament starts as a draft; players see it once you open sign-up.",
@@ -2082,6 +2184,27 @@
           "court": "{AnyNoun}",
           "scheduleProblem": "Choose a {anyNoun}, a start, and a length of 15 minutes or more."
         }
+      },
+      "neutral": {
+        "noVenues": "Add a venue with places to play first: the tournament is played there."
+      },
+      "pitch": {
+        "noVenues": "Add a venue with pitches first: the tournament is played there."
+      },
+      "track": {
+        "noVenues": "Add a venue with tracks first: the tournament is played there."
+      },
+      "table": {
+        "noVenues": "Add a venue with tables first: the tournament is played there."
+      },
+      "hall": {
+        "noVenues": "Add a venue with halls first: the tournament is played there."
+      },
+      "route": {
+        "noVenues": "Add a venue with routes first: the tournament is played there."
+      },
+      "several": {
+        "noVenues": "Add a venue with {nouns} first: the tournament is played there."
       }
     },
     "payouts": {
@@ -4235,7 +4358,7 @@
     },
     "at": "{club} · {city}",
     "missing": "For lessons to be booked here, set a price, a lesson length and working hours.",
-    "missingCourts": "This venue has no place to play in use for the sports you teach, so lessons cannot be booked here.",
+    "missingCourts": "This venue has no court in use for the sports you teach, so lessons cannot be booked here.",
     "summary": "{rate} an hour · {lengths} min",
     "action": {
       "terms": "Price and hours",
@@ -4307,6 +4430,27 @@
       "RATE_LIMITED": "Too many attempts. Wait a little and try again.",
       "NETWORK": "No connection. Try again.",
       "UNKNOWN": "Something went wrong. Try again."
+    },
+    "neutral": {
+      "missingCourts": "This venue has no place to play in use for the sports you teach, so lessons cannot be booked here."
+    },
+    "pitch": {
+      "missingCourts": "This venue has no pitch in use for the sports you teach, so lessons cannot be booked here."
+    },
+    "track": {
+      "missingCourts": "This venue has no track in use for the sports you teach, so lessons cannot be booked here."
+    },
+    "table": {
+      "missingCourts": "This venue has no table in use for the sports you teach, so lessons cannot be booked here."
+    },
+    "hall": {
+      "missingCourts": "This venue has no hall in use for the sports you teach, so lessons cannot be booked here."
+    },
+    "route": {
+      "missingCourts": "This venue has no route in use for the sports you teach, so lessons cannot be booked here."
+    },
+    "several": {
+      "missingCourts": "This venue has no {anyNoun} in use for the sports you teach, so lessons cannot be booked here."
     }
   },
   "coachLessons": {

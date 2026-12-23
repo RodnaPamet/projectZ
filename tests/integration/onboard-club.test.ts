@@ -290,6 +290,41 @@ describe('a full spec creates a bookable club', () => {
 
 // ══ Re-running, adding, changing ══════════════════════════════════════
 
+describe('the club’s sports (#724)', () => {
+  it('left out, they are its courts’ sports, each once, in SportType order', async () => {
+    const result = await onboardClub(db, exampleSpec());
+    expect(result.outcome).toBe('applied');
+    if (result.outcome !== 'applied') return;
+    expect(result.items[0]!.details).toContain('sports TENNIS, PADEL, FOOTBALL5 (from its courts)');
+    const org = await db.venueOrg.findUniqueOrThrow({ where: { slug: SLUG } });
+    expect(org.sports).toEqual(['TENNIS', 'PADEL', 'FOOTBALL5']);
+  });
+
+  it('stated, they are stored as stated, and may name a sport no court has yet', async () => {
+    const spec = exampleSpec((raw) => {
+      raw.club.sports = ['KARTING', 'FOOTBALL5', 'PADEL', 'TENNIS', 'PADEL'];
+    });
+    expect((await onboardClub(db, spec)).outcome).toBe('applied');
+    const org = await db.venueOrg.findUniqueOrThrow({ where: { slug: SLUG } });
+    expect(org.sports).toEqual(['TENNIS', 'PADEL', 'FOOTBALL5', 'KARTING']);
+  });
+
+  it('the same sports stored in another order are no change', async () => {
+    const spec = exampleSpec((raw) => {
+      raw.club.sports = ['TENNIS', 'PADEL', 'FOOTBALL5', 'TABLE_TENNIS'];
+    });
+    await onboardClub(db, spec);
+    // In Postgres's enum order, FOOTBALL5 before TABLE_TENNIS: the app writes
+    // TABLE_TENNIS first, but a list stored otherwise is the same sports.
+    await db.venueOrg.update({
+      where: { slug: SLUG },
+      data: { sports: ['TENNIS', 'PADEL', 'FOOTBALL5', 'TABLE_TENNIS'] },
+    });
+
+    expect((await onboardClub(db, spec)).outcome).toBe('no-op');
+  });
+});
+
 describe('re-running the spec', () => {
   it('the same spec again is a no-op that writes nothing', async () => {
     const spec = exampleSpec();
@@ -319,6 +354,7 @@ describe('re-running the spec', () => {
     expect(result.outcome).toBe('applied');
     if (result.outcome !== 'applied') return;
     expect(result.items.map((i) => `${i.op} ${i.what}`)).toEqual([
+      'create club', // its sports gain tennis, from the new court: no --update (#724)
       'create court', // Padel 3
       'create venue', // the park
       'create court', // its tennis court; the football pitch was left out
@@ -327,12 +363,58 @@ describe('re-running the spec', () => {
       ['Padel 1', 'Padel 2', 'Padel 3', 'Tennis 1'],
     ); // prettier-ignore
 
-    // Dropping Padel 3 from the spec again deletes nothing.
+    expect((await db.venueOrg.findUniqueOrThrow({ where: { slug: SLUG } })).sports).toEqual([
+      'TENNIS',
+      'PADEL',
+    ]);
+
+    // Dropping Padel 3 from the spec again deletes nothing; the football
+    // pitch, back in the spec, adds its sport.
     const fewer = exampleSpec((raw) => {
       raw.club.owner.email = first.club.owner.email;
     });
     await onboardClub(db, fewer);
     expect(await db.resource.count()).toBe(5);
+    expect((await db.venueOrg.findUniqueOrThrow({ where: { slug: SLUG } })).sports).toEqual([
+      'TENNIS',
+      'PADEL',
+      'FOOTBALL5',
+    ]);
+  });
+
+  it('sports the spec states replace the club’s only with --update; left out, none is taken away', async () => {
+    const spec = exampleSpec();
+    await onboardClub(db, spec);
+
+    const stated = exampleSpec((raw) => {
+      raw.club.owner.email = spec.club.owner.email;
+      raw.club.sports = ['PADEL', 'TENNIS', 'FOOTBALL5', 'SQUASH'];
+    });
+    const refused = await onboardClub(db, stated);
+    expect(refused.outcome).toBe('needs-update');
+    if (refused.outcome !== 'needs-update') return;
+    expect(refused.items.flatMap((i) => i.diffs ?? [])).toEqual([
+      { field: 'sports', from: 'TENNIS, PADEL, FOOTBALL5', to: 'TENNIS, PADEL, SQUASH, FOOTBALL5' },
+    ]);
+
+    expect((await onboardClub(db, stated, { update: true })).outcome).toBe('applied');
+    const org = await db.venueOrg.findUniqueOrThrow({ where: { slug: SLUG } });
+    expect(org.sports).toEqual(['TENNIS', 'PADEL', 'SQUASH', 'FOOTBALL5']);
+    const audits = await db.auditEntry.findMany({
+      where: {
+        tenantId: org.id,
+        action: AUDIT_ACTIONS.CLUB_ONBOARDING_UPDATED,
+        entity: 'VenueOrg',
+      },
+      select: { detailsJson: true },
+    });
+    expect(JSON.stringify(audits)).toContain('SQUASH');
+
+    // The spec without `sports` again: squash, which no court has, stays.
+    expect((await onboardClub(db, spec)).outcome).toBe('no-op');
+    expect((await db.venueOrg.findUniqueOrThrow({ where: { slug: SLUG } })).sports).toEqual(
+      org.sports,
+    );
   });
 
   it('a changed value is refused without --update, and nothing at all is written', async () => {
@@ -620,6 +702,17 @@ describe('spec validation', () => {
       /club\.maxUpcomingOnlineBookings/,
     ],
     ['a venue with no courts', (r) => (r.venues[0].courts = []), /at least one court/],
+    [
+      'an empty list of sports',
+      (r) => (r.club.sports = []),
+      /club\.sports: name at least one sport/,
+    ],
+    ['a sport that is not one', (r) => (r.club.sports = ['CURLING']), /club\.sports\[0\]/],
+    [
+      'stated sports without a court’s sport',
+      (r) => (r.club.sports = ['PADEL', 'TENNIS']),
+      /venues\[1\]\.courts\[1\]\.sport: FOOTBALL5 is not in club\.sports/,
+    ],
   ])('refuses %s, saying where', (_name, mutate, expected) => {
     const errors = errorsFor(mutate);
     expect(errors.join('\n')).toMatch(expected);

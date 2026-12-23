@@ -109,9 +109,17 @@ const STATUS_TONE: Record<Link['status'], 'success' | 'warning' | 'neutral'> = {
 export function CoachVenuesSection({
   seed,
   timeOffSeed,
+  missingCourts,
 }: {
   seed: CoachLinksView;
   timeOffSeed: TimeOffItem[];
+  /**
+   * «В този обект няма игрище …» for a football coach (#724): the notice for
+   * a venue with no place in use for the coach's sports, worded on the
+   * server by those sports (`nounMessage`), so the public pages do not carry
+   * the noun forms for one sentence. Left out, the neutral wording.
+   */
+  missingCourts?: string;
 }) {
   const t = useTranslations('coachVenues');
   const format = useFormatter();
@@ -184,7 +192,9 @@ export function CoachVenuesSection({
             ) : null}
             {l.missing.length > 0 ? (
               <Caption data-testid="coach-venue-missing">
-                {l.missing.includes('courts') ? t('missingCourts') : t('missing')}
+                {l.missing.includes('courts')
+                  ? (missingCourts ?? t('neutral.missingCourts'))
+                  : t('missing')}
               </Caption>
             ) : null}
             <div className="gap-tight flex flex-wrap">

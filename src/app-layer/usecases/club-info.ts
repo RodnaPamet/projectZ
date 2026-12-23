@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client';
+import { type PrismaClient, SportType } from '@prisma/client';
 
 import { appendAuditEntry, AUDIT_ACTIONS } from '@/lib/audit';
 import { normalizePhone } from '@/lib/booking/phone';
@@ -24,6 +24,10 @@ import {
  *                  `/venues/{publicSlug}`; its opening hours and its
  *                  amenities (#667), shown there and on the v1 venue cards
  *
+ *   its sports     what it offers (#724, owner 2026-12-22): its admin names
+ *                  its places by them while it has no court yet
+ *                  (`clubPlaceNouns`). Onboarding sets them first.
+ *
  * The name and the address stay with the operator: they feed the public slug,
  * the map position and the search, and a typo there moves a pin.
  *
@@ -39,7 +43,12 @@ import {
 export const DESCRIPTION_MAX = 1000;
 
 export type ClubInfoErrorCode =
-  'TOO_LONG' | 'PHONE_INVALID' | 'VENUE_NOT_FOUND' | 'HOURS_INVALID' | 'AMENITY_UNKNOWN';
+  | 'TOO_LONG'
+  | 'PHONE_INVALID'
+  | 'VENUE_NOT_FOUND'
+  | 'HOURS_INVALID'
+  | 'AMENITY_UNKNOWN'
+  | 'NO_SPORT';
 
 export class ClubInfoError extends Error {
   constructor(readonly reason: ClubInfoErrorCode) {
@@ -55,6 +64,8 @@ interface Actor {
 
 export interface ClubInfo {
   description: string | null;
+  /** In `SportType` order; empty when nothing is stored. */
+  sports: SportType[];
   venues: Array<{
     id: string;
     name: string;
@@ -90,10 +101,26 @@ function phone(raw: unknown): string | null {
   return typed;
 }
 
-/** The screen's read: the club's description and its venues', oldest venue first. */
+/**
+ * Sports as a form posts them (one entry per sport), each once, in `SportType`
+ * order: the order onboarding and the P103 backfill write, so the same set is
+ * the same list. A value that is not a sport is dropped, as a stale form's
+ * would be; none left is refused, since a club offers something.
+ */
+export function clubSportsFrom(raw: readonly unknown[]): SportType[] {
+  const chosen = new Set(raw);
+  const sports = Object.values(SportType).filter((s) => chosen.has(s));
+  if (sports.length === 0) throw new ClubInfoError('NO_SPORT');
+  return sports;
+}
+
+/** The screen's read: the club's description and sports, and its venues', oldest venue first. */
 export async function loadClubInfo(db: PrismaClient, tenantId: string): Promise<ClubInfo> {
   const [club, venues] = await Promise.all([
-    db.venueOrg.findUnique({ where: { id: tenantId }, select: { description: true } }),
+    db.venueOrg.findUnique({
+      where: { id: tenantId },
+      select: { description: true, sports: true },
+    }),
     db.venue.findMany({
       where: { tenantId },
       select: {
@@ -114,6 +141,7 @@ export async function loadClubInfo(db: PrismaClient, tenantId: string): Promise<
   ]);
   return {
     description: club?.description ?? null,
+    sports: club?.sports ?? [],
     venues: venues.map(({ amenityIds, hours, ...v }) => ({
       ...v,
       hours: openingDays(hours),
@@ -147,6 +175,36 @@ export async function updateClubDescription(
       summary: 'Club description changed',
       before: { description: before.description },
       after: { description: next },
+    },
+  });
+}
+
+/** The club's sports (#724): a set, so the same sports in another order change nothing. */
+export async function updateClubSports(
+  db: PrismaClient,
+  actor: Actor,
+  raw: readonly unknown[],
+): Promise<void> {
+  const next = clubSportsFrom(raw);
+  const before = await db.venueOrg.findUniqueOrThrow({
+    where: { id: actor.tenantId },
+    select: { sports: true },
+  });
+  if (before.sports.length === next.length && next.every((s) => before.sports.includes(s))) return;
+
+  await db.venueOrg.update({ where: { id: actor.tenantId }, data: { sports: next } });
+  await appendAuditEntry(db, {
+    tenantId: actor.tenantId,
+    actorUserId: actor.actorUserId,
+    entity: 'VenueOrg',
+    entityId: actor.tenantId,
+    action: AUDIT_ACTIONS.CLUB_SPORTS_CHANGED,
+    details: `The club's sports changed to ${next.join(', ')}`,
+    detailsJson: {
+      category: 'config',
+      summary: 'Club sports changed',
+      before: { sports: before.sports },
+      after: { sports: next },
     },
   });
 }

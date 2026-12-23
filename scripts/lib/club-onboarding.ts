@@ -370,10 +370,35 @@ export const clubSpecSchema = z
         .string()
         .refine(isCalendarDate, { message: 'a calendar date as YYYY-MM-DD' })
         .optional(),
+      /**
+       * The sports the club offers (#724): its admin names its places by them
+       * until it has a court. Left out, they are its courts' sports in this
+       * spec (and, on a re-run, the ones it already has). Stated, they
+       * include every court's sport, and may name more.
+       */
+      sports: z
+        .array(z.enum(SportType))
+        .min(1, 'name at least one sport, or leave sports out to take them from the courts')
+        .optional(),
     }),
     venues: z.array(venue).min(1, 'a club needs at least one venue'),
   })
   .superRefine((s, ctx) => {
+    const stated = s.club.sports;
+    if (stated) {
+      s.venues.forEach((v, i) =>
+        v.courts.forEach((c, j) => {
+          if (!stated.includes(c.sport)) {
+            ctx.addIssue({
+              code: 'custom',
+              path: ['venues', i, 'courts', j, 'sport'],
+              message: `${c.sport} is not in club.sports (${stated.join(', ')}): add it there, or leave club.sports out to take the sports from the courts`,
+            });
+          }
+        }),
+      );
+    }
+
     const seen = new Set<string>();
     s.venues.forEach((v, i) => {
       if (seen.has(v.slug)) {
@@ -412,6 +437,20 @@ export function parseClubSpec(
 }
 
 // ═══ THE WALK ═══════════════════════════════════════════════════════
+
+/**
+ * Sports each once, in `SportType` order: the order the club's admin and the
+ * P103 backfill write, so the same set is the same list and compares equal.
+ */
+function inSportOrder(sports: Iterable<SportType>): SportType[] {
+  const set = new Set(sports);
+  return Object.values(SportType).filter((s) => set.has(s));
+}
+
+/** The club's sports as the spec gives them: stated, or its courts'. */
+function specSports(spec: ClubSpec): SportType[] {
+  return inSportOrder(spec.club.sports ?? spec.venues.flatMap((v) => v.courts.map((c) => c.sport)));
+}
 
 export interface Diff {
   field: string;
@@ -567,10 +606,19 @@ async function walk(db: PrismaClient, spec: ClubSpec, opts: WalkOptions): Promis
       maxUpcomingOnlineBookings: true,
       feePercent: true,
       feeStartsOn: true,
+      sports: true,
       createdAt: true,
     },
   });
   let tenantId = org?.id ?? null;
+
+  // The club's sports (#724). A new club gets what the spec says, or its
+  // courts' sports. An existing one, when the spec states them, gets exactly
+  // those, a change like any other. When it does not, it keeps its own and
+  // gains its courts' new ones, without `--update`: adding a karting track
+  // adds karting, as adding the track does, and never takes a sport away.
+  const fromSpec = specSports(spec);
+  const sports = !org || c.sports ? fromSpec : inSportOrder([...org.sports, ...fromSpec]);
 
   // The fee (#372), as the spec states it or as a new club defaults: 0% and a
   // free period of two months from today. Compared as basis points and as a
@@ -590,6 +638,7 @@ async function walk(db: PrismaClient, spec: ClubSpec, opts: WalkOptions): Promis
         `contact ${c.email}${c.phone ? `, ${c.phone}` : ''}`,
         `cancellation cutoff ${c.cancellationCutoffHours}h; at most ${c.maxUpcomingOnlineBookings} upcoming online bookings per player`,
         `club fee ${bpsToPercent(newClubBps)}% of the court price on played online bookings, charged from ${newClubStartsOn} (free before)`,
+        `sports ${sports.join(', ')}${c.sports ? '' : ' (from its courts)'}`,
       ],
     });
     if (write) {
@@ -604,6 +653,7 @@ async function walk(db: PrismaClient, spec: ClubSpec, opts: WalkOptions): Promis
           maxUpcomingOnlineBookings: c.maxUpcomingOnlineBookings,
           feePercent: bpsToPercent(newClubBps),
           feeStartsOn: new Date(`${newClubStartsOn}T00:00:00Z`),
+          sports,
         },
         select: { id: true },
       });
@@ -622,6 +672,8 @@ async function walk(db: PrismaClient, spec: ClubSpec, opts: WalkOptions): Promis
         specBps === undefined ? undefined : bpsToPercent(specBps),
       ],
       ['feeStartsOn', effectiveFeeStartsOn(org.feeStartsOn, org.createdAt), c.feeStartsOn],
+      // As a set: a list stored in another order is the same sports.
+      ['sports', inSportOrder(org.sports).join(', '), c.sports ? sports.join(', ') : undefined],
     ]);
     if (diffs.length > 0) {
       const label = `club ${org.name} (${c.slug})`;
@@ -638,9 +690,20 @@ async function walk(db: PrismaClient, spec: ClubSpec, opts: WalkOptions): Promis
             ...(c.feeStartsOn !== undefined
               ? { feeStartsOn: new Date(`${c.feeStartsOn}T00:00:00Z`) }
               : {}),
+            ...(c.sports ? { sports } : {}),
           },
         });
         audit('change', 'VenueOrg', org.id, label, { diffs });
+      }
+    }
+
+    const gained = c.sports ? [] : sports.filter((s) => !org.sports.includes(s));
+    if (gained.length > 0) {
+      const label = `sports of club ${org.name}: ${gained.join(', ')}, from its courts (now ${sports.join(', ')})`;
+      items.push({ op: 'create', what: 'club', label });
+      if (write) {
+        await db.venueOrg.update({ where: { id: org.id }, data: { sports } });
+        audit('change', 'VenueOrg', org.id, label, { before: org.sports, after: sports });
       }
     }
   }
