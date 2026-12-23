@@ -53,7 +53,7 @@ export type DeletionStandingView =
     };
 
 /**
- * "Изтриване на профила" (#370), the last section of /me/profile.
+ * "Изтриване на профила" (#370), the last section of /me/profile/settings.
  *
  *   club      a club account cannot delete itself (owner decision 3): it is
  *             told to ask through the contact form, and given the link

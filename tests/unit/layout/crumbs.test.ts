@@ -4,6 +4,8 @@ import {
   platformCrumbs,
   playCrumbs,
   profileCrumbs,
+  profileSettingsCrumbs,
+  teamCrumbs,
 } from '@/components/layout/crumbs';
 
 import { nounListValues } from '@/lib/sports/noun-list';
@@ -47,6 +49,17 @@ describe('the trails', () => {
       { label: 'Sofia Padel Club' },
     ]);
     expect(profileCrumbs(t)).toEqual([{ label: n.profile, href: '/me/profile' }]);
+    // The settings behind the stats home's gear (#690) hang off Профил.
+    expect(profileSettingsCrumbs(t)).toEqual([
+      { label: n.profile, href: '/me/profile' },
+      { label: n.profileSettings, href: '/me/profile/settings' },
+    ]);
+    // A saved team is reached from «Отбори», in the settings.
+    expect(teamCrumbs(t, 'Сините')).toEqual([
+      { label: n.profile, href: '/me/profile' },
+      { label: n.profileSettings, href: '/me/profile/settings' },
+      { label: 'Сините' },
+    ]);
   });
 
   it('the club admin: its home, then the page under the sidebar’s label', () => {

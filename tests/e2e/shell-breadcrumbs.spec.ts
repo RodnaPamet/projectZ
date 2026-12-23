@@ -64,6 +64,9 @@ test.describe('the trail in the top bar — desktop', () => {
     await expectTrail(page, [n.bookings]);
     await page.goto('/me/profile');
     await expectTrail(page, [n.profile]);
+    // The settings behind the stats home's gear (#690) hang off Профил.
+    await page.goto('/me/profile/settings');
+    await expectTrail(page, [n.profile, n.profileSettings]);
   });
 
   test('club admin: Администрация / Кортове, and the crumb leads home', async ({

@@ -76,7 +76,7 @@ async function emailCopy(
     translateFor(locale, `emails.message.${event}.intro`, values),
     translateFor(locale, 'emails.message.link', { url: absoluteUrl(href) }),
     translateFor(locale, 'emails.message.footer'),
-    translateFor(locale, 'emails.labels.settings', { url: absoluteUrl('/me/profile') }),
+    translateFor(locale, 'emails.labels.settings', { url: absoluteUrl('/me/profile/settings') }),
   ]);
   return {
     subject: oneLine(subject),

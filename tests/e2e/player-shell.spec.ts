@@ -143,6 +143,9 @@ test.describe('the frames — desktop', () => {
     const menu = await openMenu(page);
     await menu.getByTestId('user-menu-profile').click();
     await expect(page).toHaveURL(/\/me\/profile$/);
+    // The stats home (#690): the settings are behind its gear.
+    await page.getByTestId('profile-settings').click();
+    await expect(page).toHaveURL(/\/me\/profile\/settings$/);
     await expect(page.getByTestId('profile-language-row')).toBeVisible();
     await expect(page.getByTestId('profile-theme-row')).toBeHidden();
     await expect(page.getByTestId('profile-sign-out')).toBeHidden();

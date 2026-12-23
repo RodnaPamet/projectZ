@@ -269,6 +269,12 @@ export const KEYS = {
     `${BASE}/t/${seg(slug)}/admin/tournaments/${seg(id)}/draw`,
   /** The caller's own ratings, points and all (#576). */
   myRatings: () => `${BASE}/me/ratings`,
+  /** «Прогрес» (#688, #690): the caller's statistics in one sport; no sport, the one played most. */
+  myStats: (sport: string | null) => `${BASE}/me/stats${query({ sport: sport ?? undefined })}`,
+  /** «Мачове» (#688, #690): the caller's counted matches in one sport, newest first. */
+  myMatches: (sport: string | null) => paged(`${BASE}/me/matches`, { sport: sport ?? undefined }),
+  /** «Вземи начално ниво» (#689): the questions for one sport; 404 where there are none. */
+  skillSurvey: (sport: string) => `${BASE}/skill-survey${query({ sport })}`,
   /** «Близък кръг» (P96): members, requests to the caller, the caller's requests. */
   myCircle: () => `${BASE}/me/circle`,
   /** Saved teams (#751): the caller's, then the ones they play in. */
@@ -313,6 +319,8 @@ export const V1 = {
   usageEvents: (venueId: string) => `${BASE}/venues/${seg(venueId)}/usage-events`,
   /** `PATCH`: the display name and the sports with their levels (#359). */
   updateAccount: () => `${BASE}/me`,
+  /** `POST { sport, answers }`: the questionnaire's answers, scored into a starting level (#689). */
+  submitSkillSurvey: () => `${BASE}/me/skill-survey`,
   /** `DELETE`: delete the account, at once and for good (#370). */
   deleteAccount: () => `${BASE}/me`,
   /**

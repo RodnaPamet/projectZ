@@ -102,7 +102,7 @@ describe('/start/terms', () => {
     // The way out for someone who will not accept.
     expect(within(screen.getByTestId('legal-decline')).getByRole('link')).toHaveAttribute(
       'href',
-      '/me/profile',
+      '/me/profile/settings',
     );
   });
 

@@ -1,64 +1,23 @@
 import { redirect } from 'next/navigation';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 
-import {
-  AccountNotFoundForDeletionError,
-  readMyDeletionStanding,
-  type DeletionStanding,
-} from '@/app-layer/usecases/account-deletion';
-import { getMyCalendarStatus } from '@/app-layer/usecases/google-calendar';
-import { googleCalendarSyncOn } from '@/app-layer/usecases/google-calendar-sync';
 import { getMe } from '@/app-layer/usecases/me';
-import { getMyNotificationSettings } from '@/app-layer/usecases/my-notifications';
-import { myRatings } from '@/app-layer/usecases/shown-ratings';
+import { myMatches, myStats } from '@/app-layer/usecases/my-stats';
+import { toMyMatchDto, toMyStatsDto, toSkillSurveyDto } from '@/app/api/v1/_lib/stats-dto';
 import { profileCrumbs } from '@/components/layout/crumbs';
-import { COACH_PROFILE_HREF } from '@/lib/coaches/hrefs';
+import { PROFILE_SETTINGS_HREF } from '@/components/layout/nav-items';
 import { PageBreadcrumbs } from '@/components/layout/PageBreadcrumbs';
 import { playerChrome } from '@/components/layout/player-chrome';
+import { playsAsPlayer } from '@/lib/auth/account-kind';
 import { requireSignedIn } from '@/lib/auth/page-context';
-import type { DeletionStandingView } from '@/components/profile/DeleteAccountSection';
+import { COACH_PROFILE_HREF } from '@/lib/coaches/hrefs';
 import { ViewerScope } from '@/lib/data/provider';
-import { DEFAULT_LOCALE, isLocale } from '@/lib/i18n/locales';
-import { legalHrefs } from '@/lib/legal/texts';
 import { readModules } from '@/lib/modules';
+import { SURVEY_SPORTS } from '@/lib/ratings/skill-survey';
+import { isSportKey } from '@/lib/sports/registry';
 
-import { ProfileView } from './ProfileView';
-
-/** The standing, with its instants as ISO strings for the client section. */
-function standingView(s: DeletionStanding): DeletionStandingView {
-  if (s.kind === 'club') return s;
-  const credit = s.credit.map((c) => ({ club: c.club, balanceCents: c.balanceCents }));
-  if (s.kind === 'allowed') return { kind: 'allowed', credit };
-  return {
-    kind: 'blocked',
-    credit,
-    total: s.total,
-    lessons: s.lessons,
-    tournaments: s.tournaments,
-    bookings: s.bookings.map((b) => ({
-      bookingId: b.bookingId,
-      venueName: b.venueName,
-      courtName: b.courtName,
-      timezone: b.timezone,
-      startTs: b.startTs.toISOString(),
-      endTs: b.endTs.toISOString(),
-      role: b.role,
-      cure: b.cure,
-      cancellableUntil: b.cancellableUntil.toISOString(),
-      deletableFrom: b.deletableFrom.toISOString(),
-    })),
-  };
-}
-
-/** Null for an account that is gone (deleted in another tab): the page then signs in again. */
-async function readStanding(userId: string): Promise<DeletionStanding | null> {
-  try {
-    return await readMyDeletionStanding(userId);
-  } catch (err) {
-    if (err instanceof AccountNotFoundForDeletionError) return null;
-    throw err;
-  }
-}
+import { StatsHome } from './StatsHome';
+import { statsTabFrom } from './tabs';
 
 export async function generateMetadata() {
   const t = await getTranslations('profile');
@@ -66,89 +25,100 @@ export async function generateMetadata() {
 }
 
 /**
- * `/me/profile` (#362): the Профил tab's page, for every signed-in account.
+ * `/me/profile`: the Профил tab's page, for every signed-in account.
  *
- * Below `md` this is where the account lives: identity, language, theme, the
- * privacy row, "Платформа" for a holder of a live platform grant, and sign-out.
- * From `md` the account menu links here, and keeps the theme and sign-out
- * itself (see `ProfileView`).
+ * ═══ A PLAYER'S STATS HOME (#690, owner 2026-12-22: "same as the phone") ═══
  *
- * #359 adds the display name and the sports with their levels, between the
- * identity and the settings.
+ * For a player or a coach (`playsAsPlayer`), «Прогрес» | «Мачове» led by the
+ * sport's banner (`StatsHome`), with the account's settings behind the gear
+ * at `/me/profile/settings`. A coach too: "a coach account can do
+ * everything a player can, plus teach" (#377, owner 2026-10-14), and the
+ * phone's Профил is theirs as well; their «Профил на треньор» is one tap
+ * from here, beside the gear, as it was one tap from the old page.
  *
- * Who is asking comes from `playerChrome`, the chrome's own request-cached
- * read. The queries this page adds run in parallel: `getMe`, the account the
- * #359 sections edit, as `GET /api/v1/me` answers it; and the email settings
- * (#367), as `GET /api/v1/me/notification-settings` answers them. The platform row is shown only
- * when that read found a live grant; `/platform` authorises for itself.
+ * A club account plays nothing and has no statistics: its Профил is the
+ * settings, as before, and so is the Профил of an account that has not
+ * chosen what it is; both are sent there. Sent, not rendered here: a page
+ * that could render either would ship both to every player (the settings'
+ * client code is most of a route's budget).
+ *
+ * The open tab is read on the server through the use cases and mappers of
+ * `GET /me/stats`, `GET /me/matches` and `GET /skill-survey`, so the first
+ * paint is the figures; `StatsHome` then keeps them under those endpoints'
+ * keys. `?sport=` is the sport asked for: one this server does not know is
+ * dropped, not refused, as /venues drops a hand-edited filter.
+ *
+ * ═══ OLD ADDRESSES ═══
+ *
+ * Google Calendar's consent (owner 2026-11-14) came back here with
+ * `?googleCalendar=`; one that was under way when this page changed still
+ * does, and is sent on to the settings, where its row is. Anchors are the
+ * browser's own and never reach the server: `StatsHome` forwards those.
  */
 export default async function ProfilePage({
   searchParams,
 }: {
-  searchParams: Promise<{ googleCalendar?: string | string[] }>;
+  searchParams: Promise<{
+    googleCalendar?: string | string[];
+    tab?: string | string[];
+    sport?: string | string[];
+  }>;
 }) {
   const userId = await requireSignedIn();
   if (!userId) redirect('/login?next=/me/profile');
 
-  const [{ me, platformHref }, mine, notificationSettings, standing, tNav, locale] =
-    await Promise.all([
-      playerChrome(),
-      getMe(userId),
-      getMyNotificationSettings(userId),
-      // "Изтриване на профила" (#370): may this account delete itself, and if
-      // not, why. The API decides again when the button is pressed.
-      readStanding(userId),
-      getTranslations('common.nav'),
-      getLocale(),
-    ]);
-  const legal = await legalHrefs(isLocale(locale) ? locale : DEFAULT_LOCALE);
-  if (!me || !mine || !notificationSettings || !standing) redirect('/login?next=/me/profile');
-  // «Класиране» (#576): a player's, while the ranking module is on.
-  const ratings =
-    readModules().ranking && mine.accountKind !== 'CLUB' ? await myRatings(userId) : null;
-  // «Синхронизирай с Google Календар» (owner 2026-11-14): a player's or a
-  // coach's, while GOOGLE_CALENDAR_SYNC is on. `?googleCalendar=` is how the
-  // consent comes back.
-  const calendar =
-    googleCalendarSyncOn() && mine.accountKind !== 'CLUB'
-      ? await getMyCalendarStatus(userId, locale)
-      : null;
-  const back = (await searchParams).googleCalendar;
-  const calendarResult = typeof back === 'string' ? back : null;
+  const params = await searchParams;
+  const calendarResult = typeof params.googleCalendar === 'string' ? params.googleCalendar : null;
+  const [{ me }, mine, tNav] = await Promise.all([
+    playerChrome(),
+    getMe(userId),
+    getTranslations('common.nav'),
+  ]);
+  if (!me || !mine) redirect('/login?next=/me/profile');
 
-  // #359's sections read and write `GET`/`PATCH /api/v1/me`; this is their
-  // seed, from the same use case, so the first paint is the account and not a
-  // skeleton. ViewerScope sends this page's user id with every read and write
-  // (409 VIEWER_CHANGED if the tab outlives a switch of account).
+  // A club account, or one not yet decided, has no statistics: its Профил is
+  // the settings, as it was. So is a consent from Google coming back here
+  // from before this page changed: the calendar's row is there.
+  if (!playsAsPlayer(mine.accountKind) || calendarResult !== null) {
+    redirect(
+      calendarResult === null
+        ? PROFILE_SETTINGS_HREF
+        : `${PROFILE_SETTINGS_HREF}?googleCalendar=${encodeURIComponent(calendarResult)}`,
+    );
+  }
+
+  const tab = statsTabFrom(params.tab);
+  const asked = typeof params.sport === 'string' && isSportKey(params.sport) ? params.sport : null;
+  const stats = await myStats(userId, asked);
+  // The sport on show: the one asked for, else the server's choice.
+  const shown = asked ?? stats.sport;
+  const matches =
+    tab === 'matches' && shown
+      ? // No cursor and no limit: the endpoint's own defaults, so the seed is
+        // exactly what «Мачове»'s first key, `/api/v1/me/matches?sport=`, answers.
+        await myMatches(userId, shown)
+      : null;
+
   return (
     <ViewerScope viewerId={userId}>
       {/* One crumb, the page's own title: the top bar shows it from md. */}
       <PageBreadcrumbs items={profileCrumbs(tNav)} className="hidden" />
-      <ProfileView
-        name={me.name}
-        email={me.email}
-        platformHref={platformHref}
+      <StatsHome
+        name={mine.name?.trim() || me.name?.trim() || me.email || tNav('account')}
+        avatarUrl={mine.avatarUrl}
         coachHref={
           mine.accountKind === 'COACH' && readModules().coaches ? COACH_PROFILE_HREF : null
         }
-        account={mine}
-        showSports={mine.accountKind !== 'CLUB'}
-        notificationSettings={notificationSettings}
-        deletion={standingView(standing)}
-        legal={legal}
-        calendar={calendar}
-        calendarResult={calendarResult}
-        ratings={
-          ratings
-            ? {
-                public: ratings.public,
-                items: ratings.items.map((r) => ({
-                  ...r,
-                  lastPlayedAt: r.lastPlayedAt?.toISOString() ?? null,
-                })),
-              }
-            : null
+        initialTab={tab}
+        initialSport={asked}
+        seed={toMyStatsDto(stats, userId)}
+        matchesSeed={
+          matches
+            ? { items: matches.items.map(toMyMatchDto), nextCursor: matches.nextCursor }
+            : undefined
         }
+        surveySeed={shown ? toSkillSurveyDto(shown) : null}
+        surveySports={SURVEY_SPORTS}
       />
     </ViewerScope>
   );

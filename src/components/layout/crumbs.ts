@@ -13,6 +13,7 @@ import {
   PLATFORM_HREF,
   platformNav,
   PROFILE_HREF,
+  PROFILE_SETTINGS_HREF,
 } from './nav-items';
 
 /**
@@ -69,12 +70,21 @@ export function profileCrumbs(t: NavT): BreadcrumbItem[] {
   return [{ label: t('profile'), href: PROFILE_HREF }];
 }
 
-/** Профил, then a saved team (#751), its name the leaf. */
-export function teamCrumbs(t: NavT, team?: string | null): BreadcrumbItem[] {
-  return [...profileCrumbs(t), ...leaf(team)];
+/** Профил, then «Настройки» (#690): the account's settings, behind the stats home's gear. */
+export function profileSettingsCrumbs(t: NavT): BreadcrumbItem[] {
+  return [...profileCrumbs(t), { label: t('profileSettings'), href: PROFILE_SETTINGS_HREF }];
 }
 
-/** Профил, then «Профил на треньор» (#545): a coach's own profile hangs off the account's. */
+/** Профил › Настройки, where «Отбори» is (#690), then a saved team (#751), its name the leaf. */
+export function teamCrumbs(t: NavT, team?: string | null): BreadcrumbItem[] {
+  return [...profileSettingsCrumbs(t), ...leaf(team)];
+}
+
+/**
+ * Профил, then «Профил на треньор» (#545): a coach's own profile hangs off the
+ * account's. Not under «Настройки» as «Отбори» is (#690): the stats home has
+ * its own button to it, beside the gear, so Профил is the way there.
+ */
 export function coachProfileCrumbs(t: NavT): BreadcrumbItem[] {
   return [...profileCrumbs(t), { label: t('coachProfile'), href: COACH_PROFILE_HREF }];
 }

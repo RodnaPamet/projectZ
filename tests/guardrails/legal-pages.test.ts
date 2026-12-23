@@ -117,7 +117,7 @@ describe('every link to a legal page asks whether its text exists', () => {
       'src/components/layout/site-footer.tsx',
       'src/app/(home)/page.tsx',
       'src/app/(app)/start/kind/page.tsx',
-      'src/app/(public)/me/profile/page.tsx',
+      'src/app/(public)/me/profile/settings/page.tsx',
       'src/components/layout/player-chrome.tsx',
     ]) {
       expect(SOURCES).toContain(f);

@@ -4,8 +4,8 @@ import { Card } from '@/components/ui/card';
 import { Heading } from '@/components/ui/typography';
 
 /**
- * A titled group of rows on /me/profile: the vendored `Heading` over a flat
- * `Card` whose rows the card divides. The same shape as the shell's own
+ * A titled group of rows on /me/profile/settings: the vendored `Heading`
+ * over a flat `Card` whose rows the card divides. The same shape as the shell's own
  * sections (#362's `ProfileView`), so the sections #359 adds sit in the page
  * as if they had always been there.
  */

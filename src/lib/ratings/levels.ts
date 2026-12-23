@@ -5,6 +5,7 @@ import { MAX_SPORT_LEVEL, MIN_SPORT_LEVEL } from '@/lib/profile/limits';
 
 import { engineFor, type RatingEngine, type SportRating } from './engine';
 import { newRating } from './openskill';
+import { PROVISIONAL_MATCHES } from './thresholds';
 
 /**
  * THE 1–7 LEVEL, AND THE ENGINES BEHIND IT (#378, decisions 31 and Q24).
@@ -74,7 +75,7 @@ export function levelOfMean(engine: RatingEngine, mu: number): number {
 // ── Provisional, and away (decisions 47, 48) ─────────────────────────────
 
 /** A level is provisional until this many confirmed matches (decision 47). */
-export const PROVISIONAL_MATCHES = 5;
+export { PROVISIONAL_MATCHES };
 
 /**
  * …and again after this long without one (decision 48: "after months without

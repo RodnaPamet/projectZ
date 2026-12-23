@@ -57,7 +57,7 @@ describe('/delete-account', () => {
     );
     expect(screen.getByTestId('delete-account-help-profile')).toHaveAttribute(
       'href',
-      '/me/profile',
+      '/me/profile/settings',
     );
   });
 

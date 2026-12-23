@@ -87,13 +87,13 @@ describe('the unsubscribe page', () => {
     await open('garbage');
     expect(screen.getByTestId('unsubscribe-invalid')).toHaveTextContent(t.invalid.title);
     expect(screen.queryByRole('button', { name: t.submit })).toBeNull();
-    expect(screen.getByRole('link')).toHaveAttribute('href', '/me/profile');
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/me/profile/settings');
   });
 
   it('every state points at Профил → Известия for the rest', async () => {
     unsubscribeStanding.mockResolvedValue({ category: 'confirmation', on: true });
     await open();
-    expect(screen.getByRole('link')).toHaveAttribute('href', '/me/profile');
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/me/profile/settings');
   });
 
   it('in English for an English reader', async () => {

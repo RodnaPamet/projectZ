@@ -196,7 +196,7 @@ describe('the bell', () => {
 
   it('opens the app-only notices on their web pages (#743)', () => {
     expect(webHref({ href: '/me/bookings/b1', refType: 'booking' })).toBe('/me/bookings/b1');
-    expect(webHref({ href: null, refType: 'circle' })).toBe('/me/profile#circle');
+    expect(webHref({ href: null, refType: 'circle' })).toBe('/me/profile/settings#circle');
     expect(webHref({ href: null, refType: 'game_invitation' })).toBe('/me/bookings#invitations');
     expect(webHref({ href: null, refType: 'sport' })).toBeNull();
   });

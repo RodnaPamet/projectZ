@@ -224,6 +224,13 @@ test.describe('the frames — phone', () => {
       'aria-current',
       'page',
     );
+    // The stats home (#690): the settings are behind its gear, still under Профил.
+    await page.getByTestId('profile-settings').tap();
+    await expect(page).toHaveURL(/\/me\/profile\/settings$/);
+    await expect(page.locator(TAB_BAR).getByRole('link', { name: n.profile })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     await expect(page.getByTestId('profile-language-row')).toBeVisible();
     await expect(page.getByTestId('profile-theme-row')).toBeVisible();
     await expect(page.getByTestId('profile-export-row')).toBeVisible();
@@ -238,7 +245,7 @@ test.describe('the frames — phone', () => {
   test('player: the language is saved on the account and survives the next page', async ({
     playerPage: page,
   }) => {
-    await page.goto('/me/profile');
+    await page.goto('/me/profile/settings');
     await streamed(page);
     await page.getByTestId('profile-language-row').getByRole('radio', { name: 'English' }).tap();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -307,7 +314,7 @@ test.describe('the frames — phone', () => {
     isolatedTenant,
   }) => {
     await grantModerator(player.userId, isolatedTenant.userId);
-    await page.goto('/me/profile');
+    await page.goto('/me/profile/settings');
     await streamed(page);
     await page.getByTestId('profile-platform').tap();
     await expect(page).toHaveURL(/\/platform\/moderation$/);

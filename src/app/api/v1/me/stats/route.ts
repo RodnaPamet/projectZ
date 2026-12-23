@@ -5,7 +5,7 @@ import { contextFromRequest } from '@/app/api/v1/_lib/context';
 import { defineV1Route } from '@/app/api/v1/_lib/define-route';
 import { ok } from '@/app/api/v1/_lib/envelope';
 import { sportParam } from '@/app/api/v1/_lib/sport-param';
-import { toStatsPersonDto, toStatsVenueDto } from '@/app/api/v1/_lib/stats-dto';
+import { toMyStatsDto } from '@/app/api/v1/_lib/stats-dto';
 import { UnauthorizedError } from '@/lib/errors/types';
 import { getRequestId } from '@/lib/observability/context';
 
@@ -22,38 +22,7 @@ async function handler(req: NextRequest) {
   if (!ctx.userId) throw new UnauthorizedError('Authentication required');
   const sport = sportParam(req.nextUrl.searchParams.get('sport')) ?? null;
   const s = await myStats(ctx.userId, sport);
-  return ok({
-    sports: s.sports,
-    sport: s.sport,
-    rating: s.rating && {
-      ...s.rating,
-      series: s.rating.series.map((p) => ({ at: p.at.toISOString(), level: p.level })),
-      peak: s.rating.peak && { level: s.rating.peak.level, at: s.rating.peak.at.toISOString() },
-    },
-    performance: s.performance,
-    form: s.form.map((f) => ({ matchId: f.matchId, outcome: f.outcome, at: f.at.toISOString() })),
-    sets: s.sets,
-    partners: s.partners.map((p) => ({ ...p, person: toStatsPersonDto(p.person) })),
-    rivals: s.rivals.map((p) => ({ ...p, person: toStatsPersonDto(p.person) })),
-    activity: {
-      ...s.activity,
-      venues: s.activity.venues.map((v) => ({
-        ...toStatsVenueDto(v),
-        games: v.games,
-        wins: v.wins,
-      })),
-    },
-    standing: s.standing && {
-      ...s.standing,
-      rows: s.standing.rows.map((r) => ({ ...r, isYou: r.userId === ctx.userId })),
-    },
-    milestones: s.milestones.map((m) => ({
-      kind: m.kind,
-      value: m.value,
-      at: m.at?.toISOString() ?? null,
-      person: m.person && toStatsPersonDto(m.person),
-    })),
-  });
+  return ok(toMyStatsDto(s, ctx.userId));
 }
 
 export const GET = defineV1Route(handler);

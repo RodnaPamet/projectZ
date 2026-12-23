@@ -247,7 +247,7 @@ describe('Google Calendar sync (owner 2026-11-14)', () => {
     // And a state nobody issued goes to the web page, never the app scheme.
     const unknown = await back('made-up');
     expect(unknown.headers.get('location')).toBe(
-      'http://localhost:3000/me/profile?googleCalendar=state_invalid',
+      'http://localhost:3000/me/profile/settings?googleCalendar=state_invalid',
     );
   });
 
@@ -276,14 +276,14 @@ describe('Google Calendar sync (owner 2026-11-14)', () => {
     const stolen = await connectAs(player, 'web');
     const res = await back(stolen.state, '&code=c', other);
     expect(res.headers.get('location')).toBe(
-      'http://localhost:3000/me/profile?googleCalendar=state_invalid',
+      'http://localhost:3000/me/profile/settings?googleCalendar=state_invalid',
     );
     expect(await connection(player.userId)).toBeNull();
 
     const mine = await connectAs(player, 'web');
     const ok = await back(mine.state, '&code=c', player);
     expect(ok.headers.get('location')).toBe(
-      'http://localhost:3000/me/profile?googleCalendar=connected',
+      'http://localhost:3000/me/profile/settings?googleCalendar=connected',
     );
   });
 

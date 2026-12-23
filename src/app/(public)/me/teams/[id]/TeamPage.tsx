@@ -95,7 +95,7 @@ export function TeamPage({ seed }: { seed: TeamView }) {
     setProblem(null);
     try {
       await call();
-      router.push('/me/profile#teams');
+      router.push('/me/profile/settings#teams');
     } catch (e) {
       setProblem(teamErrorKey(e));
     }
