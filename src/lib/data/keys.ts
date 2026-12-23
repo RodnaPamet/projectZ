@@ -251,6 +251,8 @@ export const KEYS = {
   /** A club's leaderboard in one sport (#578); no sport, its first. Signed-in only. */
   clubLeaderboard: (slug: string, sport: string | null) =>
     `${BASE}/clubs/${seg(slug)}/leaderboard${query({ sport: sport ?? undefined })}`,
+  /** A sport's national ranking (#795), from the top, by cursor. Signed-in only. */
+  nationalRanking: (sport: string) => paged(`${BASE}/rankings/${seg(sport)}`),
   /** Tournaments open for sign-up at every club (#579, decision 53). */
   openTournaments: (filter: { sport?: string | null; city?: string | null }) =>
     `${BASE}/tournaments${query({ sport: filter.sport ?? undefined, city: filter.city ?? undefined })}`,

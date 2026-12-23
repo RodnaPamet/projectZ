@@ -43,6 +43,8 @@ model SkillRatingHistory {
   computedAt    DateTime @default(now())
 
   @@index([userId, sport, computedAt])
+  /// The national ranking (#795, P105): every player's newest row in one sport.
+  @@index([sport, userId, computedAt])
   @@map("skill_rating_history")
 }
 

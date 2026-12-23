@@ -22265,6 +22265,134 @@
           }
         }
       }
+    },
+    "/rankings/{sport}": {
+      "parameters": [
+        {
+          "name": "sport",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/SportType"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "listNationalRanking",
+        "summary": "A sport's national ranking",
+        "description": "One national ranking per sport (#795), from the top, a page at a time: players whose rating is public with 5 or more counted results in the sport, on an account that plays, by the level's mean as a club's leaderboard orders them (ties: more matches, then the id). Each by first name and picture; nobody in a block with the caller. Signed-in callers only, as the leaderboards (decision 49).",
+        "tags": ["Results"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 9
+            },
+            "description": "`nextCursor` from the page before."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-API-Version": {
+                "description": "Contract version marker. Stamped on every v1 response, success included.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "x-request-id": {
+                "description": "Correlation id; matches `error.requestId` on failures and the id in the server logs.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/NationalRankingPage"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR: a cursor or limit out of range.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` — no token, or a revoked or superseded session. The edge lets this path through, because it names no club, and the handler refuses it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND`: no such sport.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`VIEWER_CHANGED` — web only: the `x-playerz-viewer` header names a different user from the live session's. Nothing was read or written. A native client never sends the header and never sees this; see openapi/NOTES.md.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL`. The message is generic; the detail is in the server log under `x-request-id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -33379,6 +33507,7 @@
           "rivals",
           "activity",
           "standing",
+          "national",
           "milestones"
         ],
         "properties": {
@@ -33784,6 +33913,17 @@
               }
             ],
             "description": "The leaderboard (#578) of the club the caller played most at in this sport; null without one."
+          },
+          "national": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NationalStanding"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The caller's place in the sport's national ranking (#795), or why they have none; null without a sport."
           },
           "milestones": {
             "type": "array",
@@ -36124,6 +36264,107 @@
                 }
               }
             }
+          }
+        }
+      },
+      "NationalStanding": {
+        "type": "object",
+        "title": "NationalStanding",
+        "description": "The caller's place in one sport's national ranking (#795), or why they have none. Ranked: a public rating and 5 or more counted results in the sport, on an account that plays (a player or a coach). The order is the club leaderboard's: the level's mean, highest first; more matches, then the id, break a tie.",
+        "required": ["sport", "position", "total", "level", "matchesPlayed", "absent"],
+        "properties": {
+          "sport": {
+            "$ref": "#/components/schemas/SportType"
+          },
+          "position": {
+            "type": ["integer", "null"],
+            "minimum": 1,
+            "description": "1 for the top; null while not ranked (`absent` says why)."
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Everyone ranked in the sport."
+          },
+          "level": {
+            "type": ["number", "null"],
+            "minimum": 1,
+            "maximum": 7,
+            "description": "The level everyone sees, one decimal on 1–7; null before a first counted result."
+          },
+          "matchesPlayed": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Counted results in the sport: «N от 5» while under 5."
+          },
+          "absent": {
+            "type": ["string", "null"],
+            "description": "`HIDDEN` (the rating is not public), `FEW_RESULTS` (fewer than 5 counted results) or `NOT_PLAYING` (a club's account, or one not decided); more may come. Null when ranked."
+          }
+        }
+      },
+      "NationalRankingPage": {
+        "type": "object",
+        "title": "NationalRankingPage",
+        "required": ["sport", "total", "items", "nextCursor"],
+        "properties": {
+          "sport": {
+            "$ref": "#/components/schemas/SportType"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Everyone ranked in the sport, the caller's blocks included."
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "required": [
+                "position",
+                "userId",
+                "firstName",
+                "avatarUrl",
+                "level",
+                "matchesPlayed",
+                "isYou"
+              ],
+              "properties": {
+                "position": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "The national place. Someone in a block with the caller is left out and keeps their place, so the numbers may skip one."
+                },
+                "userId": {
+                  "type": "string"
+                },
+                "firstName": {
+                  "type": ["string", "null"],
+                  "description": "The first word of the name; null without one."
+                },
+                "avatarUrl": {
+                  "type": ["string", "null"]
+                },
+                "level": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 7,
+                  "description": "One decimal, on the 1–7 scale everyone sees."
+                },
+                "matchesPlayed": {
+                  "type": "integer",
+                  "minimum": 5
+                },
+                "isYou": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "nextCursor": {
+            "type": ["string", "null"],
+            "description": "The last place on this page; null at the end."
           }
         }
       }

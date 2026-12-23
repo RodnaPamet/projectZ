@@ -120,6 +120,28 @@ the answerer of a new result.
 - the results the person played, with only how many players were on each of
   the other sides.
 
+## The national ranking (#795)
+
+One ranking per sport, for the whole country, beside the club leaderboards
+(which stay as they are). The owner's decisions of 2026-12-23.
+
+- **Who is in:** a public rating (the switch above) and 5 or more counted
+  results in the sport. An account that plays: a player or a coach, never a
+  club's, never a deleted one. Unlike a club's board, a level six months old
+  still counts: the owner's rule is the count alone.
+- **Order:** the club leaderboard's. The level's mean, highest first; more
+  matches, then the id, break a tie. Every row has a place of its own.
+- **On the profile:** «Прогрес» says «12-и в България · тенис» and of how
+  many, or «Не сте в класирането» with the reason: a hidden level, or N of 5
+  results. The line links to the sport's page, `/rankings/{sport}`, which
+  lists the players by first name to signed-in players. Nobody in a block
+  with the viewer is listed; their place stays theirs, so a number may skip.
+- **API:** `national` on `GET /me/stats` (the sport on show), and the paged
+  list `GET /rankings/{sport}`.
+- **Data:** nothing new. It reads each player's newest row in
+  `skill_rating_history`, along P105's index (sport first), and counts the
+  places in one query (`src/app-layer/usecases/national-ranking.ts`).
+
 ## Before switching it on in production
 
 1. **The privacy text covers ratings (#370).** It needs to say:
@@ -152,3 +174,5 @@ already reported and ratings already moved stay. They just stop showing.
   past p79".
 - **Past P78:** needs nothing. The image before it never reads
   `match_report`, and the table stays where it is.
+- **Past P105:** needs nothing. It only adds an index the previous image never
+  names.

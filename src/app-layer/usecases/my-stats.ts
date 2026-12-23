@@ -2,6 +2,7 @@ import type { PrismaClient, SportType } from '@prisma/client';
 
 import { clubLeaderboard, type LeaderboardRow } from '@/app-layer/usecases/leaderboards';
 import { blockedEitherWay } from '@/app-layer/usecases/messaging-directory';
+import { nationalStandings, type NationalStanding } from '@/app-layer/usecases/national-ranking';
 import { runAsSuperuser } from '@/lib/db/rls-middleware';
 import { avatarUrlOf } from '@/lib/media/avatar-url';
 import { isProvisional, levelOf, levelOfMean, seedRating } from '@/lib/ratings/levels';
@@ -21,7 +22,8 @@ import { isProvisional, levelOf, levelOfMean, seedRating } from '@/lib/ratings/l
  * For the player alone. Partners and rivals are people they played with or
  * against; nobody in a block with them is listed, and a deleted account is
  * left out. The club standing is the club's leaderboard (#578) with its own
- * rules, read as the player would read it.
+ * rules, read as the player would read it; the national one (#795) is the
+ * sport's ranking across the country (`national-ranking.ts`).
  */
 
 /** The matches read for one player in one sport: generous for a pilot. */
@@ -147,6 +149,11 @@ export interface MyStats {
     total: number;
     rows: LeaderboardRow[];
   } | null;
+  /**
+   * The player's place in the sport's national ranking (#795), or why they
+   * have none. Null without a sport.
+   */
+  national: NationalStanding | null;
   milestones: Milestone[];
 }
 
@@ -440,7 +447,11 @@ function matchesOf(source: Source, userId: string): MyMatch[] {
     .map(({ m }) => m);
 }
 
-function compute(source: Source, userId: string, now: Date): Omit<MyStats, 'standing'> {
+function compute(
+  source: Source,
+  userId: string,
+  now: Date,
+): Omit<MyStats, 'standing' | 'national'> {
   const matches = matchesOf(source, userId);
   const games = matches.length;
   const count = (o: Outcome) => matches.filter((m) => m.outcome === o).length;
@@ -686,6 +697,7 @@ export async function myStats(
   // each club's RLS. Every read is scoped to THIS player's own matches.
   const source = await runAsSuperuser((db) => read(db, userId, sport));
   const stats = compute(source, userId, now);
+  const [national] = source.sport ? await nationalStandings(userId, [source.sport]) : [];
 
   let standing: MyStats['standing'] = null;
   const club = source.sport ? homeClub(source) : null;
@@ -711,7 +723,7 @@ export async function myStats(
       };
     }
   }
-  return { ...stats, standing };
+  return { ...stats, standing, national: national ?? null };
 }
 
 /**
