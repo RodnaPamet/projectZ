@@ -155,7 +155,8 @@ table/table. Two are clean but import a file that is not: nav-item needs
 4 or more options turns into a Combobox below `sm`, which changes the phone's 14-day picker and
 1-7 level chips, and the mobile e2e journeys click those options as radios. The new version also
 moves the caller's `className` to an outer frame, so the `flex-wrap` four admin callers pass
-stops wrapping. Take it once the owner agrees to the phone select, with the journeys updated.
+stops wrapping. Owner 2026-12-23: keep the chips (no phone select, admin rows keep wrapping), so
+it stays held; the drift job will keep listing it as TAKE, and that is expected.
 
 lucide-react is at least the version inflect's glyphs are written against (`^1.87.0` since #393).
 Older versions lack some of the icons they wrap (`CircleExclamationPoint`, `CircleFadingCheck`).
