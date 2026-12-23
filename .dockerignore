@@ -1,0 +1,70 @@
+# The build context `docker build .` sends (#781). Without this file `COPY . .`
+# in the builder took a developer checkout whole: node_modules (the deps stage
+# installs its own), .next (the builder runs its own `next build`), .git, test
+# reports, and every .env* file, so a local .env with real keys sat in the
+# builder layers and in playerz-migrator (`--target builder`).
+#
+# What the image does need stays in: src/ with src/content/, content/,
+# messages/, public/, prisma/ and prisma.config.ts, package*.json, the build's
+# configs (next, tsconfig, postcss, tailwind), and ALL of scripts/: the
+# prebuild copies the maplibre worker with scripts/copy-maplibre-worker.mjs,
+# and playerz-migrator runs every `npx tsx scripts/...` of the runbooks.
+# .gitignore stays too: Tailwind's source scan reads it.
+#
+# tests/guardrails/dockerignore.test.ts keeps both lists honest.
+
+# ── Secrets. The build reads no env file: the Dockerfile sets
+#    SKIP_ENV_VALIDATION, CI builds with explicit env, and the box keeps its
+#    env in /opt/playerz/.env, outside the clone, passed at `docker run`.
+#    `**/` because Docker roots a bare pattern at the context: `.env*` alone
+#    would still send prisma/.env or a key saved under public/.
+**/.env*
+**/*.p8
+**/*.pem
+**/*.key
+
+# ── Installed and built output: the image makes its own.
+node_modules
+.next
+out
+build
+next-env.d.ts
+*.tsbuildinfo
+public/maplibre
+
+# ── Test, perf and local run output.
+coverage
+test-results
+playwright-report
+blob-report
+.perf
+.media
+scripts/drills/out
+**/*.log
+
+# ── What neither the build nor a runbook script reads.
+.git
+.github
+.husky
+.claude
+docs
+tests
+load
+openapi
+ops
+deploy
+jest.config.mjs
+jest.setup.ts
+jest.thresholds.json
+playwright*.config.ts
+docker-compose*.yml
+Dockerfile
+.dockerignore
+*.md
+
+# ── Editor and OS files.
+.vscode
+.idea
+**/.DS_Store
+**/*.swp
+**/*~

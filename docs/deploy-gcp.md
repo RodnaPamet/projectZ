@@ -126,14 +126,48 @@ sudo docker tag playerz:local playerz:rollback-$(date +%s)
 cd /opt/playerz/repo && sudo git fetch --all && sudo git reset --hard origin/main
 sudo nice -n 10 docker build --build-arg SKIP_ENV_VALIDATION=1 -t playerz:local .
 
-# Migrations run from the BUILDER stage, which still has node_modules and npx —
-# the runtime image deliberately has neither.
+# Migrations run from the BUILDER stage, which has npx and the devDependencies
+# (tsx for the scripts in the runbooks). The runtime image deliberately has
+# neither: no npm or npx, and production dependencies only (#781).
 sudo docker build --target builder -t playerz-migrator:local .
 sudo docker run --rm --network playerz_internal --env-file /opt/playerz/.env -w /app \
   playerz-migrator:local npx prisma migrate deploy
 
 cd /opt/playerz && sudo docker compose -f docker-compose.prod.yml up -d --force-recreate playerz-app
 ```
+
+### What each image holds (#781)
+
+| Image                                 | Built from                       | node_modules                                     | Runs                                                   |
+| ------------------------------------- | -------------------------------- | ------------------------------------------------ | ------------------------------------------------------ |
+| `playerz:local`, `playerz:staging`    | the `runner` stage (the default) | production only, pruned in the `prod-deps` stage | `next start`, nothing else: no npm, no npx             |
+| `playerz-migrator:local`, `…:staging` | `--target builder`               | everything, devDependencies included             | `npx prisma migrate deploy`, every `npx tsx scripts/…` |
+
+So a command from a runbook that needs `npx`, `tsx` or any devDependency goes
+to `playerz-migrator`, never to `docker exec playerz-app`. The cron sweeps need
+neither: they are alpine containers that POST to the app's `/api/cron/*` routes.
+`tests/guardrails/runner-image-prod-deps.test.ts` fails the test suite for a
+runner that copies node_modules from anywhere but `prod-deps`, and for a doc
+that runs `npx`, `npm`, `tsx` or `node scripts/…` in a `playerz:` tag or in
+`playerz-app` (scripts/ is not copied into the runner; `node -e` against the
+production packages works there). CI's trivy job also starts the image it
+builds and waits for `/api/health`, so a runtime package left in
+devDependencies fails the PR, not production.
+
+`.dockerignore` keeps the build context to the source the build reads: no
+`.env*`, `*.p8`, `*.pem` or `*.key` at any depth (the box's env lives in
+`/opt/playerz/.env`, outside the clone, and reaches containers through
+`--env-file`, never the image), no `node_modules`, `.next`, `.git`, tests,
+docs or test reports. It keeps all of `scripts/` for
+the prebuild and for playerz-migrator. A file the build or a runbook script
+starts reading from somewhere new has to be let through there first;
+`tests/guardrails/dockerignore.test.ts` fails for a secret that is sent or a
+path the Dockerfile copies that is not.
+
+Measured locally on 2026-12-23 (linux/arm64): the runtime image went from 2.23
+to 1.99 GB, node_modules from 1.4 to 1.2 GB, 735 packages fewer, jest, jsdom
+and parse5 gone. The rest is production: next with its SWC binaries, the
+prisma client and CLI, Sentry.
 
 ### Rolling back past p37
 
@@ -583,7 +617,7 @@ sudo docker builder prune -f --keep-storage 6GB
 df -h /
 ```
 
-**Disk hygiene is not optional.** Each image is about 2.5 GB, and a staging build plus a promotion adds two. On 2026-10-07 sixteen kept rollback images and 20 GB of build cache filled the 79 GB disk to 100%. `playerz-db` PANICked on a checkpoint write and restarted itself through WAL recovery, with no data lost, and agrent's Redis failed its background saves until space was freed. Keep two rollback tags at most: the image staging is about to promote is the newest known-good state anyway. `docker image prune -f` only removes dangling images, so agrent's tagged images are never touched by it.
+**Disk hygiene is not optional.** Each image is about 2 to 2.5 GB, and a staging build plus a promotion adds two. On 2026-10-07 sixteen kept rollback images and 20 GB of build cache filled the 79 GB disk to 100%. `playerz-db` PANICked on a checkpoint write and restarted itself through WAL recovery, with no data lost, and agrent's Redis failed its background saves until space was freed. Keep two rollback tags at most: the image staging is about to promote is the newest known-good state anyway. `docker image prune -f` only removes dangling images, so agrent's tagged images are never touched by it.
 
 Promoting the staging image, instead of rebuilding, means production runs exactly the bytes that were tested on staging. An urgent fix is the same promotion done mid-week.
 
