@@ -663,6 +663,8 @@ describe('the national place', () => {
     serve();
     mount({ ranking: true });
     const card = screen.getByTestId('stats-national');
+    // A named region: a label on a plain div is not read.
+    expect(screen.getByRole('region', { name: n.label })).toBe(card);
     expect(within(card).getByTestId('stats-national-place')).toHaveTextContent(
       '12-и в България · падел',
     );

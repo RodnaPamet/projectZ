@@ -185,6 +185,16 @@ describe('the ranking list', () => {
     expect(screen.getByTestId('ranking-total')).toHaveTextContent('3 играчи');
   });
 
+  it('a place left out for a block: the list numbers by place, not by row', () => {
+    const page = { ...PAGE_ONE, items: [row(1, 'u1', 'Ана'), row(3, 'u_me', 'Иво', true)] };
+    installFakeFetch(() => ok(page));
+    mountList(page);
+    const rows = screen.getAllByTestId('ranking-row');
+    expect(rows[1]).toHaveAttribute('value', '3');
+    expect(rows[1]).toHaveAttribute('aria-posinset', '3');
+    expect(rows[1]).toHaveAttribute('aria-setsize', '3');
+  });
+
   it('«Още» asks for the page after the last place', async () => {
     const calls = installFakeFetch((c) =>
       c.url.includes('cursor=2')

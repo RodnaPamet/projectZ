@@ -42,9 +42,17 @@ import { NATIONAL_MIN_RESULTS } from '@/lib/ratings/thresholds';
  * place is the same number for every viewer: a block hides a row from the
  * list, it does not move anyone up.
  *
+ * The cost is one pass over the sport's history rows, not over its players:
+ * `DISTINCT ON` reads every row to keep each player's newest. A page of the
+ * list is one such pass (the total rides on its rows); a profile's place is
+ * another, on every `GET /me/stats`. Fine while the history is a pilot's; a
+ * table of each player's current rating would make it a read of the players
+ * alone, should it grow.
+ *
  * Nothing here looks at the ranking module's switch: as every results API,
  * it answers either way (docs/ranking.md), and the pages ask only while it
- * is on.
+ * is on. So `GET /me/stats` pays for the place while the module is off too,
+ * as it does for the club standing beside it.
  */
 
 export { NATIONAL_MIN_RESULTS };
@@ -223,36 +231,43 @@ export async function nationalRanking(
   // rating is public, without anyone in a block with the viewer.
   return runAsSuperuser(async (db) => {
     const blocked = await blockedEitherWay(db, viewerId);
-    const [rows, counted] = await Promise.all([
-      db.$queryRaw<
-        Array<{
-          userId: string;
-          engine: 'OPENSKILL' | 'GLICKO2';
-          mu: unknown;
-          matchesPlayed: number;
-          position: number;
-          name: string | null;
-          avatarUrl: string | null;
-        }>
-      >`
-        WITH ${rankedSql([sport])}
-        SELECT r."userId", r."engine", r."mu", r."matchesPlayed", r."position",
-               u."name", u."avatarUrl"
-          FROM ranked r
-          JOIN "app_user" u ON u."id" = r."userId"
-         WHERE r."position" > ${after}
-           ${blocked.length > 0 ? Prisma.sql`AND r."userId" NOT IN (${Prisma.join(blocked)})` : Prisma.empty}
-         ORDER BY r."position"
-         LIMIT ${limit + 1}`,
-      db.$queryRaw<Array<{ total: number }>>`
-        WITH ${rankedSql([sport])}
-        SELECT COUNT(*)::int AS "total" FROM ranked`,
-    ]);
+    // `total` rides on every row (the window's COUNT), so a page is one pass
+    // over the sport's history. Only a page with no rows, past the end or
+    // every row left in a block, asks for the count on its own.
+    const rows = await db.$queryRaw<
+      Array<{
+        userId: string;
+        engine: 'OPENSKILL' | 'GLICKO2';
+        mu: unknown;
+        matchesPlayed: number;
+        position: number;
+        total: number;
+        name: string | null;
+        avatarUrl: string | null;
+      }>
+    >`
+      WITH ${rankedSql([sport])}
+      SELECT r."userId", r."engine", r."mu", r."matchesPlayed", r."position", r."total",
+             u."name", u."avatarUrl"
+        FROM ranked r
+        JOIN "app_user" u ON u."id" = r."userId"
+       WHERE r."position" > ${after}
+         ${blocked.length > 0 ? Prisma.sql`AND r."userId" NOT IN (${Prisma.join(blocked)})` : Prisma.empty}
+       ORDER BY r."position"
+       LIMIT ${limit + 1}`;
+    const total =
+      rows[0]?.total ??
+      (
+        await db.$queryRaw<Array<{ total: number }>>`
+          WITH ${rankedSql([sport])}
+          SELECT COUNT(*)::int AS "total" FROM ranked`
+      )[0]?.total ??
+      0;
 
     const page = rows.slice(0, limit);
     return {
       sport,
-      total: counted[0]?.total ?? 0,
+      total,
       items: page.map((r) => ({
         position: r.position,
         userId: r.userId,

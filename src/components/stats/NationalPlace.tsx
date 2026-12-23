@@ -40,7 +40,9 @@ export function NationalPlace({
   const ranked = national.position !== null;
 
   return (
+    // A section, so `aria-label` names a region: on a plain div it is ignored.
     <Card
+      as="section"
       elevation="flat"
       className="gap-tight flex flex-col"
       data-testid="stats-national"

@@ -5252,7 +5252,7 @@
     "title": "Ranking in Bulgaria",
     "subtitle": "Players with a visible level and at least {count} results.",
     "total": "{count, plural, one {# player} other {# players}}",
-    "signIn": "Signed-in players see the ranking.",
+    "signIn": "Sign in to see the ranking.",
     "signInButton": "Sign in",
     "empty": "No ranked players yet.",
     "unnamed": "Player",
@@ -5261,7 +5261,7 @@
     "loadMore": "More",
     "loadMoreFailed": "Could not load. Try again.",
     "failed": "The ranking did not load.",
-    "hint": "The level moves with every confirmed result. On an equal level, the player with more matches comes first."
+    "hint": "The level changes with every confirmed result. On an equal level, the player with more matches comes first."
   },
   "amenities": {
     "PARKING": "Parking",

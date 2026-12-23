@@ -234,7 +234,10 @@ describe('the national ranking', () => {
     expect((await get('/rankings/TENNIS', null)).status).toBe(401);
     expect((await get('/rankings/CURLINGX')).status).toBe(404);
     expect((await get('/rankings/tennis')).status).toBe(404);
-    expect((await get('/rankings/TENNIS?cursor=abc')).status).toBe(400);
+    const bad = await get('/rankings/TENNIS?cursor=abc');
+    expect(bad.status).toBe(400);
+    // The code the spec names: `ValidationError` answers BAD_REQUEST.
+    expect(bad.body.error.code).toBe('BAD_REQUEST');
     expect((await get('/rankings/TENNIS?cursor=0')).status).toBe(400);
     expect((await get('/rankings/TENNIS?limit=51')).status).toBe(400);
   });

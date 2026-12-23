@@ -81,7 +81,7 @@ function Board({ sport, seed }: { sport: string; seed: NationalRankingDto }) {
       <Card elevation="flat" density="none">
         <ol className="divide-border-subtle divide-y" data-testid="ranking">
           {items.map((r) => (
-            <Row key={r.userId} row={r} />
+            <Row key={r.userId} row={r} total={total} />
           ))}
         </ol>
       </Card>
@@ -104,13 +104,23 @@ function Board({ sport, seed }: { sport: string; seed: NationalRankingDto }) {
   );
 }
 
-function Row({ row: r }: { row: NationalRankingRowDto }) {
+/**
+ * One place. The list's own numbering is the place, not the row's index: a
+ * row left out for a block makes the places skip (1, 2, 4), and a screen
+ * reader should read «4 of 120» where the screen shows 4. `value` numbers the
+ * item; `aria-posinset`/`aria-setsize` give the position in the whole list,
+ * which the browser would otherwise count from the rows on the page.
+ */
+function Row({ row: r, total }: { row: NationalRankingRowDto; total: number }) {
   const t = useTranslations('rankings');
   const tLevel = useTranslations('profile.sports');
   const format = useFormatter();
   const name = r.isYou ? t('you') : (r.firstName ?? t('unnamed'));
   return (
     <li
+      value={r.position}
+      aria-posinset={r.position}
+      aria-setsize={total}
       className={cn('flex items-center gap-3 px-4 py-2', r.isYou && 'bg-brand-subtle font-bold')}
       aria-current={r.isYou ? 'true' : undefined}
       data-testid="ranking-row"

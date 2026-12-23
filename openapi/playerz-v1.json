@@ -22342,7 +22342,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_ERROR: a cursor or limit out of range.",
+            "description": "`BAD_REQUEST`: a cursor or limit out of range (field `cursor` or `limit`).",
             "content": {
               "application/json": {
                 "schema": {

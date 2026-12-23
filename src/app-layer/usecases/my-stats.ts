@@ -697,6 +697,9 @@ export async function myStats(
   // each club's RLS. Every read is scoped to THIS player's own matches.
   const source = await runAsSuperuser((db) => read(db, userId, sport));
   const stats = compute(source, userId, now);
+  // Asked whether or not the ranking module is on, as the club standing
+  // below: the API answers either way (docs/ranking.md). One pass over the
+  // sport's rating history (`national-ranking.ts` says what that costs).
   const [national] = source.sport ? await nationalStandings(userId, [source.sport]) : [];
 
   let standing: MyStats['standing'] = null;
