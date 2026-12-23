@@ -16,10 +16,12 @@
 # ── Secrets. The build reads no env file: the Dockerfile sets
 #    SKIP_ENV_VALIDATION, CI builds with explicit env, and the box keeps its
 #    env in /opt/playerz/.env, outside the clone, passed at `docker run`.
-.env*
-*.p8
-*.pem
-*.key
+#    `**/` because Docker roots a bare pattern at the context: `.env*` alone
+#    would still send prisma/.env or a key saved under public/.
+**/.env*
+**/*.p8
+**/*.pem
+**/*.key
 
 # ── Installed and built output: the image makes its own.
 node_modules
@@ -38,7 +40,7 @@ blob-report
 .perf
 .media
 scripts/drills/out
-*.log
+**/*.log
 
 # ── What neither the build nor a runbook script reads.
 .git

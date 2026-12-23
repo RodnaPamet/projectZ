@@ -102,6 +102,13 @@ describe('.dockerignore sends the source and not the checkout', () => {
       '.env.staging',
       'AuthKey_ABCDE12345.p8',
       'key.pem',
+      // Docker roots a bare pattern, so these need `**/` in .dockerignore.
+      'prisma/.env',
+      'scripts/.env.local',
+      'public/AuthKey_ABCDE12345.p8',
+      'content/key.pem',
+      'src/server.key',
+      'src/debug.log',
       'node_modules/next/package.json',
       '.next/BUILD_ID',
       '.git/HEAD',

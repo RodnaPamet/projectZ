@@ -155,9 +155,10 @@ builds and waits for `/api/health`, so a runtime package left in
 devDependencies fails the PR, not production.
 
 `.dockerignore` keeps the build context to the source the build reads: no
-`.env*` (the box's env lives in `/opt/playerz/.env`, outside the clone, and
-reaches containers through `--env-file`, never the image), no `node_modules`,
-`.next`, `.git`, tests, docs or test reports. It keeps all of `scripts/` for
+`.env*`, `*.p8`, `*.pem` or `*.key` at any depth (the box's env lives in
+`/opt/playerz/.env`, outside the clone, and reaches containers through
+`--env-file`, never the image), no `node_modules`, `.next`, `.git`, tests,
+docs or test reports. It keeps all of `scripts/` for
 the prebuild and for playerz-migrator. A file the build or a runbook script
 starts reading from somewhere new has to be let through there first;
 `tests/guardrails/dockerignore.test.ts` fails for a secret that is sent or a
