@@ -70,6 +70,12 @@ export function DiaryResult({ slug, bookingId }: { slug: string; bookingId: stri
           players={data.players}
           format={data.format}
           fixedSides={data.fixedSides ?? null}
+          // The open game's halves (#796): where the teams start, still changeable.
+          initial={
+            data.startSides
+              ? { sides: data.startSides.map((side) => side.map((p) => p.userId)), score: [] }
+              : null
+          }
           busy={enter.isMutating}
           submitLabel={t('save')}
           onSubmit={(draft) => void send(draft)}

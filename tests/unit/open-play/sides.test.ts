@@ -4,7 +4,9 @@ import {
   fillSides,
   gameSize,
   halfLimit,
+  heldInvitations,
   playsInSides,
+  resolveGame,
   resolveSides,
   sideForJoiner,
 } from '@/lib/open-play/sides';
@@ -52,11 +54,11 @@ describe('the halves of an open game (#796)', () => {
     const sides = resolveSides({
       sport: 'PADEL',
       size: 4,
-      hasBooker: true,
+      bookerId: 'booker',
       bookerSide: null,
       participants: [
-        { id: 'late', side: null, joinedAt: at(12), position: 2 },
-        { id: 'early', side: null, joinedAt: at(10), position: 3 },
+        { id: 'late', userId: 'u_late', side: null, joinedAt: at(12), position: 2 },
+        { id: 'early', userId: 'u_early', side: null, joinedAt: at(10), position: 3 },
       ],
     })!;
     expect(sides.booker).toBe('A');
@@ -69,11 +71,81 @@ describe('the halves of an open game (#796)', () => {
       resolveSides({
         sport: 'TENNIS',
         size: 2,
-        hasBooker: true,
+        bookerId: 'booker',
         bookerSide: null,
         participants: [],
       }),
     ).toBeNull();
+  });
+
+  it('a lineup: a position the host gave is that half; the rest fill their own half first', () => {
+    const at = (h: number) => new Date(Date.UTC(2026, 11, 23, h));
+    const slot = (side: 'A' | 'B', index: number, userId: string | null = null) => ({
+      id: `${side}${index}`,
+      side,
+      index,
+      userId,
+    });
+    // Football 2 a side, a game of 4: the booker, and three who joined.
+    const people = [
+      { id: 'p1', userId: 'u1', side: 'B' as const, joinedAt: at(10), position: 1 },
+      { id: 'p2', userId: 'u2', side: null, joinedAt: at(11), position: 2 },
+      { id: 'p3', userId: 'u3', side: 'A' as const, joinedAt: at(12), position: 3 },
+    ];
+    const { sides, drawn } = resolveGame({
+      sport: 'FOOTBALL',
+      size: 4,
+      bookerId: 'bk',
+      bookerSide: null,
+      participants: people,
+      // The host put u3 on B, whatever was stored.
+      lineup: {
+        slots: [slot('A', 0), slot('A', 1), slot('B', 0, 'u3'), slot('B', 1)],
+        invited: [],
+      },
+    });
+    // u3 is on B (the host's word, over the A stored); u1 stays on B, where
+    // they stored; the booker and u2 fill A.
+    expect(sides!.booker).toBe('A');
+    expect(sides!.players.map((p) => [p.seat.id, p.side])).toEqual([
+      ['p1', 'B'],
+      ['p2', 'A'],
+      ['p3', 'B'],
+    ]);
+    // The pitch shows the same halves.
+    const on = (id: string) => drawn!.get(id)?.userId;
+    expect([on('A0'), on('A1')].sort()).toEqual(['bk', 'u2']);
+    expect([on('B0'), on('B1')].sort()).toEqual(['u1', 'u3']);
+  });
+
+  it('a lineup whose half is full draws the player on the other, and that is their half', () => {
+    const at = (h: number) => new Date(Date.UTC(2026, 11, 23, h));
+    const { sides, drawn } = resolveGame({
+      sport: 'FOOTBALL',
+      size: 4,
+      bookerId: 'bk',
+      bookerSide: 'A',
+      participants: [{ id: 'p1', userId: 'u1', side: 'A' as const, joinedAt: at(10), position: 1 }],
+      // One position a side, the booker's on A.
+      lineup: {
+        slots: [
+          { id: 'A0', side: 'A', index: 0, userId: 'bk' },
+          { id: 'B0', side: 'B', index: 0, userId: null },
+        ],
+        invited: [],
+      },
+    });
+    expect(drawn!.get('B0')?.userId).toBe('u1');
+    expect(sides!.players[0]!.side).toBe('B');
+  });
+
+  it('held places count only with a position, and only until an hour before', () => {
+    const start = new Date(Date.UTC(2026, 11, 24, 18));
+    const pending = [{ position: 2 }, { position: null }];
+    expect(heldInvitations(pending, start, new Date(start.getTime() - 2 * 3_600_000))).toEqual([
+      { position: 2 },
+    ]);
+    expect(heldInvitations(pending, start, new Date(start.getTime() - 30 * 60_000))).toEqual([]);
   });
 
   it('P104 backfills the sports the registry plays in teams, no more and no fewer', () => {

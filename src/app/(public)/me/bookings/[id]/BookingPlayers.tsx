@@ -13,7 +13,7 @@ import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { InlineNotice } from '@/components/ui/inline-notice';
 import { Caption, Heading } from '@/components/ui/typography';
 import { isApiClientError } from '@/lib/data/errors';
-import { KEYS, keysUnder, V1, type InfiniteKey } from '@/lib/data/keys';
+import { isGameRead, KEYS, keysUnder, V1, type InfiniteKey } from '@/lib/data/keys';
 import { useV1Mutation } from '@/lib/data/use-v1-mutation';
 
 import { BOOKING_LIST_KEYS } from '../MyBookingsList';
@@ -44,10 +44,14 @@ export function playersErrorKey(e: unknown): PlayersErrorKey {
   return 'FAILED';
 }
 
-/** Every read that shows who is on this booking, refreshed after a change. */
+/**
+ * Every read that shows who is on this booking, refreshed after a change: the
+ * booking's own, and its game's card (#796: the halves gain or lose a player).
+ */
 export function bookingPlayerReads(bookingId: string) {
+  const underBooking = keysUnder(KEYS.meBooking(bookingId));
   return {
-    keys: keysUnder(KEYS.meBooking(bookingId)),
+    keys: (k: unknown) => underBooking(k) || isGameRead(k),
     infinite: [
       BOOKING_LIST_KEYS.upcoming as InfiniteKey<unknown>,
       BOOKING_LIST_KEYS.past as InfiniteKey<unknown>,

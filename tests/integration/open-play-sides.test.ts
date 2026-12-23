@@ -10,8 +10,13 @@ import {
   GET as bookingGameRoute,
   PUT as openRoute,
 } from '@/app/api/v1/me/bookings/[id]/game/route';
-import { acceptBookingInvite, createBookingInviteLink } from '@/app-layer/usecases/booking-players';
-import { readBookingResult } from '@/app-layer/usecases/match-results';
+import {
+  acceptBookingInvite,
+  createBookingInviteLink,
+  leaveBooking,
+} from '@/app-layer/usecases/booking-players';
+import { readBookingLineup, saveBookingLineup, setLineupSlot } from '@/app-layer/usecases/lineup';
+import { readBookingResult, readClubBookingResult } from '@/app-layer/usecases/match-results';
 
 import { seedPlayer, signInAs, type TestIdentity } from '../helpers/auth';
 import { prismaTestClient, seedTenant, seedVenue, type SeededTenant } from '../helpers/db';
@@ -40,7 +45,11 @@ interface Player {
 interface Game {
   id: string;
   players: Player[] | null;
-  sides: { A: { taken: number; free: number }; B: { taken: number; free: number } } | null;
+  spotsLeft: number;
+  sides: {
+    A: { taken: number; free: number; open: number };
+    B: { taken: number; free: number; open: number };
+  } | null;
 }
 interface BookingGame {
   game: { id: string; hasSides: boolean } | null;
@@ -126,22 +135,38 @@ describe('sides in an open game (#796)', () => {
     call<BookingGame>(r(bookingGameRoute), booker, `/me/bookings/${id}/game`, { params: { id } });
   const game = (who: TestIdentity, gameId: string) =>
     call<Game>(r(gameRoute), who, `/games/${gameId}`, { params: { id: gameId } });
-  const ask = (who: TestIdentity, gameId: string, side?: 'A' | 'B') =>
+  const ask = (who: TestIdentity, gameId: string, side?: 'A' | 'B', slotId?: string) =>
     call<Game>(r(askRoute), who, `/games/${gameId}/requests`, {
       method: 'POST',
       params: { id: gameId },
-      body: side ? { side } : {},
+      body: { ...(side ? { side } : {}), ...(slotId ? { slotId } : {}) },
     });
-  const move = (who: TestIdentity, gameId: string, side: 'A' | 'B', participantId?: string) =>
+  const move = (
+    who: TestIdentity,
+    gameId: string,
+    side: 'A' | 'B',
+    participantId?: string,
+    swapWith?: string | null,
+  ) =>
     call<Game>(r(sideRoute), who, `/games/${gameId}/side`, {
       method: 'PUT',
       params: { id: gameId },
-      body: participantId ? { side, participantId } : { side },
+      body: {
+        side,
+        ...(participantId ? { participantId } : {}),
+        ...(swapWith !== undefined ? { swapWith } : {}),
+      },
     });
 
   /** `who` asks (with `side`, or none) and the booker accepts. */
-  async function join(id: string, gameId: string, who: TestIdentity, side?: 'A' | 'B') {
-    const asked = await ask(who, gameId, side);
+  async function join(
+    id: string,
+    gameId: string,
+    who: TestIdentity,
+    side?: 'A' | 'B',
+    slotId?: string,
+  ) {
+    const asked = await ask(who, gameId, side, slotId);
     expect(asked.res.status).toBe(201);
     const pending = (await bookingGame(id)).body.data.requests.find(
       (q) => q.status === 'PENDING' && q.player.userId === who.userId,
@@ -191,7 +216,10 @@ describe('sides in an open game (#796)', () => {
     // A stranger browsing sees the halves' room, never who is on them.
     const seen = (await game(stranger, gameId)).body.data;
     expect(seen.players).toBeNull();
-    expect(seen.sides).toEqual({ A: { taken: 1, free: 1 }, B: { taken: 0, free: 2 } });
+    expect(seen.sides).toEqual({
+      A: { taken: 1, free: 1, open: 1 },
+      B: { taken: 0, free: 2, open: 2 },
+    });
 
     const mine = (await game(booker, gameId)).body.data.players!;
     expect(mine).toEqual([
@@ -235,7 +263,49 @@ describe('sides in an open game (#796)', () => {
 
     const other = await ask(elena, gameId, 'B');
     expect(other.res.status).toBe(201);
-    expect(other.body.data.sides).toEqual({ A: { taken: 2, free: 0 }, B: { taken: 0, free: 2 } });
+    expect(other.body.data.sides).toEqual({
+      A: { taken: 2, free: 0, open: 0 },
+      B: { taken: 0, free: 2, open: 2 },
+    });
+  });
+
+  it('asking again with the other half changes the half asked for', async () => {
+    const { id, gameId } = await padelForFour();
+    expect((await ask(maria, gameId, 'A')).res.status).toBe(201);
+    const again = await ask(maria, gameId, 'B');
+    expect(again.res.status).toBe(200);
+    const row = await asAppSuperuser(db, (tx) =>
+      tx.openGameRequest.findFirstOrThrow({
+        where: { gameId, userId: maria.userId },
+        select: { side: true },
+      }),
+    );
+    expect(row.side).toBe('B');
+    // Without a side, it stays as it was.
+    expect((await ask(maria, gameId)).res.status).toBe(200);
+    await join(id, gameId, petar, 'B');
+    await join(id, gameId, elena, 'B');
+    // B is full for a new half asked for, even on a waiting request.
+    expect((await ask(maria, gameId, 'A')).res.status).toBe(200);
+    expect((await ask(maria, gameId, 'B')).body.error.code).toBe('SIDE_FULL');
+  });
+
+  it('an odd game: the last place goes to either half, and the halves say so', async () => {
+    await asAppSuperuser(db, (tx) =>
+      tx.resource.update({ where: { id: court.resourceId }, data: { capacity: 6 } }),
+    );
+    const id = await book(booker);
+    const gameId = (await open(id, 4)).body.data.game!.id;
+    await join(id, gameId, maria, 'A');
+    await join(id, gameId, petar, 'B');
+    await join(id, gameId, elena, 'B');
+    const g = (await game(stranger, gameId)).body.data;
+    // A game of 5: halves of up to 3, one place left in all.
+    expect(g.spotsLeft).toBe(1);
+    expect(g.sides).toEqual({
+      A: { taken: 2, free: 1, open: 1 },
+      B: { taken: 2, free: 1, open: 1 },
+    });
   });
 
   it('a half asked for that filled before the answer: accepted onto the other one', async () => {
@@ -303,23 +373,115 @@ describe('sides in an open game (#796)', () => {
     expect(audit).toBe(4);
   });
 
+  it('a full 2 against 2: the booker swaps two players, themselves too', async () => {
+    const { id, gameId } = await padelForFour();
+    await join(id, gameId, maria, 'A');
+    await join(id, gameId, petar, 'B');
+    await join(id, gameId, elena, 'B');
+    expect(await halves(gameId)).toEqual({ A: ['Иван', 'Мария'], B: ['Петър', 'Елена'] });
+    const mariaSeat = await participantOf(gameId, 'Мария');
+    const petarSeat = await participantOf(gameId, 'Петър');
+    const elenaSeat = await participantOf(gameId, 'Елена');
+
+    // Both halves full: a move cannot, a swap can.
+    expect((await move(booker, gameId, 'B', mariaSeat)).body.error.code).toBe('SIDE_FULL');
+    const swapped = await move(booker, gameId, 'B', mariaSeat, petarSeat);
+    expect(swapped.res.status).toBe(200);
+    expect(await halves(gameId)).toEqual({ A: ['Иван', 'Петър'], B: ['Мария', 'Елена'] });
+
+    // The booker's own seat: they go to B, Елена comes to A.
+    expect((await move(booker, gameId, 'B', undefined, elenaSeat)).res.status).toBe(200);
+    expect(await halves(gameId)).toEqual({ A: ['Петър', 'Елена'], B: ['Иван', 'Мария'] });
+    // And back, naming the booker's seat with null.
+    expect((await move(booker, gameId, 'B', elenaSeat, null)).res.status).toBe(200);
+    expect(await halves(gameId)).toEqual({ A: ['Иван', 'Петър'], B: ['Мария', 'Елена'] });
+
+    // The one named must be on that half; only the booker swaps.
+    expect((await move(booker, gameId, 'B', mariaSeat, petarSeat)).res.status).toBe(200);
+    expect((await move(booker, gameId, 'A', elenaSeat, mariaSeat)).body.error.code).toBe(
+      'NOT_ON_SIDE',
+    );
+    const mine = await participantOf(gameId, 'Мария');
+    expect((await move(maria, gameId, 'B', mine, petarSeat)).body.error.code).toBe('NOT_BOOKER');
+  });
+
   it('a player who came by a link is on the half with more room, and stays there when others move', async () => {
     const { id, gameId } = await padelForFour();
     const link = await createBookingInviteLink({ userId: booker.userId, bookingId: id });
     await acceptBookingInvite({ userId: elena.userId, token: link.token });
-    // No side stored for her: read as the half with more room.
+    // Put on the half with more room as she came on, and written down then.
     expect(await halves(gameId)).toEqual({ A: ['Иван'], B: ['Елена'] });
-
-    await join(id, gameId, maria, 'B');
-    expect(await halves(gameId)).toEqual({ A: ['Иван'], B: ['Елена', 'Мария'] });
     const elenaRow = await asAppSuperuser(db, (tx) =>
       tx.bookingParticipant.findFirstOrThrow({
         where: { bookingId: id, userId: elena.userId },
         select: { side: true },
       }),
     );
-    // Written down with the next change, so she does not drift.
     expect(elenaRow.side).toBe('B');
+
+    await join(id, gameId, maria, 'B');
+    expect(await halves(gameId)).toEqual({ A: ['Иван'], B: ['Елена', 'Мария'] });
+  });
+
+  it('somebody leaving moves nobody else: a link joiner keeps their half', async () => {
+    const { id, gameId } = await padelForFour();
+    await join(id, gameId, maria, 'B');
+    const link = await createBookingInviteLink({ userId: booker.userId, bookingId: id });
+    await acceptBookingInvite({ userId: elena.userId, token: link.token });
+    expect(await halves(gameId)).toEqual({ A: ['Иван', 'Елена'], B: ['Мария'] });
+
+    // Worked out again without Мария, Елена would be on B: she stays on A.
+    await leaveBooking({ userId: maria.userId, bookingId: id });
+    expect(await halves(gameId)).toEqual({ A: ['Иван', 'Елена'], B: [] });
+  });
+
+  it('a football lineup and the halves are one: an ask by position, a switch, the host placing', async () => {
+    await asAppSuperuser(db, (tx) =>
+      tx.resource.update({
+        where: { id: court.resourceId },
+        data: { sport: 'FOOTBALL', capacity: 10 },
+      }),
+    );
+    const id = await book(booker);
+    const gameId = (await open(id, 9)).body.data.game!.id;
+    await saveBookingLineup({ userId: booker.userId, bookingId: id, format: 5 });
+    const lineup = async () => (await readBookingLineup({ userId: booker.userId, bookingId: id }))!;
+    const sideOnPitch = async (userId: string) =>
+      (await lineup()).markers.find((m) => m.person?.userId === userId)?.side ?? null;
+    const freeOn = async (side: 'A' | 'B') =>
+      (await lineup()).markers.find((m) => m.side === side && m.kind === 'OPEN')!.slotId;
+
+    // A position and the other half cannot both be asked for.
+    const slotB = await freeOn('B');
+    expect((await ask(petar, gameId, 'A', slotB)).body.error.code).toBe('SLOT_OTHER_SIDE');
+
+    // Asked by position: on its half, in the game and on the pitch.
+    await join(id, gameId, maria, undefined, slotB);
+    expect(await halves(gameId)).toEqual({ A: ['Иван'], B: ['Мария'] });
+    expect(await sideOnPitch(maria.userId)).toBe('B');
+    const lineupSlot = (await lineup()).markers.find((m) => m.person?.userId === maria.userId)!;
+    expect(lineupSlot.slotId).toBe(slotB);
+
+    // She switches: the pitch follows.
+    expect((await move(maria, gameId, 'A')).res.status).toBe(200);
+    expect(await halves(gameId)).toEqual({ A: ['Иван', 'Мария'], B: [] });
+    expect(await sideOnPitch(maria.userId)).toBe('A');
+
+    // The host puts her on a B position: the game follows, and stores it.
+    await setLineupSlot({
+      userId: booker.userId,
+      bookingId: id,
+      slotId: await freeOn('B'),
+      playerUserId: maria.userId,
+    });
+    expect(await halves(gameId)).toEqual({ A: ['Иван'], B: ['Мария'] });
+    const row = await asAppSuperuser(db, (tx) =>
+      tx.bookingParticipant.findFirstOrThrow({
+        where: { bookingId: id, userId: maria.userId },
+        select: { side: true },
+      }),
+    );
+    expect(row.side).toBe('B');
   });
 
   it('a singles has no sides: nothing to pick, nothing to move', async () => {
@@ -363,6 +525,13 @@ describe('sides in an open game (#796)', () => {
     const state = await readBookingResult(maria.userId, id);
     expect(state!.canReport).toBe(true);
     expect(state!.startSides!.map((s) => s.map((p) => p.name))).toEqual([
+      ['Иван Петров', 'Петър Иванов'],
+      ['Мария Георгиева', 'Елена Димитрова'],
+    ]);
+    // The club's form starts from them too.
+    const desk = await readClubBookingResult(club.tenantId, id);
+    expect(desk!.canEnter).toBe(true);
+    expect(desk!.startSides!.map((s) => s.map((p) => p.name))).toEqual([
       ['Иван Петров', 'Петър Иванов'],
       ['Мария Георгиева', 'Елена Димитрова'],
     ]);

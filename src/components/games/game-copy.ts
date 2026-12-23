@@ -26,6 +26,8 @@ export const OPEN_PLAY_ERRORS = [
   'NOT_BOOKER',
   'PLAYER_NOT_FOUND',
   'BOOKING_PLAYERS_CLOSED',
+  'NOT_ON_SIDE',
+  'SLOT_OTHER_SIDE',
 ] as const;
 
 export type OpenPlayErrorKey = (typeof OPEN_PLAY_ERRORS)[number] | 'FAILED';

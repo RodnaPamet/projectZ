@@ -57,7 +57,7 @@ export function AskDialog({
   const tSides = useTranslations('games.sides');
   const sides = slot ? null : game.sides;
   const [side, setSide] = useState<GameSide | null>(() =>
-    sides ? (sides.B.free > sides.A.free ? 'B' : sides.A.free > 0 ? 'A' : null) : null,
+    sides ? (sides.B.open > sides.A.open ? 'B' : sides.A.open > 0 ? 'A' : null) : null,
   );
 
   const ask = useV1Mutation<{ note: string }, OpenGameDto>({
@@ -114,7 +114,8 @@ export function AskDialog({
                 selectAction={(v) => setSide(v as GameSide)}
                 options={GAME_SIDES.map((s) => {
                   const letter = tSides(s === 'A' ? 'letterA' : 'letterB');
-                  const free = sides[s].free;
+                  // What joining can take: the half's room, within the game's.
+                  const free = sides[s].open;
                   return {
                     value: s,
                     id: `ask-side-${s}`,

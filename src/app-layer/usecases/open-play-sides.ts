@@ -1,19 +1,17 @@
-import type { PrismaClient } from '@prisma/client';
+import type { Prisma, PrismaClient } from '@prisma/client';
 
-import {
-  BookingPlayersClosedError,
-  isOpenForPlayers,
-  lockBooking,
-  takenPlaces,
-  type LockedBooking,
-} from '@/app-layer/usecases/booking-players';
+import type { LockedBooking } from '@/app-layer/usecases/booking-players';
 import { OpenPlayError } from '@/app-layer/usecases/open-play-roster';
-import { appendAuditEntry, AUDIT_ACTIONS } from '@/lib/audit';
 import { runInTenantContext } from '@/lib/db/rls-middleware';
+import { hasLineup } from '@/lib/open-play/formations';
+import type { SlotPlace } from '@/lib/open-play/reconcile';
 import {
-  gameSize,
-  resolveSides,
+  heldInvitations,
+  resolveGame,
   sideForJoiner,
+  sidesOfGame,
+  spotsLeftOf,
+  type DrawnLineup,
   type GameSide,
   type ResolvedSides,
 } from '@/lib/open-play/sides';
@@ -21,57 +19,82 @@ import {
 /**
  * THE HALVES OF AN OPEN GAME, ON THE DATABASE (#796, owner 2026-12-23).
  *
- * Which games have sides, how many a half holds and how a side nobody picked
- * is filled are pure rules (`@/lib/open-play/sides`). This module reads and
- * writes them:
+ * Which games have sides, how many a half holds, how a side nobody picked is
+ * filled and how a football lineup draws them are pure rules
+ * (`@/lib/open-play/sides`). This module reads and writes them:
  *
- *   - `lockedSides`: a game's halves, under the booking's lock, for a write
- *     that checks a half's room (asking for one, accepting into one, moving).
+ *   - `readSides`: a booking's halves and its lineup's drawing, from one
+ *     read, for every reader (the lineup's pitch, a move, an ask, a join).
+ *   - `lockedSides`: the same, inside a transaction that holds the booking's
+ *     lock, for a write that checks a half's room.
  *   - `writeSides`: every side as resolved, written down, with a change. Each
- *     write of anybody's side writes them ALL, so a player who came on by a
- *     link (no side stored) does not drift to the other half when somebody
- *     else moves: what everybody saw before the move is what is stored after.
- *   - `moveToSide`: a player switches their own half while the other has
- *     room; the booker moves anybody, themselves included, on the same rule.
- *   - `bookingSides`: the halves of a played game, for the result form to
- *     start its teams from (`readBookingResult`).
+ *     write of anybody's side writes them ALL, so a player who came on with
+ *     no side stored does not drift to the other half when somebody else
+ *     moves: what everybody saw before the change is what is stored after.
+ *   - `placeJoiner` and `recordSides`: what every change of who plays calls
+ *     (`booking-players.ts`: a link, an invitation, the booker adding a
+ *     friend, open play, leaving, removal), so the halves are written down
+ *     before anybody comes or goes.
+ *   - `seatOnLineup` and `swapOnLineup`: a move or a swap on a football
+ *     booking with a lineup (#750) moves the player on the pitch too.
+ *   - `bookingSides`: the halves of a played game, for the result forms to
+ *     start their teams from.
  *
  * The booker's half is `open_game."bookerSide"` (they have no participant
  * row); everybody else's is `booking_participant."side"`. Both under RLS,
  * read and written bound to the booking's club.
  *
- * Its own module, as `open-play-roster.ts` is: `open-play.ts` and
- * `match-results.ts` both use it, and it imports neither.
+ * Its own module, as `open-play-roster.ts` is: `booking-players.ts`,
+ * `lineup.ts`, `open-play.ts` and `match-results.ts` all use it, so it
+ * imports none of them (a type only). The move itself, which takes the
+ * booking's lock, is `moveToSide` in `open-play.ts`.
  */
 
 // ─── Errors ─────────────────────────────────────────────────────────────
 
-const gameNotFound = () => new OpenPlayError('GAME_NOT_FOUND', 404, 'That game was not found.');
 export const noSides = () =>
   new OpenPlayError('NO_SIDES', 409, 'This game has no sides: it is not played in two halves.');
 export const sideFull = () =>
   new OpenPlayError('SIDE_FULL', 409, 'That half of the game has no room left.');
-const notBooker = () =>
+export const notBooker = () =>
   new OpenPlayError('NOT_BOOKER', 403, 'Only the booker can move another player.');
-const playerNotFound = () =>
+export const playerNotFound = () =>
   new OpenPlayError('PLAYER_NOT_FOUND', 404, 'That player is not in this game.');
+export const notOnSide = () =>
+  new OpenPlayError('NOT_ON_SIDE', 409, 'That player is not on that half of the game.');
 
-// ─── Spots ──────────────────────────────────────────────────────────────
+export { spotsLeftOf };
 
-/** How many more players the game takes now: the booker's wish, and the court's room. */
-export function spotsLeftOf(input: {
-  spotsWanted: number;
-  accepted: number;
-  capacity: number;
-  participants: number;
-}): number {
-  return Math.max(
-    0,
-    Math.min(input.spotsWanted - input.accepted, input.capacity - 1 - input.participants),
-  );
-}
+// ─── Reading ────────────────────────────────────────────────────────────
 
-// ─── Reading the halves under the lock ──────────────────────────────────
+/** What the halves are worked out from, read from the booking. */
+const SIDES_SELECT = {
+  id: true,
+  tenantId: true,
+  startTs: true,
+  bookedByUserId: true,
+  resource: { select: { sport: true, capacity: true } },
+  participants: {
+    select: { id: true, userId: true, side: true, joinedAt: true, position: true },
+    orderBy: { position: 'asc' as const },
+  },
+  // Places held by invitations (#742), as `heldInvitations` counts them.
+  gameInvitations: {
+    where: { status: 'PENDING' as const, position: { not: null } },
+    select: { inviteeId: true, position: true },
+  },
+  lineup: {
+    select: { id: true, slots: { select: { id: true, side: true, index: true, userId: true } } },
+  },
+  openGame: {
+    select: {
+      id: true,
+      spotsWanted: true,
+      bookerSide: true,
+      _count: { select: { requests: { where: { status: 'ACCEPTED' as const } } } },
+    },
+  },
+} satisfies Prisma.BookingSelect;
 
 export interface StoredSeat {
   id: string;
@@ -81,54 +104,87 @@ export interface StoredSeat {
   position: number;
 }
 
-export interface LockedSides {
+export interface BookingSidesRead {
   tenantId: string;
-  gameId: string;
+  bookingId: string;
+  /** The booking's open game; null when it has none (a lineup can stand alone). */
+  gameId: string | null;
+  bookerId: string | null;
   /** The booker's side as stored, to write only what changed. */
   bookerStored: GameSide | null;
+  /** Null for a booking with no game, or a game with no sides (`playsInSides`). */
+  sides: ResolvedSides<StoredSeat> | null;
+  /** A football booking's lineup (#750), as drawn now; null without one. */
+  lineup: { id: string; slots: SlotPlace[]; drawn: DrawnLineup } | null;
+}
+
+/**
+ * A booking's halves, and who its lineup draws where, read in `tx` (bound to
+ * the booking's club). Null for no such booking.
+ */
+export async function readSides(
+  tx: PrismaClient,
+  tenantId: string,
+  bookingId: string,
+  now: Date = new Date(),
+): Promise<BookingSidesRead | null> {
+  const b = await tx.booking.findFirst({
+    where: { id: bookingId, tenantId },
+    select: SIDES_SELECT,
+  });
+  if (!b) return null;
+  const held = heldInvitations(b.gameInvitations, b.startTs, now);
+  const l = b.lineup && hasLineup(b.resource.sport) ? b.lineup : null;
+  const lineup = l ? { slots: l.slots, invited: held.map((i) => i.inviteeId) } : null;
+  const game = b.openGame;
+  const people = {
+    sport: b.resource.sport,
+    bookerId: b.bookedByUserId,
+    bookerSide: game?.bookerSide ?? null,
+    participants: b.participants,
+    lineup,
+  };
+  // Without a game there are no halves: a lineup alone draws as it always
+  // has, side A first.
+  const { sides, drawn } = game
+    ? sidesOfGame({
+        ...people,
+        capacity: b.resource.capacity,
+        spotsWanted: game.spotsWanted,
+        accepted: game._count.requests,
+        held: held.length,
+      })
+    : resolveGame({ ...people, size: 0 });
+  return {
+    tenantId,
+    bookingId: b.id,
+    gameId: game?.id ?? null,
+    bookerId: b.bookedByUserId,
+    bookerStored: game?.bookerSide ?? null,
+    sides,
+    lineup: l && drawn ? { id: l.id, slots: l.slots, drawn } : null,
+  };
+}
+
+export interface LockedSides extends BookingSidesRead {
+  gameId: string;
   sides: ResolvedSides<StoredSeat>;
 }
 
 /**
  * The booking's game's halves now, inside a tenant transaction that holds
  * the booking's lock. Null when the booking has no open game, or its game has
- * no sides (`playsInSides`).
+ * no sides.
  */
-export async function lockedSides(tx: PrismaClient, b: LockedBooking): Promise<LockedSides | null> {
-  const game = await tx.openGame.findFirst({
-    where: { tenantId: b.tenantId, bookingId: b.id },
-    select: { id: true, spotsWanted: true, bookerSide: true },
-  });
-  if (!game) return null;
-  const accepted = await tx.openGameRequest.count({
-    where: { tenantId: b.tenantId, gameId: game.id, status: 'ACCEPTED' },
-  });
-  const seats = await tx.bookingParticipant.findMany({
-    where: { tenantId: b.tenantId, bookingId: b.id },
-    select: { id: true, userId: true, side: true, joinedAt: true, position: true },
-    take: b.capacity,
-  });
-  const spotsLeft = spotsLeftOf({
-    spotsWanted: game.spotsWanted,
-    accepted,
-    capacity: b.capacity,
-    participants: takenPlaces(b),
-  });
-  const sides = resolveSides({
-    sport: b.sport,
-    size: gameSize({
-      players: (b.bookedByUserId ? 1 : 0) + seats.length,
-      held: b.held.length,
-      spotsLeft,
-    }),
-    hasBooker: b.bookedByUserId !== null,
-    bookerSide: game.bookerSide,
-    participants: seats,
-  });
-  return sides
-    ? { tenantId: b.tenantId, gameId: game.id, bookerStored: game.bookerSide, sides }
-    : null;
+export async function lockedSides(
+  tx: PrismaClient,
+  b: Pick<LockedBooking, 'tenantId' | 'id'>,
+): Promise<LockedSides | null> {
+  const read = await readSides(tx, b.tenantId, b.id);
+  return read?.sides && read.gameId ? { ...read, gameId: read.gameId, sides: read.sides } : null;
 }
+
+// ─── Writing ────────────────────────────────────────────────────────────
 
 /**
  * Write every side as `s` resolved it, with `change` on top: the booker's,
@@ -162,9 +218,25 @@ export async function writeSides(
 }
 
 /**
- * The half for somebody who has just been accepted (`acceptInto`): the one
- * they asked for, or the one their lineup position is on (#750), while it has
- * room; otherwise the one with more room. Null for a game with no sides.
+ * Write the halves down as they read now, under the booking's lock: before
+ * somebody leaves or is removed (so nobody else drifts when the count
+ * changes), and after a lineup change (the halves the pitch shows). Nothing
+ * for a booking with no game with sides.
+ */
+export async function recordSides(
+  tx: PrismaClient,
+  b: Pick<LockedBooking, 'tenantId' | 'id'>,
+): Promise<void> {
+  const s = await lockedSides(tx, b);
+  if (s) await writeSides(tx, s);
+}
+
+/**
+ * The half for somebody who has just come on, by any path (`insertParticipant`):
+ * the one they asked for (open play's ask, or its lineup position's half,
+ * #750) while it has room, otherwise the one with more room; everybody's
+ * written down with it. `s` is the halves as they stood before they came on.
+ * Null for a game with no sides.
  */
 export async function placeJoiner(
   tx: PrismaClient,
@@ -179,81 +251,77 @@ export async function placeJoiner(
   return side;
 }
 
-// ─── Moving ─────────────────────────────────────────────────────────────
+// ─── The lineup's part of a move (#750) ─────────────────────────────────
+
+/** The slot the lineup draws `userId` on now, if any. */
+function drawnSlot(l: NonNullable<LockedSides['lineup']>, userId: string): SlotPlace | undefined {
+  return l.slots.find((slot) => l.drawn.get(slot.id)?.userId === userId);
+}
 
 /**
- * Put a player on `side`. Without `participantId`, the caller themselves
- * (the booker's own half, or their place on the booking); with it, the player
- * on that place, which only the booker may move unless it is the caller's own.
- * The half must have room (`SIDE_FULL`), for the booker as for anybody: the
- * booker balances the teams, never past a half's size. Moving to the half a
- * player is on already changes nothing. Until the start, as every change of
- * who plays (`BOOKING_PLAYERS_CLOSED` after it).
- *
- * Somebody who is not on the game is told it was not found, as a booking read
- * by somebody not on it is.
- *
- * `where` is the game's club and booking, which `moveGameSide` (open-play.ts)
- * looks up from the game id before any club is bound.
+ * A player moved to `side` on a football booking with a lineup stands on its
+ * first free position, off wherever the host had them: the lineup is the
+ * host's word on halves (`@/lib/open-play/sides`), so it has to say the same.
+ * False when that half of the lineup has no position free; true with no
+ * lineup, or for a guest, whom it does not draw.
  */
-export async function moveToSide(
-  where: { tenantId: string; bookingId: string },
-  input: {
-    userId: string;
-    side: GameSide;
-    participantId?: string | null;
-    now?: Date;
-  },
-): Promise<{ moved: boolean }> {
-  const now = input.now ?? new Date();
-  return runInTenantContext(where.tenantId, async (tx) => {
-    const b = await lockBooking(tx, where.tenantId, where.bookingId);
-    if (!b) throw gameNotFound();
-    const isBooker = b.bookedByUserId === input.userId;
-    const mine = b.participants.find((p) => p.userId === input.userId);
-    if (!isBooker && !mine) throw gameNotFound();
-    if (!isOpenForPlayers(b, now)) throw new BookingPlayersClosedError();
-
-    const s = await lockedSides(tx, b);
-    if (!s) throw noSides();
-
-    // Whose half: the booker's own (no row), or a place on the booking.
-    let seat: { id: string; side: GameSide; userId: string | null } | null = null;
-    if (input.participantId) {
-      const found = s.sides.players.find((p) => p.seat.id === input.participantId);
-      if (!found) throw playerNotFound();
-      if (found.seat.userId !== input.userId && !isBooker) throw notBooker();
-      seat = { id: found.seat.id, side: found.side, userId: found.seat.userId };
-    } else if (!isBooker) {
-      const found = s.sides.players.find((p) => p.seat.id === mine!.id);
-      if (!found) throw playerNotFound();
-      seat = { id: found.seat.id, side: found.side, userId: found.seat.userId };
-    }
-    const from = seat ? seat.side : s.sides.booker;
-    if (from === input.side) return { moved: false };
-    if (s.sides.count[input.side] >= s.sides.limit) throw sideFull();
-
-    await writeSides(
-      tx,
-      s,
-      seat ? { participants: new Map([[seat.id, input.side]]) } : { booker: input.side },
-    );
-    await appendAuditEntry(tx, {
-      tenantId: where.tenantId,
-      actorUserId: input.userId,
-      entity: seat ? 'BookingParticipant' : 'OpenGame',
-      entityId: seat ? seat.id : s.gameId,
-      action: AUDIT_ACTIONS.OPEN_GAME_SIDE_CHANGED,
-      details: `Moved a player to side ${input.side} on booking ${b.id}`,
-      detailsJson: {
-        category: 'booking',
-        bookingId: b.id,
-        side: input.side,
-        who: seat ? (seat.userId === input.userId ? 'self' : 'player') : 'booker',
-      },
-    });
-    return { moved: true };
+export async function seatOnLineup(
+  tx: PrismaClient,
+  s: LockedSides,
+  userId: string | null,
+  side: GameSide,
+): Promise<boolean> {
+  const l = s.lineup;
+  if (!l || !userId) return true;
+  const free = l.slots
+    .filter((slot) => slot.side === side && l.drawn.get(slot.id)?.kind === 'OPEN')
+    .sort((a, z) => a.index - z.index)[0];
+  if (!free) return false;
+  await tx.lineupSlot.updateMany({
+    where: { tenantId: s.tenantId, lineupId: l.id, userId },
+    data: { userId: null },
   });
+  await tx.lineupSlot.updateMany({
+    where: { tenantId: s.tenantId, id: free.id },
+    data: { userId },
+  });
+  return true;
+}
+
+/**
+ * Two players swapped between the halves swap their lineup positions too
+ * (each takes the other's; numbers and the captain's mark stay with the
+ * position, as `setLineupSlot` keeps them). Nothing without a lineup.
+ */
+export async function swapOnLineup(
+  tx: PrismaClient,
+  s: LockedSides,
+  a: string | null,
+  b: string | null,
+): Promise<void> {
+  const l = s.lineup;
+  if (!l) return;
+  const people = [a, b].filter((u): u is string => u !== null);
+  if (people.length === 0) return;
+  const slotA = a ? drawnSlot(l, a) : undefined;
+  const slotB = b ? drawnSlot(l, b) : undefined;
+  // Off first: a person stands in one slot at most (the unique index).
+  await tx.lineupSlot.updateMany({
+    where: { tenantId: s.tenantId, lineupId: l.id, userId: { in: people } },
+    data: { userId: null },
+  });
+  if (slotB && a) {
+    await tx.lineupSlot.updateMany({
+      where: { tenantId: s.tenantId, id: slotB.id },
+      data: { userId: a },
+    });
+  }
+  if (slotA && b) {
+    await tx.lineupSlot.updateMany({
+      where: { tenantId: s.tenantId, id: slotA.id },
+      data: { userId: b },
+    });
+  }
 }
 
 // ─── A played game's halves, for its result ─────────────────────────────
@@ -262,57 +330,20 @@ export async function moveToSide(
  * The halves of the game on a booking, as the user ids on each (guests and a
  * gone booker left out), for the result form to start its teams from (#796:
  * the reporter can still change them). Null when the booking has no game with
- * sides, or a half has nobody with an account on it.
+ * sides, or a half has nobody with an account on it. A played game holds no
+ * places for invitations any more: they lapsed an hour before the start.
  */
 export async function bookingSides(
   tenantId: string,
   bookingId: string,
 ): Promise<[string[], string[]] | null> {
-  return runInTenantContext(tenantId, async (tx) => {
-    const b = await tx.booking.findFirst({
-      where: { id: bookingId, tenantId },
-      select: {
-        bookedByUserId: true,
-        participants: {
-          select: { id: true, userId: true, side: true, joinedAt: true, position: true },
-        },
-        resource: { select: { sport: true, capacity: true } },
-        openGame: {
-          select: {
-            spotsWanted: true,
-            bookerSide: true,
-            _count: { select: { requests: { where: { status: 'ACCEPTED' } } } },
-          },
-        },
-      },
-    });
-    const game = b?.openGame;
-    if (!b || !game) return null;
-    // A played game holds no places for invitations any more: they lapsed
-    // an hour before the start.
-    const spotsLeft = spotsLeftOf({
-      spotsWanted: game.spotsWanted,
-      accepted: game._count.requests,
-      capacity: b.resource.capacity,
-      participants: b.participants.length,
-    });
-    const sides = resolveSides({
-      sport: b.resource.sport,
-      size: gameSize({
-        players: (b.bookedByUserId ? 1 : 0) + b.participants.length,
-        held: 0,
-        spotsLeft,
-      }),
-      hasBooker: b.bookedByUserId !== null,
-      bookerSide: game.bookerSide,
-      participants: b.participants,
-    });
-    if (!sides) return null;
-    const on = (side: GameSide) => [
-      ...(b.bookedByUserId && sides.booker === side ? [b.bookedByUserId] : []),
-      ...sides.players.flatMap((p) => (p.side === side && p.seat.userId ? [p.seat.userId] : [])),
-    ];
-    const halves: [string[], string[]] = [on('A'), on('B')];
-    return halves[0].length > 0 && halves[1].length > 0 ? halves : null;
-  });
+  const read = await runInTenantContext(tenantId, (tx) => readSides(tx, tenantId, bookingId));
+  const sides = read?.sides;
+  if (!read || !sides) return null;
+  const on = (side: GameSide) => [
+    ...(read.bookerId && sides.booker === side ? [read.bookerId] : []),
+    ...sides.players.flatMap((p) => (p.side === side && p.seat.userId ? [p.seat.userId] : [])),
+  ];
+  const halves: [string[], string[]] = [on('A'), on('B')];
+  return halves[0].length > 0 && halves[1].length > 0 ? halves : null;
 }

@@ -540,6 +540,13 @@ export interface ClubBookingResultState {
   players: ResultPlayer[];
   /** A tournament match's sides, set by the draw (#580). */
   fixedSides: ResultPlayer[][] | null;
+  /**
+   * The sides the players were on in the open game (#796), for the club's
+   * form to start its teams from, as the players' form does
+   * (`BookingResultState.startSides`). Null unless the club may enter it,
+   * and for a tournament match.
+   */
+  startSides: ResultPlayer[][] | null;
 }
 
 /**
@@ -566,15 +573,19 @@ export async function readClubBookingResult(
   const rules = await runInTenantContext(tenantId, (db) =>
     tournamentMatchRules(db, tenantId, bookingId),
   );
+  const canEnter =
+    !report &&
+    b.status === 'COMPLETED' &&
+    (format === 'PERIODS' || format === 'TOTAL' || (format === 'ORDER' && b.players.length >= 2));
+  // Everybody on a half is one of the booking's players, so `person` has them.
+  const halves = canEnter && !rules ? await bookingSides(tenantId, bookingId) : null;
   return {
     result,
-    canEnter:
-      !report &&
-      b.status === 'COMPLETED' &&
-      (format === 'PERIODS' || format === 'TOTAL' || (format === 'ORDER' && b.players.length >= 2)),
+    canEnter,
     format,
     players: b.players.map(person),
     fixedSides: rules ? rules.sides.map((side) => side.map(person)) : null,
+    startSides: halves ? halves.map((side) => side.map(person)) : null,
   };
 }
 

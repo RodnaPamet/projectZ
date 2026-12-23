@@ -15,7 +15,7 @@ import { PhoneRequiredNotice } from '@/components/phone/PhoneRequiredNotice';
 import { InlineNotice } from '@/components/ui/inline-notice';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Caption, Heading } from '@/components/ui/typography';
-import { V1 } from '@/lib/data/keys';
+import { KEYS, V1 } from '@/lib/data/keys';
 import { hasLineup } from '@/lib/open-play/formations';
 import { useV1Mutation } from '@/lib/data/use-v1-mutation';
 import type { ReportReason } from '@/lib/messaging/report';
@@ -227,7 +227,12 @@ export function GameCard({
         </Caption>
       </div>
 
-      <GameSides game={game} onChanged={(updated) => onChanged?.(updated)} />
+      <GameSides
+        game={game}
+        onChanged={(updated) => onChanged?.(updated)}
+        // A football game's pitch shows the halves too (#750).
+        related={(k) => k === KEYS.gameLineup(game.id)}
+      />
 
       {error === 'PHONE_REQUIRED' ? (
         <PhoneRequiredNotice />

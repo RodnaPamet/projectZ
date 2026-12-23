@@ -310,7 +310,7 @@ export function BookingDetail({
 
       {game ? <BookingGame bookingId={b.id} seed={game} /> : null}
       {/* The game's two halves (#796): who plays on which, and moving between them. */}
-      {game?.game?.hasSides ? <BookingSides gameId={game.game.id} /> : null}
+      {game ? <BookingSides bookingId={b.id} seed={game} /> : null}
       {/* A football booking's lineup (#750): the booker's, or read-only for the players. */}
       {game ? <BookingLineup bookingId={b.id} isBooker={game.viewerRole === 'BOOKER'} /> : null}
 

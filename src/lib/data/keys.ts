@@ -562,5 +562,12 @@ export function keysUnder(prefix: string): (key: unknown) => boolean {
   return (key) => typeof key === 'string' && key.startsWith(prefix);
 }
 
+/**
+ * Every read of one game (its card, its lineup, `KEYS.game`,
+ * `KEYS.gameLineup`), not the listing: what a change of who plays, or of the
+ * game, refreshes on a booking's page (#796: the game's halves).
+ */
+export const isGameRead = keysUnder(`${BASE}/games/`);
+
 /** Every plain key that reads one club's data. */
 export const clubKeys = (slug: string) => keysUnder(`${BASE}/t/${seg(slug)}/`);

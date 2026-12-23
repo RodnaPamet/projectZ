@@ -8,6 +8,7 @@ import { notifyBookingPlayersChanged } from '@/app-layer/usecases/booking-notifi
 import { circleMemberIds } from '@/app-layer/usecases/close-circle';
 import { syncGameChatOfBooking } from '@/app-layer/usecases/open-play-chat';
 import { releaseOpenPlayPlace } from '@/app-layer/usecases/open-play-roster';
+import { lockedSides, placeJoiner, recordSides } from '@/app-layer/usecases/open-play-sides';
 import { assertPhoneConfirmed } from '@/app-layer/usecases/phone-verification';
 import { appendAuditEntry, AUDIT_ACTIONS } from '@/lib/audit';
 import { playersOpen } from '@/lib/booking/cutoff';
@@ -16,6 +17,7 @@ import { isUniqueViolation } from '@/lib/db/pg-errors';
 import { runAsSuperuser, runAsUserOnly, runInTenantContext } from '@/lib/db/rls-middleware';
 import { avatarUrlOf } from '@/lib/media/avatar-url';
 import { logger } from '@/lib/observability/logger';
+import { heldInvitations, type GameSide } from '@/lib/open-play/sides';
 import { hashForLookup } from '@/lib/security/encryption';
 
 /**
@@ -329,8 +331,6 @@ export async function lockBooking(
   });
   if (!b) return null;
   const cutoffHours = b.resource.venue.cancellationCutoffHours;
-  // An invitation holds its place until an hour before the start (owner 2026-12-09).
-  const holding = playersOpen(b.startTs, new Date());
   return {
     id: b.id,
     tenantId: b.tenantId,
@@ -342,11 +342,13 @@ export async function lockBooking(
     cutoffHours,
     lesson: b.lesson !== null,
     participants: b.participants,
-    held: holding
-      ? b.gameInvitations.flatMap((i) =>
-          i.position === null ? [] : [{ id: i.id, userId: i.inviteeId, position: i.position }],
-        )
-      : [],
+    // An invitation holds its place until an hour before the start (owner
+    // 2026-12-09), by the one definition a game's halves use too (#796).
+    held: heldInvitations(b.gameInvitations, b.startTs, new Date()).map((i) => ({
+      id: i.id,
+      userId: i.inviteeId,
+      position: i.position!,
+    })),
   };
 }
 
@@ -449,19 +451,28 @@ export async function requirePlayerAccount(db: PrismaClient, userId: string): Pr
  * A player whose invitation holds a place (#742) takes that place, however
  * they come on (accepting it, or added by the booker meanwhile), and the
  * invitation is answered ACCEPTED.
+ *
+ * On a game with sides (#796) the newcomer goes on a half at once, `wish`
+ * while it has room (open play's ask), else the one with more room, and
+ * everybody's half is written down with theirs (`placeJoiner`): whatever path
+ * they came by, nobody's half is left to be worked out again later. `side` is
+ * where they went; null for a game with no sides.
  */
 export async function insertParticipant(
   tx: PrismaClient,
   b: LockedBooking,
   userId: string,
-): Promise<{ joined: boolean; participantId: string | null }> {
-  if (b.bookedByUserId === userId) return { joined: false, participantId: null };
+  wish: GameSide | null = null,
+): Promise<{ joined: boolean; participantId: string | null; side: GameSide | null }> {
+  if (b.bookedByUserId === userId) return { joined: false, participantId: null, side: null };
   const mine = b.participants.find((p) => p.userId === userId);
-  if (mine) return { joined: false, participantId: mine.id };
+  if (mine) return { joined: false, participantId: mine.id, side: null };
 
   const invited = b.held.find((h) => h.userId === userId);
   const position = invited?.position ?? freePosition(b);
   if (position === null) throw new BookingFullError(b.capacity);
+  // The halves as they stand before the player comes on.
+  const sides = await lockedSides(tx, b);
 
   try {
     const row = await tx.bookingParticipant.create({
@@ -475,7 +486,8 @@ export async function insertParticipant(
         data: { status: 'ACCEPTED', position: null, answeredAt: new Date(), participantId: row.id },
       });
     }
-    return { joined: true, participantId: row.id };
+    const side = await placeJoiner(tx, sides, row.id, wish);
+    return { joined: true, participantId: row.id, side };
   } catch (err) {
     // Unreachable while the lock holds; if it ever does not, the index answers.
     if (isUniqueViolation(err)) throw new BookingFullError(b.capacity);
@@ -988,6 +1000,8 @@ export async function leaveBooking(input: {
     const mine = b?.participants.find((p) => p.userId === input.userId);
     if (!b || !mine) throw new BookingNotFoundForPlayersError();
     if (!isOpenForPlayers(b, now)) throw new BookingPlayersClosedError();
+    // Everybody's half written down before the count changes (#796).
+    await recordSides(tx, b);
     // A place taken through open play (#376) is left until the club's
     // cutoff only, and its request records that the player left.
     await releaseOpenPlayPlace(tx, {
@@ -1045,6 +1059,8 @@ export async function removeBookingPlayer(input: {
     const row = b.participants.find((p) => p.id === input.participantId);
     if (!row) throw new BookingPlayerNotFoundError();
     if (!isOpenForPlayers(b, now)) throw new BookingPlayersClosedError();
+    // Everybody's half written down before the count changes (#796).
+    await recordSides(tx, b);
     // As leaving: an open-play joiner (#376) comes off until the cutoff only.
     await releaseOpenPlayPlace(tx, {
       tenantId,

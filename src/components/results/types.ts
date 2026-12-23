@@ -64,6 +64,8 @@ export interface ClubBookingResultDto {
   players: ResultPlayerDto[];
   /** A tournament match's sides, set by the draw (#580). */
   fixedSides?: ResultPlayerDto[][] | null;
+  /** The open game's sides (#796): where the form's teams start; still changeable. */
+  startSides?: ResultPlayerDto[][] | null;
 }
 
 /** What a report, or the club's entry or correction, sends. */

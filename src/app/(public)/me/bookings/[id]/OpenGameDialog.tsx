@@ -12,7 +12,7 @@ import { Modal } from '@/components/ui/modal';
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup } from '@/components/ui/toggle-group';
 import { Caption } from '@/components/ui/typography';
-import { V1 } from '@/lib/data/keys';
+import { isGameRead, V1 } from '@/lib/data/keys';
 import { useV1Mutation } from '@/lib/data/use-v1-mutation';
 import { OPEN_PLAY_NOTE_MAX } from '@/lib/open-play/limits';
 import { MAX_SPORT_LEVEL, MIN_SPORT_LEVEL } from '@/lib/profile/limits';
@@ -63,10 +63,12 @@ export function OpenGameDialog({
   const [note, setNote] = useState(g?.note ?? '');
   const [error, setError] = useState<OpenPlayErrorKey | null>(null);
 
+  // A new size can give the game halves, or take them (#796): its card re-reads.
   const save = useV1Mutation<OpenBody, BookingGameDto>({
     url: () => V1.bookingGame(bookingId),
     method: 'PUT',
     body: (b) => b,
+    related: { keys: isGameRead },
   });
 
   async function submit() {

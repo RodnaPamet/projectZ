@@ -25,27 +25,45 @@ type GamePlayer = NonNullable<OpenGameDto['players']>[number];
  *
  *   a player on it     «Смени страната» under their own half, while the other
  *                      half has room (the booker too, for their own seat)
- *   the booker         a small menu on everybody else: «Премести в отбор Б»
+ *   the booker         a small menu on everybody else: «Премести в отбор Б»,
+ *                      or once that half is full, «Размени с …» for each
+ *                      player on it (a swap changes no half's count)
+ *
+ * The free places: each half's while they add up to what the game still
+ * takes; in an odd game they can add up to more (2 and 2 in a game of 5 is
+ * one place, on either half), so one line says so instead.
  *
  * Nothing for a game with no sides, or a viewer who sees counts only. The
  * server checks the room again (`SIDE_FULL`), so a stale card only says no.
+ * `related` names the other reads a move changes (a football lineup, #750).
  */
 export function GameSides({
   game,
   onChanged,
+  related,
 }: {
   game: OpenGameDto;
   onChanged?: (game: OpenGameDto) => void;
+  related?: (key: unknown) => boolean;
 }) {
   const t = useTranslations('games.sides');
   const tGames = useTranslations('games');
   const [error, setError] = useState<OpenPlayErrorKey | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
 
-  const move = useV1Mutation<{ side: GameSide; participantId: string | null }, OpenGameDto>({
+  // `swapWith` left out is a move; a place id, or null for the booker, a swap.
+  const move = useV1Mutation<
+    { side: GameSide; participantId: string | null; swapWith?: string | null },
+    OpenGameDto
+  >({
     url: () => V1.gameSide(game.id),
     method: 'PUT',
-    body: ({ side, participantId }) => ({ side, ...(participantId ? { participantId } : {}) }),
+    body: ({ side, participantId, swapWith }) => ({
+      side,
+      ...(participantId ? { participantId } : {}),
+      ...(swapWith !== undefined ? { swapWith } : {}),
+    }),
+    ...(related ? { related: { keys: related } } : {}),
   });
 
   const sides = game.sides;
@@ -57,11 +75,18 @@ export function GameSides({
   const isBooker = !!game.viewer?.isBooker;
   const me = players.find((p) => p.isYou && p.side !== null) ?? null;
 
-  async function moveTo(side: GameSide, participantId: string | null) {
+  // Room on each half, and whether it can go to either (an odd game).
+  const either = sides.A.open + sides.B.open > game.spotsLeft;
+
+  async function moveTo(side: GameSide, participantId: string | null, swapWith?: string | null) {
     setError(null);
     setMenuFor(null);
     try {
-      const next = await move.trigger({ side, participantId });
+      const next = await move.trigger({
+        side,
+        participantId,
+        ...(swapWith !== undefined ? { swapWith } : {}),
+      });
       if (next) onChanged?.(next);
     } catch (e) {
       setError(openPlayErrorKey(e));
@@ -75,6 +100,7 @@ export function GameSides({
           const half = sides[side];
           const on = players.filter((p) => p.side === side);
           const other = otherSide(side);
+          const theirs = players.filter((p) => p.side === other);
           return (
             <div
               key={side}
@@ -116,15 +142,31 @@ export function GameSides({
                           align="end"
                           content={
                             <Popover.Menu>
-                              <Popover.Item
-                                disabled={sides[other].free <= 0 || move.isMutating}
-                                onClick={() => void moveTo(other, p.participantId)}
-                                data-testid="game-side-move"
-                              >
-                                {sides[other].free > 0
-                                  ? t('moveTo', { letter: letter(other) })
-                                  : t('moveFull', { letter: letter(other) })}
-                              </Popover.Item>
+                              {sides[other].free > 0 || theirs.length === 0 ? (
+                                <Popover.Item
+                                  disabled={sides[other].free <= 0 || move.isMutating}
+                                  onClick={() => void moveTo(other, p.participantId)}
+                                  data-testid="game-side-move"
+                                >
+                                  {sides[other].free > 0
+                                    ? t('moveTo', { letter: letter(other) })
+                                    : t('moveFull', { letter: letter(other) })}
+                                </Popover.Item>
+                              ) : (
+                                // The other half is full: a swap keeps both counts.
+                                theirs.map((q, j) => (
+                                  <Popover.Item
+                                    key={`${q.participantId ?? 'booker'}-${j}`}
+                                    disabled={move.isMutating}
+                                    onClick={() =>
+                                      void moveTo(other, p.participantId, q.participantId ?? null)
+                                    }
+                                    data-testid="game-side-swap"
+                                  >
+                                    {q.isYou ? t('swapWithMe') : t('swapWith', { name: nameOf(q) })}
+                                  </Popover.Item>
+                                ))
+                              )}
                             </Popover.Menu>
                           }
                         >
@@ -143,11 +185,17 @@ export function GameSides({
                   );
                 })}
               </ul>
-              {half.free > 0 ? <Caption>{t('free', { count: half.free })}</Caption> : null}
+              {!either && half.open > 0 ? (
+                <Caption>{t('free', { count: half.open })}</Caption>
+              ) : null}
             </div>
           );
         })}
       </div>
+
+      {either && game.spotsLeft > 0 ? (
+        <Caption data-testid="game-sides-either">{t('either', { count: game.spotsLeft })}</Caption>
+      ) : null}
 
       {me?.side ? (
         sides[otherSide(me.side)].free > 0 ? (

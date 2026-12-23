@@ -166,7 +166,7 @@ describe('a game with sides (#796)', () => {
   });
   const SIDED: OpenGameDto = {
     ...GAME,
-    sides: { A: { taken: 1, free: 1 }, B: { taken: 1, free: 1 } },
+    sides: { A: { taken: 1, free: 1, open: 1 }, B: { taken: 1, free: 1, open: 1 } },
     players: [
       seat({ isBooker: true, side: 'A' }),
       seat({ firstName: 'Мария', side: 'B', participantId: 'p_maria', isYou: true }),
@@ -195,7 +195,10 @@ describe('a game with sides (#796)', () => {
   });
 
   it('says so when the other half is full, and shows a refusal', async () => {
-    const full: OpenGameDto = { ...SIDED, sides: { A: { taken: 2, free: 0 }, B: SIDED.sides!.B } };
+    const full: OpenGameDto = {
+      ...SIDED,
+      sides: { A: { taken: 2, free: 0, open: 0 }, B: SIDED.sides!.B },
+    };
     const { unmount } = mount(<GameCard game={full} signInHref="/login" />);
     expect(screen.queryByRole('button', { name: sd.switch })).toBeNull();
     expect(screen.getByText(sd.switchFull)).toBeInTheDocument();
@@ -230,11 +233,59 @@ describe('a game with sides (#796)', () => {
     });
   });
 
+  it('the booker swaps two players once the other half is full', async () => {
+    const full: OpenGameDto = {
+      ...SIDED,
+      spotsLeft: 0,
+      sides: { A: { taken: 2, free: 0, open: 0 }, B: { taken: 2, free: 0, open: 0 } },
+      players: [
+        seat({ isBooker: true, isYou: true, side: 'A' }),
+        seat({ firstName: 'Петър', side: 'A', participantId: 'p_petar' }),
+        seat({ firstName: 'Мария', side: 'B', participantId: 'p_maria' }),
+        seat({ firstName: 'Елена', side: 'B', participantId: 'p_elena' }),
+      ],
+      viewer: { ...SIDED.viewer!, isBooker: true },
+    };
+    const calls = installFakeFetch(() => ok(full));
+    mount(<GameCard game={full} signInHref="/login" />);
+
+    fireEvent.click(screen.getByRole('button', { name: sd.menu.replace('{name}', 'Мария') }));
+    // No «Премести»: a full half takes nobody; a swap with each player there.
+    expect(screen.queryByTestId('game-side-move')).toBeNull();
+    expect(
+      await screen.findByRole('menuitem', { name: sd.swapWith.replace('{name}', 'Петър') }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('menuitem', { name: sd.swapWithMe }));
+    await waitFor(() => expect(calls.some((c) => c.method === 'PUT')).toBe(true));
+    expect(calls.find((c) => c.method === 'PUT')!.body).toEqual({
+      side: 'A',
+      participantId: 'p_maria',
+      swapWith: null,
+    });
+  });
+
+  it('an odd game says the last place goes to either half', () => {
+    installFakeFetch(() => ok(SIDED));
+    // A game of 5 with 2 on each half: one place, on either.
+    mount(
+      <GameCard
+        game={{
+          ...SIDED,
+          spotsLeft: 1,
+          sides: { A: { taken: 2, free: 1, open: 1 }, B: { taken: 2, free: 1, open: 1 } },
+        }}
+        signInHref="/login"
+      />,
+    );
+    expect(screen.getByTestId('game-sides-either')).toHaveTextContent('1');
+    expect(within(halfOf('A')).queryByText(/свободн/)).toBeNull();
+  });
+
   it('the ask offers the halves with room, a full one not at all', async () => {
     const calls = installFakeFetch(() => ok(GAME));
     const asking: OpenGameDto = {
       ...GAME,
-      sides: { A: { taken: 2, free: 0 }, B: { taken: 0, free: 2 } },
+      sides: { A: { taken: 2, free: 0, open: 0 }, B: { taken: 0, free: 2, open: 2 } },
     };
     mount(<GameCard game={asking} signInHref="/login" onChanged={jest.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: g.card.ask }));

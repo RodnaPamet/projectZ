@@ -12,14 +12,17 @@ import { getRequestId } from '@/lib/observability/context';
 
 /**
  * PUT /api/v1/games/{id}/side — put a player on a half (#796). Body
- * `{ side, participantId? }`: without `participantId` the caller switches
- * their own half; with it, the booker moves that player (or a player names
- * their own place). The half must have room, for the booker too. Answers the
+ * `{ side, participantId?, swapWith? }`: without `participantId` the caller
+ * switches their own half; with it, the booker moves that player (or a player
+ * names their own place). The half must have room, for the booker too. With
+ * `swapWith` (the booker only) the two swap halves, whatever the room: the
+ * one named (a place id, null for the booker) must be on `side`. Answers the
  * game as `GET /games/{id}` does; moving to the half a player is on already
- * changes nothing and answers the same.
+ * changes nothing and answers the same. Rate limited per person.
  *
  * 403 NOT_BOOKER; 404 GAME_NOT_FOUND (also for somebody not on it),
- * PLAYER_NOT_FOUND; 409 SIDE_FULL, NO_SIDES, BOOKING_PLAYERS_CLOSED.
+ * PLAYER_NOT_FOUND; 409 SIDE_FULL, NO_SIDES, NOT_ON_SIDE,
+ * BOOKING_PLAYERS_CLOSED; 429 RATE_LIMITED.
  */
 async function handler(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -32,6 +35,8 @@ async function handler(req: NextRequest, { params }: { params: Promise<{ id: str
     gameId: id,
     side: body.side,
     participantId: body.participantId ?? null,
+    // Left out is a move; null names the booker's own seat for a swap.
+    ...(body.swapWith !== undefined ? { swapWith: body.swapWith } : {}),
   });
   const game = await getOpenGame(id, { viewerId: ctx.userId });
   if (!game) throw new NotFoundError('Game not found');

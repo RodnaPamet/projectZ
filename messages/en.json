@@ -4195,6 +4195,8 @@
       "NOT_BOOKER": "Only the organiser moves other players.",
       "PLAYER_NOT_FOUND": "That player is no longer in the game.",
       "BOOKING_PLAYERS_CLOSED": "The game has started. The teams can't change now.",
+      "NOT_ON_SIDE": "That player is on the other team now.",
+      "SLOT_OTHER_SIDE": "That position is on the other team.",
       "FAILED": "That didn't work. Try again."
     },
     "ask": {
@@ -4279,6 +4281,9 @@
       "menu": "Actions for {name}",
       "moveTo": "Move to team {letter}",
       "moveFull": "Team {letter} is full",
+      "swapWith": "Swap with {name}",
+      "swapWithMe": "Swap with me",
+      "either": "{count, plural, one {# spot left, on either team} other {# spots left, on either team}}",
       "pick": "Which team do you want to play on?",
       "pickOption": "Team {letter} · {count, plural, one {# spot} other {# spots}}",
       "pickFull": "Team {letter} · full",
