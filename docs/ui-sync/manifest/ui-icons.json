@@ -10,6 +10,334 @@
       "sha256": "ab6af3ddee4240f47e2e759c325056a61f5f4827b70b4e81ff59ba7fe6057830"
     },
     {
+      "path": "src/components/ui/icons/glyphs/arrow-left.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/arrow-left.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "0a1be36494251364e418195bacd8e8f45cd1abe5cd1febb5f943a39343a4db01"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/arrow-right.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/arrow-right.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "cc03cabbae35d0a9d1e2890396860349d1de7484322d06529df33c25a69c9300"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/arrow-up-right.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/arrow-up-right.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "6b2ed4ce7ce464704ede5683d63cb0bcef0314d67cc2663cb99c63bfd60474b7"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/badge-check.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/badge-check.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "8faab5bd34bb6d493a94ffff1bfa24d9472bc1f74da2e9e054dd42e29bec63e2"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/bolt.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/bolt.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "eb3e237820f3c93c9a4e2adee3b4bae27d80cce41c7ee35ce687b80631855413"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/calendar.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/calendar.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "57682618a0ba8fbf191921d119fdd3d4258e25a227d67cdf121682092bd6446e"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/calendar6.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/calendar6.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "9436a9a9728dfbc32d137004e9496ee09ed3bc943e2c5d9e556be42811c45db4"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/chart-line.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/chart-line.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "890229a49e8adbf4ef60a2ed860756ab025a6a635be872f9668dcd2cbd4a3e47"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/check2.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/check2.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "9b1fb5261aa97ab306c74dea59d9232a52c750bdcd7f49eb4b1d4311238ab500"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/checkbox-checked-fill.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/checkbox-checked-fill.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "40ed67fbb5d6de1552e4f4fdb174d1dae8d1439a05b0e8f5cab2a6652bc32ecf"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/checkbox-unchecked.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/checkbox-unchecked.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "a940a414008dc969f4b5ad734e4ba7a2e1717714047633c471b7648aaa8506fb"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/chevron-left.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/chevron-left.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "1419ccd898ea7786a80ea15b7e5338a1759ab3e39609af857af3d41740fa4c4b"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/chevron-right.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/chevron-right.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "010f5a6ca0ee50a284f811294c402bd8cdbae0db63d67386957e2278aa685a54"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/chevron-up.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/chevron-up.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "4dba441150601edddd844cc162c477a1eb66365b8ac2076276b8edb8d782c407"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/circle-check.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/circle-check.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "407fb34d8a2cbee2fbd329b8da6d163fb414906defe9aed3790d94144bce06ef"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/circle-half-dotted-check.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/circle-half-dotted-check.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "f3751866af293f3bf06f8c15f74be28e005eb4971861ee5dbdbadbbc615ee0fa"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/circle-info.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/circle-info.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "7b3fe4b34678e91e2d8299e9ff31b4b7561f5fbcab1cda94e681d9c7382e66d6"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/circle-user.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/circle-user.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "4c5b69c0701342fac22e3db0903708a125e5ef003e9a62e9e630d533d4298206"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/circle-warning.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/circle-warning.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "4d883297eaa7e3feae7f4586a117eb38bf0f3a928990b47d79bc4fd3925d4809"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/cloud-upload.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/cloud-upload.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "76250d729724b49ccdcaaea35a3a6027e3ea2693630e14d2dc079498844640f1"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/eye-slash.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/eye-slash.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "314c50bedd214f7262e2d26fdee86091d3985826cb29662346f05829f3551515"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/eye.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/eye.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "0ad11822ed7573c2869167655f4f4bb0664b97f2ffa5b6efd8ea8f11f8621026"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/gear.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/gear.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "a9aaa7710b23131d80f95ca367cfc79af58461576251b6e4af276f842b359275"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/gift.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/gift.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "b6d37f4c747c402ad4c4d6977a3ecfc9c1032478dc9b7d953ae4ae028608bfeb"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/invoice-dollar.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/invoice-dollar.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "0d8c07344cb2a36a824c687dc301a102aa5f2db5e8dce66ede264aea57bcfd64"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/magnifier.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/magnifier.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "257a113b1cce4b340de26b4a89719b55f330e123b8d30e40a212c21ea5f1b32b"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/menu3.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/menu3.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "54ad930c3d7243efb1cd6966edf7c380d522bb7552b18b64cf6e8772df773620"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/minus.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/minus.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "35242a73ed8a83265265ed931513fc90b0e80d6c1b6a35dd5c0314f7449b72b4"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/money-bills2.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/money-bills2.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "497dc6a1b8624591e375189b84471cb61e8f11f52b28b64c6a8ad6b6a8632725"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/msgs.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/msgs.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "e4a793c3f64d281f842fd5a5d260023b2d38bb050a0929547375b78428c718d3"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/office-building.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/office-building.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "025a2dbb716e964d4cc07125f0ee394c7521e3dda50062ab5587956213a11149"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/paper-plane.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/paper-plane.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "b9a98cfff70d2e664539f046d37fc3c3e82b485af169f7e89f34c5b06ca6b6ed"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/plus.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/plus.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "9fff26a398d1bdd259dcf3ecbe1e6184eb3da60537b771cd930fb89332493577"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/shield-check.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/shield-check.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "ad8bb365c0f7cc97e892e3c58897ed8a3122a54c7605193549b68f20c6de1a30"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/shield-keyhole.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/shield-keyhole.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "fc15bd2752e31c8ba5dffcb05e40535c83fb5b05eac424cbb3cc1aa3cd648030"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/sparkle3.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/sparkle3.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "eb333da0a29e8e752a5cdddee05cf748bfd30a81e6e81083f94925df11735b5c"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/trash.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/trash.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "77aef20242237cdb3349713f4069159b790e940fbe58d926bbdf37d2ae482271"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/trophy.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/trophy.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "4a54e69f64f03013f50e24ea2cb1fdc02301a9851ecdfde450fffa0d0f09fc55"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/user-arrow-right.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/user-arrow-right.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "afef8cb7eb4d0319d716e9edb9b13b7461724194a3d7ee1a0c3667ff908c1045"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/users.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/users.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "32a103c7cd7bc5d935363826f389f3c691ffb90d67053563c3e677f6e67f7d6e"
+    },
+    {
+      "path": "src/components/ui/icons/glyphs/users2.tsx",
+      "inflectPath": "packages/ui/src/components/ui/icons/glyphs/users2.tsx",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "status": "vendored",
+      "sha256": "410ac9621b07c9645ff6a8fdd0b6394e341291bdd428b8309e5b06acd2956b91"
+    },
+    {
       "path": "src/components/ui/icons/google.tsx",
       "inflectPath": "packages/ui/src/components/ui/icons/google.tsx",
       "baseSha": "1520b8b87",
@@ -32,422 +360,6 @@
       "sha": "595e41dc44be4b1ae7b3f360b1e2694e3b647a31",
       "status": "vendored",
       "sha256": "c8ef764cd664c7640660b3dbd9033a7e3843ed8a2ac9f014f175e41f739a4372"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/arrow-left.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/arrow-left.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "d0d007205ed244e370ff274f2606cee2f9b4930920181d860cf1835ca4f67479"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/arrow-right.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/arrow-right.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "ab6a03ea8497c6512ad023ed990ac13792aacd79c98d5b53e09baa35f25a6992"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/arrow-up-right.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/arrow-up-right.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "4d44c37b54fdfcfd4fc9de154722b0277ed4c4adc71fed64573496c9884897fb"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/badge-check.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/badge-check.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "0bbddd4629a2e3d87f80c3bfa0528a30955e8efec952ee0ed4a853a163237f1e"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/bell.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/bell.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "91fac6169f5d11ffeaa0c4f3b365a1a9d4bdee48d9a8f04ca39b16648dbe1ebd"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/bolt-fill.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/bolt-fill.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "4cc6e1f546718375c460a0acb4f52e7c43d2c5a2bd2d633fd14e6806acffb826"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/calendar-days.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/calendar-days.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "ad3aebc1ee9785f55e9754075524f353b5d71ee4d84e22c34233bc54433aae9f"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/calendar.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/calendar.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "89daeee29115ba4eb614905e0cfa49ffc9363b48e2df4e240ebc6d3f9126f4bc"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/chart-line.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/chart-line.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "a703a354c8bb302adedc12fda1e79f04decb6c1a2dab1c00d5760c56b186bf7f"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/check2.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/check2.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "b137e430501884d655adc127140f1287b46d523dd47e03c1c582598796106dde"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/checkbox-checked-fill.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/checkbox-checked-fill.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "52307c21710592c7115084f63316b6845159dd4b153be90c929556bf642d0543"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/checkbox-unchecked.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/checkbox-unchecked.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "5f3bebe217d4284e9e76e813bd1bfe2072309305d494a7e326069e1202fa1b37"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/chevron-left.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/chevron-left.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "f6246f62f11683bde0c00350ec1404d3971a4dd3671eb9772063f1c4f680e21b"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/chevron-right.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/chevron-right.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "fe6f47b134eddc24cb0e8f59d8ed4bc563482b65a11f8f4aaba1f41ec3054f3f"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/chevron-up.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/chevron-up.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "4ef8e9c7a3299c0708c20cece4145922046586ec39e5758b0bdc3d04d37fe88e"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/circle-check.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/circle-check.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "fc1693bfa2d5801fb147616b53811c61426baecc2b4cb5877b96583164df5210"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/circle-half-dotted-check.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/circle-half-dotted-check.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "62e86836b3231d00742ac8fa88e08a650a7c8237f00fe1207a13a47557c00d75"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/circle-info.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/circle-info.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "4426588b680b9ec495d37a4099eb4b016ece377fce71374d88e5bb0a63668421"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/circle-user.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/circle-user.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "3a7bf3de889e48a81421d62ca771ffbecc8f878ac6b1873a1384d50861780c3d"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/circle-warning.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/circle-warning.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "95b6a728f6fabf453d896f7e80abd3e34b415dfbdbbed7c9f515237f5215503f"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/cloud-upload.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/cloud-upload.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "410300992ec89cefc1097d152a5c2287ced405e05551df876dbf762325b18de3"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/crown.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/crown.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "eb68d50526149b401a07cceff394c030d55c7673a790fc3a9505793b5bc44adc"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/dots.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/dots.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "caa653aa650f8ca9a46bed2022c4913cd52aa21fc0c24db13630bd50cf150431"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/envelope.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/envelope.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "67498b54ca217628afa756a309b72a0d5a31f5a11eee891f3650fac2355dec8d"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/eye-slash.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/eye-slash.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "80f17dae10608663fcb13ba76ee341ecc44850e7cc4e177814d0c696aa3f859c"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/eye.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/eye.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "6af8a5005925477e5c6d38025148c747b26be34a6f73b9a1482dfc959523e56d"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/flag.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/flag.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "617c82e9efdc02552aa2ff6920621f6366d16eaa156120b1d9fd56b925e6355b"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/gear.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/gear.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "b4e631fb85233f438304472e69ca3258785cc39d5aa9e72fc6bc8c4f3a1d8cbd"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/gift.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/gift.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "36269b3c5aa93173597a0d76406690ec40043fcd4315937c87e2764c42f4e07b"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/invoice-dollar.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/invoice-dollar.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "5cab8c3f23a988d1e0db0ad4333c61fa9ab7e357af248e6cedb82e6162454e39"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/location-pin.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/location-pin.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "26a717c85716817ab86d821abb411f54b461495c07119bc1c9af0f508fa39519"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/magnifier.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/magnifier.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "9fcef5dd79409190916bd9e2a8927941f58441f7a5dcc7d74a3129d3fb540ec4"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/menu3.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/menu3.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "516ec1ca0e759f0b968be16592c934d02a9a03266341ae2e44295ab12399e991"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/minus.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/minus.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "fb8221446dcfd39b86bc3b5485e1a63ce73c85a6725cd0ff3843dfc9f1aea37f"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/mobile-phone.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/mobile-phone.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "de2beb05f90b5fd7e39ef13781c4bec3313011d398b5e7b6f9c705e272fbd8fb"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/money-bill.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/money-bill.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "48b7ed3c47680ea1bb72560a02bc26078a35f16151d7c9ded6ba1295a47dae8a"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/msgs.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/msgs.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "0f5c454d6927c180f094818fa3c5557b72d8a77c3170828defbb611b484d6d4d"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/office-building.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/office-building.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "dd4852d29c179d78b43b7527c9f9224682783cf3db6db687da83d9bafa88f7bc"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/paper-plane.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/paper-plane.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "62a21fe11b9df19c224f935ca1e71a12bfbd1ac7a3c58ef76eff83be2c929d79"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/photo.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/photo.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "1fa7a289d9b7cd0f69c218959b01d37dcc094ddc307a69bf8b866d0b6fd6d73c"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/plus.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/plus.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "ffe9e99c3acbc21826632bbd10822ea8011732facf30a3b2a3444967bfa7f88a"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/shield-check.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/shield-check.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "b166dcca0fc7101f9404ad0b2e0867ca0bc32c74e4309dc8b58e2d588ea91a6f"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/shield-keyhole.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/shield-keyhole.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "e850ea91d2daea3155008caa647e191d8cbc3c3bbf101cd101e8d0d891a15e2e"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/shield-user.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/shield-user.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "bd6b3f63adbcc08ef77c8facb2548b62ccbd3d5f533d780811a9d4bb81cfa683"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/sparkle3.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/sparkle3.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "7a1e5a5732c31093fd75386f6c52e426eb0e742fe199e9ee2c53dd6f50a997af"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/trash.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/trash.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "8bb46ae23fc104d8bed753a4c523eb60f5daeb707e3104add04cb2835e04bad3"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/trophy.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/trophy.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "57eae85f146cf94f95ce6b5d2ac13dae5c68b486f4819c5ec92c508fa320bde7"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/user-arrow-right.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/user-arrow-right.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "17c7ec19429d410ecc55f65f27f643eba35e936d54431c6ea16ae8304ee1cd7f"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/user-check.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/user-check.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "1dc814832cecfb56da76525dedc058b0d640c3669d04e36eb54dcac55cb18918"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/user-search.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/user-search.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "2fe6cae2e0eb5b3283d4e0fc09422a720472cf2044326fbc94f8873eea5cc7c0"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/users.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/users.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "ebfb5bf47f1fef28fa2d3c991941237a8aa4040356e8eea3249b21f428c8d111"
-    },
-    {
-      "path": "src/components/ui/icons/nucleo/users2.tsx",
-      "inflectPath": "packages/ui/src/components/ui/icons/nucleo/users2.tsx",
-      "baseSha": "1520b8b87",
-      "sha": null,
-      "status": "pending",
-      "sha256": "eb8eef2ea59afdb1d728c2aaec5f1ff3c2d6fca019340b7ab6e2f236d5b9c878"
     },
     {
       "path": "src/components/ui/icons/sort-order.tsx",

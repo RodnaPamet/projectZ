@@ -26,10 +26,10 @@ import { useAccount } from '@/components/profile/use-account';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { BadgeCheck } from '@/components/ui/icons/nucleo/badge-check';
-import { ChevronRight } from '@/components/ui/icons/nucleo/chevron-right';
-import { ShieldCheck } from '@/components/ui/icons/nucleo/shield-check';
-import { UserArrowRight } from '@/components/ui/icons/nucleo/user-arrow-right';
+import { BadgeCheck } from '@/components/ui/icons/glyphs/badge-check';
+import { ChevronRight } from '@/components/ui/icons/glyphs/chevron-right';
+import { ShieldCheck } from '@/components/ui/icons/glyphs/shield-check';
+import { UserArrowRight } from '@/components/ui/icons/glyphs/user-arrow-right';
 import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { InlineNotice } from '@/components/ui/inline-notice';
 import { Caption, Heading } from '@/components/ui/typography';
@@ -124,7 +124,7 @@ export function ProfileView({
     // No <main>: the chrome owns the landmark; inside the shell the frame pads.
     <div className="gap-section in-shell:p-0 mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-6 md:px-6 md:py-10">
       <div className="flex items-center gap-4">
-        {/* The sign-in provider's picture when there is one (#359). */}
+        {/* The player's own picture, or the sign-in provider's (#359, #668). */}
         <InitialsAvatar value={display} size="lg" imageUrl={account.avatarUrl} />
         <div className="min-w-0">
           <Heading level={1} className="truncate">

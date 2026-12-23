@@ -1,11 +1,13 @@
 import { randomUUID } from 'node:crypto';
 
 /**
- * Object names for venue photos (#366) and profile pictures (#458), and the
- * only code that builds them.
+ * Object names for venue photos (#366) and profile pictures (#458, #668), and
+ * the only code that builds them.
  *
  *   venues/{venueId}/{uuid}-{width}.webp           one rendition of a venue photo
- *   avatars/{userId}/{source}-{sha256/128}.webp    a profile picture's copy
+ *   avatars/{userId}/{source}-{sha256/128}.webp    a profile picture: a sign-in
+ *                                                  provider's copy, or one the
+ *                                                  person uploaded (`upload`)
  *
  * ═══ NOTHING A PERSON TYPED REACHES A NAME ═══
  *
@@ -36,10 +38,12 @@ export const OBJECT_STEM = new RegExp(`^venues/[a-z0-9]{8,40}/${UUID}$`);
 /** One rendition's object name. */
 export const OBJECT_KEY = new RegExp(`^venues/[a-z0-9]{8,40}/${UUID}-[1-9][0-9]{1,3}\\.webp$`);
 
-/** Where a profile picture was copied from. */
-export type AvatarSource = 'google' | 'facebook';
-/** A profile picture's copy (#458): the account, the provider, the content's hash. */
-export const AVATAR_KEY = /^avatars\/[a-z0-9]{8,40}\/(google|facebook)-[0-9a-f]{32}\.webp$/;
+/** Where a profile picture came from: a sign-in provider (#458), or the person (#668). */
+export type AvatarSource = 'google' | 'facebook' | 'upload';
+/** The sign-in providers a picture is copied from. */
+export type ProviderPictureSource = Exclude<AvatarSource, 'upload'>;
+/** A profile picture (#458, #668): the account, where it came from, the content's hash. */
+export const AVATAR_KEY = /^avatars\/[a-z0-9]{8,40}\/(google|facebook|upload)-[0-9a-f]{32}\.webp$/;
 
 /** The Cache-Control every object is written with. */
 export const IMMUTABLE_CACHE_CONTROL = 'public, max-age=31536000, immutable';
@@ -85,7 +89,7 @@ export function avatarPrefix(userId: string): string {
   return `avatars/${userId}/`;
 }
 
-/** A picture's name: the account, the provider, the first 128 bits of the bytes' SHA-256. */
+/** A picture's name: the account, its source, the first 128 bits of the bytes' SHA-256. */
 export function avatarKey(userId: string, source: AvatarSource, sha256Hex: string): string {
   const key = `${avatarPrefix(userId)}${source}-${sha256Hex.slice(0, 32)}.webp`;
   if (!AVATAR_KEY.test(key)) throw new InvalidObjectKeyError();

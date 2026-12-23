@@ -14,7 +14,7 @@ import { teamMarkers } from '@/components/teams/team-markers';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Card } from '@/components/ui/card';
-import { Msgs } from '@/components/ui/icons/nucleo/msgs';
+import { Msgs } from '@/components/ui/icons/glyphs/msgs';
 import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { InlineNotice } from '@/components/ui/inline-notice';
 import { Input } from '@/components/ui/input';

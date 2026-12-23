@@ -36,6 +36,7 @@ export const CLIENT_NAMESPACES = {
   /** The root layout's own tree, and the routes no section below claims (/start, /t/{slug}). */
   root: [
     'common',
+    'mobileNav',
     'nav',
     'onboarding.kind',
     'onboarding.terms',
@@ -44,7 +45,7 @@ export const CLIENT_NAMESPACES = {
     'phone.step',
   ],
   /** `(home)`: the landing page, signed out. */
-  home: ['common', 'landing.clubs.form', 'nav'],
+  home: ['common', 'landing.clubs.form', 'mobileNav', 'nav'],
   /** `(public)`: the venues, sign-in, and a player's own pages. */
   public: [
     'bookingInvite',
@@ -63,6 +64,7 @@ export const CLIENT_NAMESPACES = {
     'login',
     'messaging',
     'myBookings',
+    'mobileNav',
     'nav',
     'notice.form',
     'phone.required',
@@ -98,6 +100,7 @@ export const CLIENT_NAMESPACES = {
     'messaging.report',
     'messaging.start',
     'myBookings.status',
+    'mobileNav',
     'nav',
     'notFound',
     'nouns',
@@ -111,6 +114,7 @@ export const CLIENT_NAMESPACES = {
   platform: [
     'billing.statement',
     'common',
+    'mobileNav',
     'nav',
     'notFound',
     'nouns',

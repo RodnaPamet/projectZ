@@ -31,7 +31,6 @@
       "clearSelection": "Изчисти избора",
       "selectedCount": "{count} избрани",
       "batchActions": "Групови действия",
-      "sortByColumn": "Сортирай по колона",
       "tableContents": "Съдържание на таблицата (с превъртане)",
       "collapseRow": "Свий реда",
       "expandRow": "Разгъни реда",
@@ -208,7 +207,9 @@
     "accountMenuForNamed": "{initials}: меню на акаунта – {name}",
     "expandSidebar": "Разгъни страничната лента",
     "collapseSidebarNamed": "{name} – свий страничната лента",
-    "noBreadcrumbs": "Няма навигационна пътека"
+    "noBreadcrumbs": "Няма навигационна пътека",
+    "closeNavigationDrawer": "Затвори навигацията",
+    "brandHomeNamed": "{initials}: playerz.bg — към началото"
   },
   "sports": {
     "TENNIS": "Тенис",
@@ -2755,6 +2756,12 @@
         "noEmail": "Подателят не е оставил имейл и няма да научи решението.",
         "keep": "Остави съдържанието",
         "removed": "Съдържанието е премахнато"
+      },
+      "picture": {
+        "title": "Сигнал за снимка на играч",
+        "uploaded": "качена от играча",
+        "gone": "Снимката вече я няма.",
+        "remove": "Премахни снимката"
       }
     },
     "usage": {
@@ -3185,7 +3192,7 @@
       "prompt": "Добавете име, за да ви разпознават другите играчи в резервациите.",
       "sheetTitle": "Вашето име",
       "sheetDescription": "Така ще ви виждат другите играчи.",
-      "hint": "До {max} знака. Имейлът и снимката идват от Google или Facebook.",
+      "hint": "До {max} знака. Имейлът идва от Google или Facebook.",
       "save": "Запази",
       "cancel": "Отказ",
       "error": {
@@ -3342,7 +3349,34 @@
         "cancel": "Отказ"
       }
     },
-    "settingsMetaTitle": "Настройки"
+    "settingsMetaTitle": "Настройки",
+    "picture": {
+      "label": "Снимка",
+      "hint": "JPEG, PNG или WebP, до 8 MB.",
+      "upload": "Качи",
+      "change": "Смени",
+      "remove": "Премахни",
+      "previewTitle": "Новата ви снимка",
+      "previewDescription": "Така ще я виждат другите играчи.",
+      "save": "Запази",
+      "cancel": "Отказ",
+      "removeConfirm": {
+        "title": "Да махнем ли снимката?",
+        "description": "Ще се виждат инициалите ви, докато не качите нова снимка.",
+        "yes": "Премахни",
+        "no": "Отказ"
+      },
+      "error": {
+        "EMPTY": "Файлът е празен.",
+        "TOO_LARGE": "Снимката е по-голяма от {max} MB.",
+        "UNSUPPORTED_TYPE": "Изберете снимка в JPEG, PNG или WebP.",
+        "TOO_MANY_PIXELS": "Снимката е твърде голяма. Изберете по-малка.",
+        "UNREADABLE": "Снимката не може да се отвори. Изберете друга.",
+        "MEDIA_NOT_CONFIGURED": "Качването на снимки още не е включено.",
+        "RATE_LIMITED": "Качихте много снимки. Опитайте пак след малко.",
+        "FAILED": "Снимката не беше запазена. Опитайте отново."
+      }
+    }
   },
   "bookingInvite": {
     "yours": "Това е вашата резервация: поканата е за други играчи.",
@@ -4027,7 +4061,8 @@
       "reportMessage": "Сигнал",
       "blockFailed": "Не стана. Опитайте отново.",
       "gameTitle": "Игра в {venue}",
-      "gameSubtitle": "{sport} · {when} · {count, plural, one {# играч} other {# играчи}}"
+      "gameSubtitle": "{sport} · {when} · {count, plural, one {# играч} other {# играчи}}",
+      "reportPicture": "Сигнал за снимката"
     },
     "start": {
       "write": "Пиши",
@@ -4076,7 +4111,8 @@
       "sent": "Благодарим ви. Модераторите ще прегледат сигнала.",
       "failed": "Сигналът не беше изпратен. Опитайте отново.",
       "titleReview": "Сигнал за отзив",
-      "illegal": "Смятате, че е незаконно? <link>Подайте сигнал за незаконно съдържание</link>."
+      "illegal": "Смятате, че е незаконно? <link>Подайте сигнал за незаконно съдържание</link>.",
+      "titlePicture": "Сигнал за снимка"
     },
     "lineupShare": "Съставът за играта, {format}×{format}"
   },
@@ -5210,5 +5246,8 @@
     "EQUIPMENT_RENTAL": "Екипировка под наем",
     "CAFE": "Кафене или бар",
     "ACCESSIBLE": "Достъпен вход"
+  },
+  "mobileNav": {
+    "drawerTitle": "Навигация"
   }
 }

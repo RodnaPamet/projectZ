@@ -50,7 +50,8 @@ describe('messaging moderation (#375)', () => {
     const cases = items.flatMap((i) =>
       i.subject === 'REVIEW' ||
       i.subject === 'COACH_REVIEW' ||
-      i.subject === 'ILLEGAL_CONTENT_NOTICE'
+      i.subject === 'ILLEGAL_CONTENT_NOTICE' ||
+      i.subject === 'PROFILE'
         ? []
         : [i],
     );

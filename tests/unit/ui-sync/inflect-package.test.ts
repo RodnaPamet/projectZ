@@ -18,8 +18,8 @@ describe('playerzPath', () => {
   it('maps the package onto src/, and leaves every other path alone', () => {
     expect(PACKAGE_SRC).toBe('packages/ui/src/');
     expect(playerzPath('packages/ui/src/lib/cn.ts')).toBe('src/lib/cn.ts');
-    expect(playerzPath('packages/ui/src/components/ui/icons/nucleo/check2.tsx')).toBe(
-      'src/components/ui/icons/nucleo/check2.tsx',
+    expect(playerzPath('packages/ui/src/components/ui/icons/glyphs/check2.tsx')).toBe(
+      'src/components/ui/icons/glyphs/check2.tsx',
     );
     expect(playerzPath('src/components/ui/button.tsx')).toBe('src/components/ui/button.tsx');
     // The package's own files outside src/ are not copies of anything here.
@@ -51,8 +51,8 @@ describe('aliasTarget', () => {
   it('reads @/ and @inflect/ui/ as src/, as tsconfig.json and jest.config.mjs do', () => {
     expect(aliasTarget('@/lib/cn')).toBe('src/lib/cn');
     expect(aliasTarget('@inflect/ui/lib/cn')).toBe('src/lib/cn');
-    expect(aliasTarget('@inflect/ui/components/ui/icons/nucleo')).toBe(
-      'src/components/ui/icons/nucleo',
+    expect(aliasTarget('@inflect/ui/components/ui/icons/glyphs')).toBe(
+      'src/components/ui/icons/glyphs',
     );
   });
 

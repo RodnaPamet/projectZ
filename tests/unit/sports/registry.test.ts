@@ -93,22 +93,26 @@ describe('sport registry', () => {
     expect(new Set(seen).size).toBe(seen.length);
   });
 
-  it('9. every config names an icon that exists: vendored nucleo first, then lucide-react', () => {
+  it('9. every config names an icon that exists: a glyph first, then lucide-react', () => {
     // A non-empty string was all this checked, and BASKETBALL had named
     // 'Dribbble' since lucide-react 1.x dropped its brand icons. A name that
     // resolves to nothing is the same as no icon, found by whoever first
     // renders one.
-    // The nucleo icons are imported by module since #583: the names their files export.
-    const dir = join(process.cwd(), 'src/components/ui/icons/nucleo');
-    const nucleo = new Set(
-      readdirSync(dir).flatMap((f) =>
-        [...readFileSync(join(dir, f), 'utf8').matchAll(/export (?:function|const) (\w+)/g)].map(
-          (m) => m[1]!,
-        ),
-      ),
+    // Glyphs are imported by module (#583): the names their files export. The
+    // vendored set replaced Nucleo (inflect #5780, playerz #393); playerz's own
+    // glyphs cover the names inflect has none for.
+    const glyphs = new Set(
+      ['src/components/ui/icons/glyphs', 'src/components/glyphs'].flatMap((d) => {
+        const dir = join(process.cwd(), d);
+        return readdirSync(dir).flatMap((f) =>
+          [...readFileSync(join(dir, f), 'utf8').matchAll(/export (?:function|const) (\w+)/g)].map(
+            (m) => m[1]!,
+          ),
+        );
+      }),
     );
     const exists = (name: string) =>
-      nucleo.has(name) || (Lucide as Record<string, unknown>)[name] !== undefined;
+      glyphs.has(name) || (Lucide as Record<string, unknown>)[name] !== undefined;
     const missing = allSports().filter((s) => !exists(s.icon));
     expect(missing.map((s) => `${s.key}: ${s.icon}`)).toEqual([]);
   });

@@ -9,9 +9,9 @@ import { LineupChatCard } from '@/components/lineup/LineupChatCard';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useEnterSubmit } from '@/components/ui/hooks/use-enter-submit';
-import { ChevronLeft } from '@/components/ui/icons/nucleo/chevron-left';
-import { Flag } from '@/components/ui/icons/nucleo/flag';
-import { PaperPlane } from '@/components/ui/icons/nucleo/paper-plane';
+import { ChevronLeft } from '@/components/ui/icons/glyphs/chevron-left';
+import { Flag } from '@/components/glyphs/flag';
+import { PaperPlane } from '@/components/ui/icons/glyphs/paper-plane';
 import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { PhoneRequiredNotice } from '@/components/phone/PhoneRequiredNotice';
 import { InlineNotice } from '@/components/ui/inline-notice';
@@ -134,10 +134,13 @@ export function ConversationView({ side, seed, back, counterpartHref }: Conversa
   // back a cursor already walked past.
   const [walkedCursor, setWalkedCursor] = useState<string | null | undefined>(undefined);
   const [loadingOlder, setLoadingOlder] = useState(false);
-  // What the report dialog is about, and a fresh key for each opening.
-  const [reporting, setReporting] = useState<{ messageId: string | null; key: number } | null>(
-    null,
-  );
+  // What the report dialog is about, and a fresh key for each opening: a
+  // message, the conversation (no message), or the other player's picture (#668).
+  const [reporting, setReporting] = useState<{
+    messageId: string | null;
+    picture: boolean;
+    key: number;
+  } | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
   const [blockError, setBlockError] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
@@ -197,17 +200,24 @@ export function ConversationView({ side, seed, back, counterpartHref }: Conversa
     related,
   });
 
-  const report = useV1Mutation<{ messageId: string | null; reason: ReportReason; details: string }>(
-    {
-      url: ({ messageId }) =>
-        messageId ? V1.reportMessage(side, messageId) : V1.reportConversation(side, seed.id),
-      body: ({ reason, details }) => (details ? { reason, details } : { reason }),
-      revalidate: false,
-    },
-  );
+  const report = useV1Mutation<{
+    messageId: string | null;
+    picture: boolean;
+    reason: ReportReason;
+    details: string;
+  }>({
+    url: ({ messageId, picture }) =>
+      picture && c.counterpart.kind === 'player'
+        ? V1.reportPlayerAvatar(c.counterpart.userId)
+        : messageId
+          ? V1.reportMessage(side, messageId)
+          : V1.reportConversation(side, seed.id),
+    body: ({ reason, details }) => (details ? { reason, details } : { reason }),
+    revalidate: false,
+  });
 
-  const openReport = (messageId: string | null) => {
-    setReporting((prev) => ({ messageId, key: (prev?.key ?? 0) + 1 }));
+  const openReport = (messageId: string | null, picture = false) => {
+    setReporting((prev) => ({ messageId, picture, key: (prev?.key ?? 0) + 1 }));
     setReportOpen(true);
   };
 
@@ -287,6 +297,11 @@ export function ConversationView({ side, seed, back, counterpartHref }: Conversa
     game: (venue) => t('gameTitle', { venue }),
   });
   const avatarUrl = counterpartAvatar(c.counterpart);
+  const reportablePicture =
+    side.kind === 'me' &&
+    c.counterpart.kind === 'player' &&
+    !c.counterpart.deleted &&
+    c.counterpart.avatarUrl !== null;
   // A game chat (#376) leads to the game's booking, which everyone in it is on.
   const titleHref =
     c.counterpart.kind === 'game' && c.counterpart.bookingId
@@ -381,6 +396,19 @@ export function ConversationView({ side, seed, back, counterpartHref }: Conversa
           >
             {t('report')}
           </Button>
+          {/* The other player's own picture (#668), reported as a message is:
+              a player's inbox only, and only while they show one. */}
+          {reportablePicture ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => openReport(null, true)}
+              data-testid="conversation-report-picture"
+            >
+              {t('reportPicture')}
+            </Button>
+          ) : null}
         </div>
       </div>
       {blockError ? (
@@ -536,9 +564,14 @@ export function ConversationView({ side, seed, back, counterpartHref }: Conversa
           key={reporting.key}
           open={reportOpen}
           setOpen={setReportOpen}
-          subject={reporting.messageId ? 'message' : 'conversation'}
+          subject={reporting.picture ? 'picture' : reporting.messageId ? 'message' : 'conversation'}
           onSubmit={({ reason, details }) =>
-            report.trigger({ messageId: reporting.messageId, reason, details })
+            report.trigger({
+              messageId: reporting.messageId,
+              picture: reporting.picture,
+              reason,
+              details,
+            })
           }
         />
       ) : null}

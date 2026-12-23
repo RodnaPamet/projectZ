@@ -3,7 +3,7 @@ import type { PrismaClient, ReviewStatus } from '@prisma/client';
 import { moderationQueuePageIds, type SeekCursor } from '@/app-layer/repositories/platform-paging';
 
 import { noticeCaseItems, type NoticeQueueItem } from './illegal-content-notices';
-import { chatCaseItems, type ChatQueueItem } from './moderation-messages';
+import { chatCaseItems, type ChatQueueItem, type PictureQueueItem } from './moderation-messages';
 
 /**
  * The review moderation queue, as a platform moderator reads it.
@@ -31,10 +31,12 @@ export const QUEUE_PAGE_SIZE = 50;
 
 /**
  * A case in the queue: a review, or (#375) a reported message or
- * conversation — `moderation-messages.ts` builds those — or (#715) a notice
- * of illegal content from anyone, account or not (`illegal-content-notices.ts`).
+ * conversation or (#668) a reported profile picture — `moderation-messages.ts`
+ * builds those — or (#715) a notice of illegal content from anyone, account or
+ * not (`illegal-content-notices.ts`).
  */
-export type QueueItem = ReviewQueueItem | CoachReviewQueueItem | ChatQueueItem | NoticeQueueItem;
+export type QueueItem =
+  ReviewQueueItem | CoachReviewQueueItem | ChatQueueItem | PictureQueueItem | NoticeQueueItem;
 
 export interface ReviewQueueItem {
   subject: 'REVIEW';
@@ -83,8 +85,8 @@ function toScores(raw: unknown): Record<string, number> {
 
 /**
  * One page of OPEN cases, oldest first — the order a queue is worked in:
- * reviews, since #375 reported messages and conversations, and since #715
- * notices of illegal content.
+ * reviews, since #375 reported messages and conversations, since #715
+ * notices of illegal content, and since #668 reported profile pictures.
  *
  * Five reads for a whole page — the ids, then cases, reviews, venues and clubs
  * by id — never one per case, the chat cases' own handful

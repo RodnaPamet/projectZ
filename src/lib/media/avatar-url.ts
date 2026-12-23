@@ -1,6 +1,6 @@
 import { FACEBOOK_PICTURE_DOMAINS, isFacebookPictureUrl } from '@/lib/auth/facebook';
 
-import { AVATAR_KEY, type AvatarSource } from './keys';
+import { AVATAR_KEY, type AvatarSource, type ProviderPictureSource } from './keys';
 import { mediaBaseUrl } from './photo-view';
 
 /**
@@ -11,7 +11,8 @@ import { mediaBaseUrl } from './photo-view';
  * sent its viewer's IP address to Google or Meta. Now sign-in copies the
  * picture into our media storage (`./avatars.ts`), and `User.avatarUrl` holds
  * that copy's object KEY (`avatars/{userId}/{source}-{hash}.webp`), as
- * `venue_photo.objectKey` does for a venue photo.
+ * `venue_photo.objectKey` does for a venue photo. A picture the person
+ * uploads (#668) is stored the same way, with `upload` as its source.
  *
  * Every read that hands a picture to a page, the API or the data export goes
  * through `avatarUrlOf`, which builds the URL from `MEDIA_PUBLIC_BASE_URL` and
@@ -53,9 +54,28 @@ export function isAvatarKey(stored: string | null | undefined): stored is string
   return typeof stored === 'string' && AVATAR_KEY.test(stored);
 }
 
+/** The account a picture key belongs to (`avatars/{userId}/…`), or null for anything else. */
+export function avatarOwnerOf(key: string | null | undefined): string | null {
+  return isAvatarKey(key) ? key.split('/')[1]! : null;
+}
+
 /**
- * Where a stored picture came from: our copy's provider, or the provider of a
- * URL stored before #458. Null for nothing, or anything else.
+ * The key behind a URL `avatarUrlOf` built, or null for any other URL: what a
+ * report names (#668), so the case is about the picture the reporter was
+ * shown, not about whatever the player shows later.
+ */
+export function avatarKeyOfUrl(
+  url: string | null | undefined,
+  base: string | null = mediaBaseUrl(),
+): string | null {
+  if (!url || !base || !url.startsWith(`${base}/`)) return null;
+  const key = url.slice(base.length + 1);
+  return isAvatarKey(key) ? key : null;
+}
+
+/**
+ * Where a stored picture came from: our copy's provider or `upload` (#668), or
+ * the provider of a URL stored before #458. Null for nothing, or anything else.
  */
 export function avatarSourceOf(stored: string | null | undefined): AvatarSource | null {
   if (isAvatarKey(stored)) return AVATAR_KEY.exec(stored)![1] as AvatarSource;
@@ -75,13 +95,15 @@ export function avatarSourceOf(stored: string | null | undefined): AvatarSource 
  *                                     may have changed, and the same one is
  *                                     the same name, so nothing is rewritten
  *   our copy of a Google picture      no: Google's is stable
+ *   a picture the person uploaded     no: they chose it (#668)
  *   a provider's URL from before #458 yes, when it is this provider's: the
  *                                     sign-in brought a fresh one to copy
  *
  * Never over a picture from the other provider: the account's first provider
- * chose it (#361).
+ * chose it (#361). And never once the person has chosen for themselves
+ * (`User.providerPictureOffAt`, #668): `syncAvatarAtSignIn` stops before this.
  */
-export function copiesAvatar(source: AvatarSource, stored: string | null): boolean {
+export function copiesAvatar(source: ProviderPictureSource, stored: string | null): boolean {
   if (stored === null) return true;
   if (isAvatarKey(stored)) return source === 'facebook' && avatarSourceOf(stored) === 'facebook';
   return avatarSourceOf(stored) === source;

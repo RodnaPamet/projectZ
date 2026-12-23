@@ -10,14 +10,17 @@ import { formationOf, type FootballFormat } from '@/lib/open-play/formations';
 import { myRatingsIn } from '@/app-layer/usecases/shown-ratings';
 import { AUDIT_ACTIONS } from '@/lib/audit';
 import { runAsSuperuser } from '@/lib/db/rls-middleware';
-import { avatarUrlOf } from '@/lib/media/avatar-url';
+import { avatarSourceOf, avatarUrlOf, isAvatarKey } from '@/lib/media/avatar-url';
 import { decryptField } from '@/lib/security/encryption';
 
 /**
  * "Изтегли моите данни" (#370): what playerz holds about the signed-in person,
  * as one JSON file. `GET /api/v1/me/export`.
  *
- *   profile        who they are, their sports and player profile
+ *   profile        who they are, their sports and player profile; the
+ *                  picture's URL and (#668, version 18) where it came from
+ *                  (`google`, `facebook`, or `upload` for their own) and when
+ *                  they chose their own picture or removed it
  *   signIn         the address, the second step, every session (when, from
  *                  which IP address and browser) and the security log
  *   devices        the phones and browsers registered for notifications
@@ -144,7 +147,7 @@ export interface ContactGivenToClub {
 
 export interface PersonalDataExport {
   format: 'playerz.bg personal data';
-  version: 17;
+  version: 18;
   exportedAt: string;
   profile: {
     id: string;
@@ -154,6 +157,13 @@ export interface PersonalDataExport {
     phone: string | null;
     phoneConfirmedAt: string | null;
     avatarUrl: string | null;
+    /**
+     * Where the picture came from (#668, version 18): `google`, `facebook`, or
+     * `upload` (the person's own); null with no picture.
+     */
+    avatarSource: string | null;
+    /** When they uploaded or removed a picture themselves, or a moderator removed one (#668). */
+    pictureChosenAt: string | null;
     language: string;
     accountKind: string | null;
     createdAt: string;
@@ -729,6 +739,7 @@ export async function readPersonalData(
       phoneVerifiedAt: true,
       appleSubject: true,
       avatarUrl: true,
+      providerPictureOffAt: true,
       locale: true,
       accountKind: true,
       createdAt: true,
@@ -1017,7 +1028,7 @@ export async function readPersonalData(
 
   return {
     format: 'playerz.bg personal data',
-    version: 17,
+    version: 18,
     exportedAt: now.toISOString(),
     profile: {
       id: user.id,
@@ -1027,6 +1038,8 @@ export async function readPersonalData(
       phoneConfirmedAt: iso(user.phoneVerifiedAt),
       // Our copy's URL (#458), as every page shows it.
       avatarUrl: avatarUrlOf(user.avatarUrl),
+      avatarSource: isAvatarKey(user.avatarUrl) ? avatarSourceOf(user.avatarUrl) : null,
+      pictureChosenAt: iso(user.providerPictureOffAt),
       language: user.locale,
       accountKind: user.accountKind,
       createdAt: user.createdAt.toISOString(),

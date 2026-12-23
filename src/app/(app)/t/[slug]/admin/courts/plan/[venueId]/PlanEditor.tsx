@@ -4,8 +4,8 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, useTransition
 import { useLocale, useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
-import { Minus } from '@/components/ui/icons/nucleo/minus';
-import { Plus } from '@/components/ui/icons/nucleo/plus';
+import { Minus } from '@/components/ui/icons/glyphs/minus';
+import { Plus } from '@/components/ui/icons/glyphs/plus';
 import { InlineNotice } from '@/components/ui/inline-notice';
 import { Caption, Heading, TextLink } from '@/components/ui/typography';
 import { nounMessage } from '@/lib/sports/noun-list';

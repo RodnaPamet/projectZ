@@ -8,11 +8,14 @@ import { defineV1Route } from '@/app/api/v1/_lib/define-route';
 import { ok } from '@/app/api/v1/_lib/envelope';
 import { checkPlatformReason } from '@/app/api/v1/_lib/platform-reason';
 import { ValidationError } from '@/lib/errors/types';
+import { deleteAvatarObjectsQuietly } from '@/lib/media/avatar-objects';
+import { getMediaStorage } from '@/lib/media/storage';
 import { getRequestId } from '@/lib/observability/context';
 
 /**
  * POST /api/v1/platform/moderation/message-cases/{id}/resolve — a moderator
- * decides a reported message or conversation (#375).
+ * decides a reported message or conversation (#375), a game's note (#526), or
+ * a player's picture (#668).
  *
  * The sibling of `cases/{id}/resolve`, which decides reviews; a separate route
  * so the audit row names what was decided (PLATFORM_MESSAGE_APPROVED /
@@ -21,7 +24,14 @@ import { getRequestId } from '@/lib/observability/context';
  *
  *   APPROVE  keep it; the case closes
  *   REJECT   a message: removed, a tombstone in its place; a conversation:
- *            closed for both sides, for good
+ *            closed for both sides, for good; a picture: removed, and its
+ *            object deleted from media storage once the decision commits
+ *
+ * What a picture's removal removed has an answer after its object is gone:
+ * the case's subject IS the picture's key (`avatars/{userId}/…`), and the
+ * audit row names the case. The audit action stays PLATFORM_MESSAGE_* for a
+ * picture, as for a game's note: it is written before the case is read, so
+ * it cannot know which kind of subject the id names.
  *
  * Same capability (REVIEW_MODERATE), same step-up, same note: the note is the
  * case's `resolutionNote` and the audit row's reason, 12 characters at least.
@@ -78,7 +88,13 @@ async function handler(req: NextRequest, { params }: { params: Promise<{ id: str
     (db) => resolveChatCase(db, { caseId: id, moderatorUserId, approve, note: stated.reason }),
   );
 
-  return ok(resolution);
+  // The picture's object, after the commit; a delete that fails is left to
+  // the daily sweep, since no account names it any more.
+  const { removedPictureKey, ...shown } = resolution;
+  const storage = removedPictureKey ? getMediaStorage() : null;
+  if (storage && removedPictureKey) await deleteAvatarObjectsQuietly(storage, [removedPictureKey]);
+
+  return ok(shown);
 }
 
 export const POST = defineV1Route(handler);

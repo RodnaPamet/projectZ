@@ -49,6 +49,8 @@
   --bg-page: #101016; /* ink — the phone restyle (owner 2026-11-13) */
   --bg-default: #1a1a24; /* panel — cards, the phone's card */
   --bg-muted: #22212e; /* hover, pressed */
+  /* The boxed list row (vendored ShadedRow, #393): one shade above the card. */
+  --bg-shaded: var(--bg-muted);
   --bg-subtle: rgba(
     167,
     139,
@@ -429,6 +431,7 @@
   --bg-page: #f6f4f0; /* warm paper — the phone restyle */
   --bg-default: #ffffff; /* white cards, as the phone */
   --bg-muted: #efecf3; /* hover, pressed */
+  --bg-shaded: var(--bg-muted); /* the boxed list row (ShadedRow), as in dark */
   --bg-subtle: rgba(139, 130, 118, 0.07); /* warm taupe @ 7% — selection, faint tints */
   --bg-elevated: #ffffff; /* tooltips, dropdowns */
   --bg-inverted: #1a1a1a; /* near-black — primary button bg */

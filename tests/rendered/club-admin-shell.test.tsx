@@ -312,10 +312,13 @@ describe('ShellTopBar — the way out (#347) and the account menu', () => {
 
     fireEvent.click(trigger);
     const menu = screen.getByRole('menu', { name: bg.nav.accountMenu });
-    expect(within(menu).getByTestId('user-menu-display-name')).toHaveTextContent('Mira');
-    expect(within(menu).getByTestId('user-menu-display-email')).toHaveTextContent('mira@sofia.bg');
-    expect(within(menu).getByTestId('user-menu-theme-row')).toHaveTextContent(bg.common.theme);
-    expect(within(menu).getByTestId('user-menu-language-row')).toHaveTextContent(
+    // Upstream's menu holds only its items (#3254): the identity header, Тема
+    // and Език sit beside it, in the popover the menu names (#393).
+    const panel = screen.getByRole('dialog', { name: bg.nav.accountMenu });
+    expect(within(panel).getByTestId('user-menu-display-name')).toHaveTextContent('Mira');
+    expect(within(panel).getByTestId('user-menu-display-email')).toHaveTextContent('mira@sofia.bg');
+    expect(within(panel).getByTestId('user-menu-theme-row')).toHaveTextContent(bg.common.theme);
+    expect(within(panel).getByTestId('user-menu-language-row')).toHaveTextContent(
       bg.common.language,
     );
     // Upstream's own rows: `menuitem`s, the account's page then sign-out.
@@ -445,8 +448,9 @@ describe('The platform shell (moderator, #345, #347)', () => {
     renderPlatform();
     fireEvent.click(screen.getByTestId('top-chrome-user-menu'));
     const menu = screen.getByRole('menu', { name: bg.nav.accountMenu });
-    expect(within(menu).getByTestId('user-menu-theme-row')).toBeInTheDocument();
-    expect(within(menu).getByTestId('user-menu-language-row')).toBeInTheDocument();
+    const panel = screen.getByRole('dialog', { name: bg.nav.accountMenu });
+    expect(within(panel).getByTestId('user-menu-theme-row')).toBeInTheDocument();
+    expect(within(panel).getByTestId('user-menu-language-row')).toBeInTheDocument();
     expect(
       within(menu)
         .getAllByRole('menuitem')

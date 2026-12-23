@@ -69,7 +69,10 @@ const modalContentVariants = cva(
     // with independent body scroll. Header/footer pinned via the slot
     // components below.
     'fixed inset-0 z-40 m-auto h-fit w-full',
-    'flex max-h-[min(85vh,680px)] flex-col',
+    // `dvh` (the viewport as it is NOW, browser chrome included) where
+    // the browser has it; `vh` — the viewport with the chrome hidden,
+    // so taller than what is visible — only as the fallback.
+    'flex max-h-[min(85vh,680px)] flex-col supports-[height:100dvh]:max-h-[min(85dvh,680px)]',
     // B3 — brand-tinted focal-glow texture + elegant border + glass-edge
     // highlight (the class provides bg, border, and shadow; see
     // globals.css `.surface-popup-texture`).
@@ -269,8 +272,14 @@ function ModalRoot({
     if (target?.isConnected) target.focus();
   };
 
-  const closeModal = ({ dragged }: { dragged?: boolean } = {}) => {
-    if (preventDefaultClose && !dragged) return;
+  // `preventDefaultClose` refuses EVERY dismissal while it is set — on the
+  // phone drawer too. The drawer's close used to pass `dragged: true` for a
+  // backdrop tap or Escape as well as a drag, which waved it through: a
+  // ConfirmDialog whose action was still running closed, and its
+  // `onCancel` cleared the caller's target while the request completed
+  // (#5309).
+  const closeModal = () => {
+    if (preventDefaultClose) return;
     onClose?.();
     if (setShowModal) setShowModal(false);
     else router.back();
@@ -296,7 +305,7 @@ function ModalRoot({
       <Drawer.Root
         open={setShowModal ? showModal : true}
         onOpenChange={(open) => {
-          if (!open) closeModal({ dragged: true });
+          if (!open) closeModal();
         }}
         {...drawerRootProps}
       >
@@ -331,6 +340,21 @@ function ModalRoot({
               // glass edge) for parity — replaces the flat
               // bg-bg-default/border-border-subtle.
               'surface-popup-texture text-content-emphasis max-h-[92vh] rounded-t-[10px]',
+              // `dvh`, not `vh`: `vh` is the viewport with the
+              // browser chrome HIDDEN, so while the chrome shows
+              // a 92vh sheet is taller than the screen and its
+              // footer sits below the bottom edge. `vh` stays as
+              // the fallback for a browser without `dvh`.
+              'supports-[height:100dvh]:max-h-[92dvh]',
+              // The sticky Cancel / Create footer must clear the
+              // home indicator, or a tap on it lands on the
+              // system gesture. The padding is on the sheet, not
+              // the footer, so `Modal.Footer` stays one recipe
+              // for both surfaces. While the soft keyboard is
+              // open the keyboard style's inline `paddingBottom`
+              // replaces it — the indicator is under the
+              // keyboard then, and the lift is the larger one.
+              'pb-[env(safe-area-inset-bottom)]',
               className,
             )}
           >

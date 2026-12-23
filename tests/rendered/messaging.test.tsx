@@ -77,7 +77,13 @@ describe('ConversationView', () => {
   it('names every sender, and a staff reply with its club', async () => {
     const seed = conversation({
       kind: 'club',
-      counterpart: { kind: 'club', clubId: 't1', slug: 'levski', name: 'Тенис клуб Левски', logoUrl: null },
+      counterpart: {
+        kind: 'club',
+        clubId: 't1',
+        slug: 'levski',
+        name: 'Тенис клуб Левски',
+        logoUrl: null,
+      },
       messages: [
         msg({ id: 'm1', mine: true, sender: { name: 'Аз', deleted: false, clubName: null } }),
         msg({
@@ -327,6 +333,41 @@ describe('PlayerCardView', () => {
       messages.messaging.start.write,
     );
     expect(card.textContent).not.toMatch(/@|\+359/);
+    // No picture, nothing to report.
+    expect(within(card).queryByTestId('player-card-report-picture')).not.toBeInTheDocument();
+  });
+
+  it('reports the player’s picture from the card (#668), never on one’s own card', async () => {
+    const calls = installFakeFetch((x) =>
+      x.method === 'POST' && x.url.endsWith('/report') ? ok({ reported: true }, 201) : ok({}),
+    );
+    const pictured = {
+      name: 'Мария',
+      avatarUrl: 'https://media.playerz.test/avatars/u2/upload-x.webp',
+      sports: [],
+    };
+    wrap(
+      <>
+        <PlayerCardView card={{ userId: 'u2', ...pictured }} />
+        <PlayerCardView card={{ userId: 'usr_me', ...pictured }} />
+      </>,
+    );
+
+    const buttons = screen.getAllByTestId('player-card-report-picture');
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0]).toHaveTextContent(messages.messaging.conversation.reportPicture);
+    fireEvent.click(buttons[0]!);
+    const dialog = await screen.findByTestId('report-dialog');
+    expect(screen.getAllByText(messages.messaging.report.titlePicture).length).toBeGreaterThan(0);
+    fireEvent.click(within(dialog).getByTestId('report-reason-inappropriate'));
+    fireEvent.change(within(dialog).getByTestId('report-details'), {
+      target: { value: 'Неприлична' },
+    });
+    fireEvent.click(screen.getByTestId('report-submit'));
+    expect(await screen.findByTestId('report-sent')).toBeInTheDocument();
+    const sent = calls.find((x) => x.method === 'POST' && x.url.endsWith('/report'));
+    expect(sent?.url).toBe('/api/v1/players/u2/avatar/report');
+    expect(sent?.body).toEqual({ reason: 'inappropriate', details: 'Неприлична' });
   });
 });
 
@@ -364,6 +405,63 @@ describe('ConversationView — block and report (#375)', () => {
     const sent = calls.find((x) => x.method === 'POST' && x.url.endsWith('/report'));
     expect(sent?.url).toBe('/api/v1/me/messages/theirs/report');
     expect(sent?.body).toEqual({ reason: 'abuse', details: 'Обижда ме' });
+  });
+
+  it('reports the other player’s picture (#668), only while they show one', async () => {
+    const pictured = conversation({
+      counterpart: {
+        kind: 'player',
+        userId: 'u2',
+        name: 'Мария',
+        avatarUrl: 'https://media.playerz.test/avatars/u2/upload-x.webp',
+        deleted: false,
+      },
+    });
+    const calls = installFakeFetch((x) =>
+      x.method === 'POST' && x.url.endsWith('/report') ? ok({ reported: true }, 201) : ok(pictured),
+    );
+    wrap(
+      <ConversationView side={ME} seed={pictured} back={{ href: '/messages', label: c.back }} />,
+    );
+
+    fireEvent.click(screen.getByTestId('conversation-report-picture'));
+    const dialog = await screen.findByTestId('report-dialog');
+    expect(screen.getAllByText(messages.messaging.report.titlePicture).length).toBeGreaterThan(0);
+    fireEvent.click(within(dialog).getByTestId('report-reason-inappropriate'));
+    fireEvent.click(screen.getByTestId('report-submit'));
+    expect(await screen.findByTestId('report-sent')).toBeInTheDocument();
+    const sent = calls.find((x) => x.method === 'POST' && x.url.endsWith('/report'));
+    expect(sent?.url).toBe('/api/v1/players/u2/avatar/report');
+    expect(sent?.body).toEqual({ reason: 'inappropriate' });
+  });
+
+  it('no picture, no «Сигнал за снимката»; nor in a club’s inbox (#668)', () => {
+    installFakeFetch(() => ok(conversation()));
+    wrap(
+      <>
+        <ConversationView
+          side={ME}
+          seed={conversation()}
+          back={{ href: '/messages', label: c.back }}
+        />
+        <ConversationView
+          side={{ kind: 'club', slug: 'levski' }}
+          seed={conversation({
+            id: 'cv9',
+            counterpart: {
+              kind: 'player',
+              userId: 'u2',
+              name: 'Мария',
+              avatarUrl: 'https://media.playerz.test/avatars/u2/upload-x.webp',
+              deleted: false,
+            },
+          })}
+          back={{ href: '/messages', label: c.back }}
+        />
+      </>,
+    );
+    expect(screen.getAllByTestId('conversation-report')).toHaveLength(2);
+    expect(screen.queryByTestId('conversation-report-picture')).not.toBeInTheDocument();
   });
 
   it('blocks at once, says so, and offers the way back', async () => {

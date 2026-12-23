@@ -20,34 +20,34 @@
     {
       "path": "src/components/layout/MobileNavDrawer.tsx",
       "inflectPath": "src/components/layout/MobileNavDrawer.tsx",
-      "baseSha": "538fb0c6e45f092da3c6fd6f7f32fb0390e13285",
-      "sha": "538fb0c6e45f092da3c6fd6f7f32fb0390e13285",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
       "status": "vendored",
-      "sha256": "166fc6d9aba59abae4046b9b14e71ddd896b7a6df6f3f5a96f020b7faf3303fd"
+      "sha256": "dffa476dc457da829dd601693324e9796c6791e6a6203c8ceaca855103322960"
     },
     {
       "path": "src/components/layout/PageBreadcrumbs.tsx",
       "inflectPath": "src/components/layout/PageBreadcrumbs.tsx",
-      "baseSha": "f1d954d876a74a355390e366c2cdfc4a233290d2",
-      "sha": "f1d954d876a74a355390e366c2cdfc4a233290d2",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
       "status": "vendored",
-      "sha256": "0b7aa30a855d4fe45ac721cff4ae7f26eb2ac9d02c98b414d9f11e74ae9e2023"
+      "sha256": "08d2f8818cc69ae50473f21e63458f4c31517379088cb6c788e847ce9c59137b"
     },
     {
       "path": "src/components/layout/breadcrumbs-store.tsx",
       "inflectPath": "src/components/layout/breadcrumbs-store.tsx",
-      "baseSha": "f1d954d876a74a355390e366c2cdfc4a233290d2",
-      "sha": "f1d954d876a74a355390e366c2cdfc4a233290d2",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
       "status": "vendored",
-      "sha256": "a30af046979dcef25be13ecf5bb3f151dfced4c527743751734e6118185ea6ee"
+      "sha256": "11ac71d39315d5d590a94c40721624195c2214e8fd2cc74f81783d5eee05dfdc"
     },
     {
       "path": "src/components/layout/nav-bar.tsx",
       "inflectPath": "src/components/layout/nav-bar.tsx",
-      "baseSha": "3a40452dfb1dfea341da3685c0e3affa3d5a6aab",
-      "sha": "3a40452dfb1dfea341da3685c0e3affa3d5a6aab",
+      "baseSha": "7edbb5d0148dd544381f7a853a7c64b2630695a0",
+      "sha": "7edbb5d0148dd544381f7a853a7c64b2630695a0",
       "status": "vendored",
-      "sha256": "418b914e14747887ae6552dd30e94a7a8033ec5fb86e5648d4a556dc61cb7d2a"
+      "sha256": "7fb0ada5762ad9957fdca61ab8beb5178da475757ee4d9918991d65890a04756"
     },
     {
       "path": "src/components/layout/nav-item.tsx",
@@ -60,10 +60,10 @@
     {
       "path": "src/components/layout/nav-section.tsx",
       "inflectPath": "src/components/layout/nav-section.tsx",
-      "baseSha": "595e41dc44be4b1ae7b3f360b1e2694e3b647a31",
-      "sha": "595e41dc44be4b1ae7b3f360b1e2694e3b647a31",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
       "status": "vendored",
-      "sha256": "837524e2b72f501cc7eaed477527893170dbc92a649275fe8fc0ccc8b7ae6131"
+      "sha256": "98a0889184019a46a565897656af84013db51771182939699748f8ca46029556"
     },
     {
       "path": "src/components/layout/session-expired-notice.tsx",
@@ -84,10 +84,10 @@
     {
       "path": "src/components/layout/user-menu.tsx",
       "inflectPath": "src/components/layout/user-menu.tsx",
-      "baseSha": "bd6394b2a30a928edbfdd3c14637fa86596272ce",
-      "sha": "bd6394b2a30a928edbfdd3c14637fa86596272ce",
+      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
       "status": "local-diff",
-      "sha256": "9d80e07a305c8b46e54e2a5ccd7efbfb0639ffcf20ca5050aaf298e5ee83decb",
+      "sha256": "1744f2dab87dac8e1785eb1838aac6e25d3a1d90a1800a71579e119ca9396028",
       "reason": "WCAG 2.5.3 (playerz #727): the avatar trigger's aria-label starts with the initials it shows (nav.accountMenuForNamed); axe 4.14 reported it on every signed-in page",
       "upstream": "https://github.com/RodnaPamet/inflect-compliance/issues/6690"
     }

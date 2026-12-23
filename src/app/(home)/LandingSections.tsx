@@ -8,15 +8,15 @@ import { VenuePhotoImg } from '@/components/media/venue-photo-img';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
-import { BoltFill } from '@/components/ui/icons/nucleo/bolt-fill';
-import { CalendarDays } from '@/components/ui/icons/nucleo/calendar-days';
-import { CircleCheck } from '@/components/ui/icons/nucleo/circle-check';
-import { Gift } from '@/components/ui/icons/nucleo/gift';
-import { LocationPin } from '@/components/ui/icons/nucleo/location-pin';
-import { Magnifier } from '@/components/ui/icons/nucleo/magnifier';
-import { MoneyBill } from '@/components/ui/icons/nucleo/money-bill';
-import { Sparkle3 } from '@/components/ui/icons/nucleo/sparkle3';
-import { Users2 } from '@/components/ui/icons/nucleo/users2';
+import { Bolt } from '@/components/ui/icons/glyphs/bolt';
+import { Calendar6 } from '@/components/ui/icons/glyphs/calendar6';
+import { CircleCheck } from '@/components/ui/icons/glyphs/circle-check';
+import { Gift } from '@/components/ui/icons/glyphs/gift';
+import { LocationPin } from '@/components/glyphs/location-pin';
+import { Magnifier } from '@/components/ui/icons/glyphs/magnifier';
+import { MoneyBills2 } from '@/components/ui/icons/glyphs/money-bills2';
+import { Sparkle3 } from '@/components/ui/icons/glyphs/sparkle3';
+import { Users2 } from '@/components/ui/icons/glyphs/users2';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Caption, Eyebrow, Heading } from '@/components/ui/typography';
 import { cityLabel } from '@/lib/geo/cities';
@@ -117,8 +117,8 @@ export async function PlayersSection() {
   const t = await getTranslations('landing.players');
   const features: Array<{ key: 'search' | 'instant' | 'payAtClub' | 'team'; icon: Icon }> = [
     { key: 'search', icon: Magnifier },
-    { key: 'instant', icon: BoltFill },
-    { key: 'payAtClub', icon: MoneyBill },
+    { key: 'instant', icon: Bolt },
+    { key: 'payAtClub', icon: MoneyBills2 },
     { key: 'team', icon: Users2 },
   ];
   return (
@@ -225,7 +225,7 @@ export async function PilotClubsSection({ clubs }: { clubs: PilotClub[] }) {
 export async function ForClubsSection({ privacyHref }: { privacyHref: string | null }) {
   const t = await getTranslations('landing.clubs');
   const benefits: Array<{ key: 'diary' | 'free' | 'payAtClub' | 'onboarding'; icon: Icon }> = [
-    { key: 'diary', icon: CalendarDays },
+    { key: 'diary', icon: Calendar6 },
     { key: 'free', icon: Gift },
     { key: 'payAtClub', icon: CircleCheck },
     { key: 'onboarding', icon: Sparkle3 },
