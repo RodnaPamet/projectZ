@@ -109,6 +109,7 @@ export default async function ProfilePage({
         coachHref={
           mine.accountKind === 'COACH' && readModules().coaches ? COACH_PROFILE_HREF : null
         }
+        ranking={readModules().ranking}
         initialTab={tab}
         initialSport={asked}
         seed={toMyStatsDto(stats, userId)}

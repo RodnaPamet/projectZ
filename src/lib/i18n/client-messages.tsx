@@ -69,6 +69,7 @@ export const CLIENT_NAMESPACES = {
     'notice.form',
     'phone.required',
     'profile',
+    'rankings',
     'results',
     'sports',
     'stats',

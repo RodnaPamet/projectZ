@@ -70,6 +70,14 @@ export function profileCrumbs(t: NavT): BreadcrumbItem[] {
   return [{ label: t('profile'), href: PROFILE_HREF }];
 }
 
+/**
+ * Профил, then a sport's national ranking (#795): the stats home links to it
+ * from the player's place, so Профил is the way there. Its title the leaf.
+ */
+export function rankingCrumbs(t: NavT, page?: string | null): BreadcrumbItem[] {
+  return [...profileCrumbs(t), ...leaf(page)];
+}
+
 /** Профил, then «Настройки» (#690): the account's settings, behind the stats home's gear. */
 export function profileSettingsCrumbs(t: NavT): BreadcrumbItem[] {
   return [...profileCrumbs(t), { label: t('profileSettings'), href: PROFILE_SETTINGS_HREF }];

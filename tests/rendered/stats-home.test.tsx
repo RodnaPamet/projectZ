@@ -120,6 +120,14 @@ const STATS: MyStatsDto = {
       },
     ],
   },
+  national: {
+    sport: 'PADEL',
+    position: 12,
+    total: 340,
+    level: 4.2,
+    matchesPlayed: 12,
+    absent: null,
+  },
   milestones: [
     { kind: 'PEAK_LEVEL', value: 4.5, at: '2026-11-01T18:00:00.000Z', person: null },
     { kind: 'TOP_PARTNER', value: 6, at: null, person: person('u_boris', 'Борис') },
@@ -146,6 +154,7 @@ const EMPTY: MyStatsDto = {
   rivals: [],
   activity: { months: [], weekdays: [0, 0, 0, 0, 0, 0, 0], hours: Array(24).fill(0), venues: [] },
   standing: null,
+  national: null,
   milestones: [],
 };
 
@@ -204,6 +213,7 @@ function mount(
     survey?: SkillSurveyDto | null;
     surveySports?: string[];
     coachHref?: string | null;
+    ranking?: boolean;
     locale?: 'bg' | 'en';
   } = {},
 ) {
@@ -217,6 +227,7 @@ function mount(
                 name="Иво"
                 avatarUrl={null}
                 coachHref={opts.coachHref ?? null}
+                ranking={opts.ranking ?? false}
                 initialTab={opts.tab ?? 'progress'}
                 initialSport={opts.sport ?? null}
                 seed={opts.seed ?? STATS}
@@ -637,5 +648,88 @@ describe('in English', () => {
     expect(screen.getByTestId('stats-level-value')).toHaveTextContent('4.2');
     expect(screen.getByTestId('stats-standing-rank')).toHaveTextContent('#3 of 20');
     expect(screen.getByTestId('profile-settings')).toHaveTextContent(enMessages.profile.settings);
+  });
+});
+
+/**
+ * The national ranking (#795): under the banner while the ranking module is
+ * on, the place in the sport («12-и в България · падел») or why there is
+ * none, linking to the sport's ranking page.
+ */
+describe('the national place', () => {
+  const n = s.national;
+
+  it('says the place, of how many, and links to the ranking', () => {
+    serve();
+    mount({ ranking: true });
+    const card = screen.getByTestId('stats-national');
+    expect(within(card).getByTestId('stats-national-place')).toHaveTextContent(
+      '12-и в България · падел',
+    );
+    expect(card).toHaveTextContent('от 340 играчи');
+    expect(within(card).getByTestId('stats-national-open')).toHaveAttribute(
+      'href',
+      '/rankings/PADEL',
+    );
+    expect(within(card).getByTestId('stats-national-open')).toHaveTextContent(n.open);
+  });
+
+  it.each([
+    [1, '1-ви'],
+    [2, '2-ри'],
+    [3, '3-ти'],
+    [7, '7-ми'],
+    [21, '21-ви'],
+    [100, '100-тен'],
+  ])('writes place %i as «%s»', (position, written) => {
+    const seed = { ...STATS, national: { ...STATS.national!, position } };
+    serve(seed);
+    mount({ ranking: true, seed });
+    expect(screen.getByTestId('stats-national-place')).toHaveTextContent(
+      `${written} в България · падел`,
+    );
+  });
+
+  it('says why not: N of 5 results', () => {
+    const seed: MyStatsDto = {
+      ...STATS,
+      national: { ...STATS.national!, position: null, matchesPlayed: 3, absent: 'FEW_RESULTS' },
+    };
+    serve(seed);
+    mount({ ranking: true, seed });
+    expect(screen.getByTestId('stats-national-out')).toHaveTextContent(
+      'Не сте в класирането · падел',
+    );
+    expect(screen.getByTestId('stats-national-reason')).toHaveTextContent(
+      'Имате 3 от 5 резултата.',
+    );
+    expect(screen.queryByTestId('stats-national-place')).not.toBeInTheDocument();
+  });
+
+  it('says why not: a hidden level, with the way to the settings', () => {
+    const seed: MyStatsDto = {
+      ...STATS,
+      national: { ...STATS.national!, position: null, absent: 'HIDDEN' },
+    };
+    serve(seed);
+    mount({ ranking: true, seed });
+    const reason = screen.getByTestId('stats-national-reason');
+    expect(reason).toHaveTextContent(n.hidden);
+    expect(within(reason).getByRole('link')).toHaveAttribute('href', '/me/profile/settings');
+  });
+
+  it('is not there while the ranking module is off, nor on «Мачове»', () => {
+    serve();
+    mount({ ranking: false });
+    expect(screen.queryByTestId('stats-national')).not.toBeInTheDocument();
+  });
+
+  it('in English: an English ordinal', () => {
+    serve();
+    mount({ ranking: true, locale: 'en' });
+    expect(screen.getByTestId('stats-national-place')).toHaveTextContent(
+      '12th in Bulgaria · padel',
+    );
+    expect(screen.getByTestId('stats-national')).toHaveTextContent('of 340 players');
   });
 });

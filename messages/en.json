@@ -5167,6 +5167,16 @@
       "away": "Play a match with a result to get back into the standing.",
       "below": "Outside the club’s top {max}."
     },
+    "national": {
+      "label": "Ranking in Bulgaria",
+      "place": "{position, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}{suffix, select, other {}} in Bulgaria · {sport}",
+      "of": "of {total, plural, one {# player} other {# players}}",
+      "out": "Not in the ranking · {sport}",
+      "hidden": "Your level is hidden. You can show it in settings.",
+      "few": "You have {count} of {needed} results.",
+      "notPlaying": "The ranking is for players only.",
+      "open": "See the ranking"
+    },
     "sets": {
       "title": "Sets and games",
       "sets": "Sets",
@@ -5236,6 +5246,22 @@
       "started": "Your level already moves on match results. The questionnaire can’t change it.",
       "retry": "Try again"
     }
+  },
+  "rankings": {
+    "metaTitle": "Ranking · {sport}",
+    "title": "Ranking in Bulgaria",
+    "subtitle": "Players with a visible level and at least {count} results.",
+    "total": "{count, plural, one {# player} other {# players}}",
+    "signIn": "Signed-in players see the ranking.",
+    "signInButton": "Sign in",
+    "empty": "No ranked players yet.",
+    "unnamed": "Player",
+    "you": "You",
+    "matches": "{count, plural, one {# match} other {# matches}}",
+    "loadMore": "More",
+    "loadMoreFailed": "Could not load. Try again.",
+    "failed": "The ranking did not load.",
+    "hint": "The level moves with every confirmed result. On an equal level, the player with more matches comes first."
   },
   "amenities": {
     "PARKING": "Parking",
