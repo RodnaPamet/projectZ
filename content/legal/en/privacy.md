@@ -56,6 +56,14 @@ The club's details, who works there and in which role, the email addresses of in
 
 If a club writes to us through the form on the home page, we keep the person's name, the club's name, the phone number or email address, the message and the form's language. We do not keep the IP address. Each enquiry is also emailed to us through Resend, and a copy of that email stays in our email queue.
 
+### Reporting illegal content
+
+Anyone, with or without an account, can send us a notice of illegal content through [the notice form](/report). We keep the content's address, its kind, your explanation, your name and email address, your confirmation that you are writing in good faith, and the form's language. The notice is not linked to an account, even if you are signed in. For child sexual abuse material, the name and email address are optional.
+
+We do not keep the IP address. To stop notices that come too often, we use only a protected fingerprint of it. We do the same with the email address, so that we do not send too many emails to one address.
+
+If you left an email address, we will send you a confirmation with the notice's reference, and later the decision. These emails repeat nothing you wrote.
+
 ### Devices and notifications
 
 - **A phone with the app.** We keep the key Apple uses to deliver notifications to it, the device's name and its system version.
@@ -76,6 +84,7 @@ If a club writes to us through the form on the home page, we keep the person's n
 - **Clubs:** tags, no-shows, credit, bookings their staff make in your name, and staff invitations.
 - **Other players:** when they add you to a booking, game or tournament, record a result with you, file a report, or write a review of a coach.
 - **Coaches:** the lessons you were on.
+- **People who send a notice of illegal content:** the address of content you posted, and why they think it is illegal. They may have no account.
 
 ## 4. Which data is required
 
@@ -112,7 +121,10 @@ We process your data under Regulation (EU) 2016/679 (the General Data Protection
 - the Google Calendar connection, when you switch it on;
 - your location for finding clubs nearby, when you allow it on your device. We do not keep it.
 
-**Legal obligation** (Article 6(1)(c)): when a law requires us to keep data or hand it to an authority.
+**Legal obligation** (Article 6(1)(c)):
+
+- notices of illegal content: the Digital Services Act requires us to accept them, to confirm that we received them, and to say what we decided (Article 16 of Regulation (EU) 2022/2065);
+- when a law requires us to keep data or hand it to an authority.
 
 You can withdraw your consent at any time. This does not affect processing before the withdrawal.
 
@@ -146,7 +158,7 @@ If you disagree with such a decision, write to us. A person from our team will l
 - **A coach** you have a lesson with sees your name, your level and your rating (unless you have hidden it). They see your phone number only for an upcoming lesson.
 - **A review of a coach** is shown with a shortened name, for example "Ivan P.".
 - **A coach's certificate** is hidden. Neither clubs, nor players, nor the coach after uploading it can see it. Only the people at playerz.bg who approve coaches can open it, and every opening is recorded.
-- **Our team.** In-app access is granted personally to one person, for a limited time (up to 90 days), and every action is recorded. If someone reports a message, the moderator sees that message and the last 20 messages of the conversation. They do not see who filed the report. The platform's operator also has direct access to the server and the database, to maintain them. They use it only when needed, but this access is not recorded in the app.
+- **Our team.** In-app access is granted personally to one person, for a limited time (up to 90 days), and every action is recorded. If someone reports a message, the moderator sees that message and the last 20 messages of the conversation. They do not see who filed the report. For a notice of illegal content, the moderator sees all of it, including the sender's name and email address. We do not tell the author of the content who sent the notice. The platform's operator also has direct access to the server and the database, to maintain them. They use it only when needed, but this access is not recorded in the app.
 - **Public authorities**, when the law requires it.
 
 ## 7. Providers who process data on our behalf (processors)
@@ -240,7 +252,8 @@ We do not send your coordinates. Distances to clubs can, however, show roughly w
   - changes made by the club;
   - open games;
   - new messages;
-  - the lessons you teach (if you are a coach).
+  - the lessons you teach (if you are a coach);
+  - a notice of illegal content you sent: the confirmation and the decision.
 
   The email about a message shows only who is writing to you, not the text. We send it no sooner than 10 minutes after the message, and at most once an hour per conversation. The email itself also has an unsubscribe link.
 
@@ -257,7 +270,7 @@ We do not send your coordinates. Distances to clubs can, however, show roughly w
 ## 12. How we protect the data
 
 - Your confirmed phone number, messages and the keys for signing in with a second factor are encrypted (AES-256-GCM) before they are written to the database. Coach certificates and the Google Calendar key are also kept encrypted.
-- A name and phone number that club staff type in for a booking, and the phone number and email address from the "For clubs" form, are not encrypted. Database access rules protect them.
+- A name and phone number that club staff type in for a booking, and the phone number and email address from the "For clubs" form, are not encrypted. Nor are the name and email address on a notice of illegal content. Database access rules protect them.
 - The email and phone fingerprints cannot be read back. But we can recognise the same email address or number if it is used again.
 - We remove the location and other metadata from uploaded photos. A coach's certificate is kept as it was sent: encrypted, but with its metadata.
 - The servers, the database and the backups are in the EU.
@@ -272,6 +285,7 @@ We do not send your coordinates. Distances to clubs can, however, show roughly w
 - **Credit movements at a club:** while you have a balance, we keep all of them. Once the balance is zero and the last movement is over 5 years old, we anonymise them: the amounts stay for the club's reports, but they are no longer linked to you.
 - **Team sign-in attempts with a second factor:** 1 year.
 - **Moderation records** (reports, cases and decisions): 5 years.
+- **Notices of illegal content:** the sender's name and email address are deleted 6 months after the decision. The notice itself is a moderation record. We keep it for 5 years after the decision, together with the confirmation and decision emails. The fingerprint of the IP address stays in the server's memory for 1 hour, and that of the email address for 1 day.
 - **No-shows after deletion:** up to 90 days from each no-show (see section 14).
 - **Accepted texts after an account is deleted:** 5 years.
 - **A coach's certificate:** while you are an active coach. It is deleted when we stop your coach profile or you delete your account. If a coach profile is a draft or was declined and has not changed for 30 days, the certificate is deleted.
@@ -312,7 +326,8 @@ You can delete your account yourself, at any time, under Profile → Deleting yo
 - **Match and tournament results** stay, without your name.
 - **Some notifications and emails** that name you and were already sent to other people (for example "New message from Ivan") stay in their accounts. But we do delete from other people's accounts the notices that you joined or left a booking, that you added or removed someone, and your requests to join games.
 - **Team sign-in attempts with a second factor** stay recorded, but without the IP address and the device.
-- **Moderation records** stay, but without your name as the person who filed a report.
+- **Moderation records** stay, but without your name as the person who filed a report in the app.
+- **A notice of illegal content** sent through the form is not linked to your account. So the name and email address on it stay until 6 months after the decision, as for any sender (see section 13).
 - **Enquiries from the "For clubs" form** are deleted on request.
 
 Once Facebook sign-in is offered: if you signed in with Facebook, you can also remove playerz.bg's access in your Facebook settings. That does not delete your playerz.bg account.
@@ -341,7 +356,8 @@ Download it under Profile → Privacy → "Download my data". You get one file, 
 
 - your sign-in credentials;
 - other people's contact details;
-- the content you reported, and who wrote it.
+- the content you reported, and who wrote it;
+- notices of illegal content sent through the form, because they are not linked to your account. For a copy of them, write to us with the notice's reference.
 
 Each kind of record in the file holds 10,000 rows at most. If you have more, write to us.
 
