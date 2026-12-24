@@ -11208,7 +11208,7 @@
             }
           },
           "409": {
-            "description": "`GAME_CLOSED`, `GAME_FULL`, `OPEN_PLAY_CUTOFF_PASSED`, `ALREADY_PLAYING`, or `ASK_DECLINED` (the booker declined or removed the caller).",
+            "description": "`GAME_CLOSED`, `GAME_FULL`, `OPEN_PLAY_CUTOFF_PASSED`, `ALREADY_PLAYING`, `ASK_DECLINED` (the booker declined or removed the caller), `SIDE_FULL` (the half asked for has no room), `NO_SIDES` (a side on a game with none) or `SLOT_OTHER_SIDE` (a position and the other half).",
             "content": {
               "application/json": {
                 "schema": {
@@ -17936,7 +17936,12 @@
         "summary": "Which modules are switched on, and whether the assistant is open to the caller",
         "tags": ["Config"],
         "description": "**Public: no sign-in.** The product modules switched on in this deployment (#621). A module's routes answer whether it is on or not; the web hides one that is off, and a native client should too. Read it at launch and when the app returns to the foreground: a switch changes only on a restart, and the answer is not cached.\n\n**The bearer is optional, and it decides `assistant`** (#708): whether THIS caller may ask «Асистент», the same check POST /assistant/stream makes before it opens. A call without a bearer, or with a dead one, reads as signed out and always answers `false`, never 401. So a client must send its token to learn the real value; only then may it stop probing GET /me/assistant-memory (the phone: playerz-ios#151). Per caller, so the answer stays `private, no-store`. If the flag cannot be decided (a database fault), it is answered `false` and `modules` still comes back: this call does not fail because of the flag.",
-        "security": [{}, { "bearerAuth": [] }],
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "The switches.",
@@ -22383,6 +22388,136 @@
           },
           "500": {
             "description": "`INTERNAL`. The message is generic; the detail is in the server log under `x-request-id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{id}/side": {
+      "put": {
+        "operationId": "moveGameSide",
+        "summary": "Switch sides, or move a player",
+        "description": "A game with sides (#796, owner 2026-12-23). Without `participantId` the caller switches their own half (the booker too); with it, the booker moves that player to balance the teams. The half must have room, for the booker as for anybody. With `swapWith` (the booker only) the player and the one named swap halves, whatever the room, so a full game can still be balanced. On a football booking with a lineup (#750) the pitch moves too: a player moved stands on the first free position of their new half (none free: `SIDE_FULL`), two swapped take each other's. Until the start. Answers the game as `GET /games/{id}` does; every side shown is then stored. Rate limited per person: 30 moves in 10 minutes.",
+        "tags": ["Games"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Game id, as `OpenGame.id`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveSideRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The game, with the halves as they are now. Moving to the half a player is on already changes nothing and answers the same.",
+            "headers": {
+              "X-API-Version": {
+                "description": "Contract version marker. Stamped on every v1 response, success included.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "x-request-id": {
+                "description": "Correlation id; matches `error.requestId` on failures and the id in the server logs.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenGameEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`VALIDATION_ERROR`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` — no token, or a token whose session has been revoked or superseded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`NOT_BOOKER` — only the booker moves somebody else.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`GAME_NOT_FOUND` — no such game, or the caller is not on it; `PLAYER_NOT_FOUND` — no such place on it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`SIDE_FULL` — that half has no room (or, on a lineup, no free position); `NO_SIDES` — the game is not played in two halves; `NOT_ON_SIDE` — the player named in `swapWith` is not on `side`; `BOOKING_PLAYERS_CLOSED` — it has started, ended or been cancelled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED` — 30 moves in 10 minutes.",
             "content": {
               "application/json": {
                 "schema": {
@@ -29014,6 +29149,19 @@
             "type": "string",
             "format": "date-time",
             "description": "Asking to join closes then, and an unanswered request lapses: an hour before the start (owner 2026-12-09). Optional for clients: a server before 2026-12-09 does not send it (use `cutoffAt`)."
+          },
+          "sides": {
+            "type": ["object", "null"],
+            "description": "The two halves (#796), for a game of a sport played in teams or pairs (the registry's `perSide` above one) for four players or more; null for a singles or a sport with no sides. Counts only, so anybody sees them: the ask offers a half with room. A half holds half the game, rounded up, so a game of 5 ends 3 and 2 either way round: with 2 on each half, each has `free` 1 and `open` 1, and the game `spotsLeft` 1, which goes to either half. Absent from an older server.",
+            "required": ["A", "B"],
+            "properties": {
+              "A": {
+                "$ref": "#/components/schemas/OpenGameHalf"
+              },
+              "B": {
+                "$ref": "#/components/schemas/OpenGameHalf"
+              }
+            }
           }
         }
       },
@@ -29212,6 +29360,10 @@
               },
               "note": {
                 "type": ["string", "null"]
+              },
+              "hasSides": {
+                "type": "boolean",
+                "description": "Played in two halves (#796): `GET /games/{id}` has them (`sides`, `players[].side`). Absent from an older server."
               }
             }
           },
@@ -29348,6 +29500,17 @@
           "slotId": {
             "type": ["string", "null"],
             "description": "On a football game: the free position tapped (`LineupMarker.slotId`, #750). 409 `LINEUP_SLOT_UNAVAILABLE` once it is taken."
+          },
+          "side": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GameSide"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "On a game with sides (#796): the half asked for. It must have room now (409 `SIDE_FULL`); a game without sides takes none (409 `NO_SIDES`); with a `slotId`, it must be that position's half (409 `SLOT_OTHER_SIDE`). Left out, the player goes to the half of the position asked for, else the one with more room, when accepted, so an older build keeps working. If the half filled meanwhile, accepting puts them on the other one (and not on a position of the full half). Asking again while the request waits, with another half, changes the half asked for on the same checks (200); without one, the request keeps its half."
           }
         }
       },
@@ -31518,6 +31681,16 @@
           "pointsTotal": {
             "type": ["integer", "null"],
             "description": "An Americano or Mexicano match (#590, 56): the points it is played to. Its score is one pair adding up to them, a draw allowed; it moves no ratings (43)."
+          },
+          "startSides": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ResultPlayer"
+              }
+            },
+            "description": "The halves the players were on in the open game (#796), side A first, while there is a result to report: the form starts its teams from them and the reporter can still change them. Null for a booking with no game with sides, or a tournament match (`fixedSides`). Absent from an older server."
           }
         }
       },
@@ -31789,6 +31962,16 @@
             "items": {
               "$ref": "#/components/schemas/ResultPlayer"
             }
+          },
+          "startSides": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ResultPlayer"
+              }
+            },
+            "description": "The halves the players were on in the open game (#796), side A first, while the club may enter the result: the club's form starts its teams from them, and can still change them. Null for a booking with no game with sides, or a tournament match. Absent from an older server."
           }
         }
       },
@@ -33300,6 +33483,21 @@
           "isYou": {
             "type": "boolean",
             "description": "The viewer themselves, so their seat can say «Вие»."
+          },
+          "side": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GameSide"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Their half on a game with sides (#796); null (or absent, from an older server) on a game with none."
+          },
+          "participantId": {
+            "type": ["string", "null"],
+            "description": "Their place on the booking, what the booker moves them by (`PUT /games/{id}/side`). Null for the booker. Not a user id."
           }
         }
       },
@@ -36365,6 +36563,54 @@
           "nextCursor": {
             "type": ["string", "null"],
             "description": "The last place on this page; null at the end."
+          }
+        }
+      },
+      "GameSide": {
+        "type": "string",
+        "title": "GameSide",
+        "enum": ["A", "B"],
+        "description": "A half of a game with sides (#796): `A` or `B`, «Отбор А» and «Отбор Б», the lineup's halves (#750)."
+      },
+      "OpenGameHalf": {
+        "type": "object",
+        "title": "OpenGameHalf",
+        "description": "One half of a game with sides (#796).",
+        "required": ["taken", "free", "open"],
+        "properties": {
+          "taken": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Players on it now, the booker included when theirs."
+          },
+          "free": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many more it holds: half the game rounded up, less `taken`. The room a player switching to it needs."
+          },
+          "open": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many more can join on it now: `free`, and no more than the game's `spotsLeft`. The two halves' `open` can add up to more than `spotsLeft` in an odd game: the last places go to either half, so show `spotsLeft` as the total."
+          }
+        }
+      },
+      "MoveSideRequest": {
+        "type": "object",
+        "title": "MoveSideRequest",
+        "additionalProperties": false,
+        "required": ["side"],
+        "properties": {
+          "side": {
+            "$ref": "#/components/schemas/GameSide"
+          },
+          "participantId": {
+            "type": ["string", "null"],
+            "description": "`OpenGamePlayer.participantId` of the player to move: only the booker moves somebody else. Left out: the caller themselves (the booker included)."
+          },
+          "swapWith": {
+            "type": ["string", "null"],
+            "description": "A swap, the booker only (403 `NOT_BOOKER`): the `OpenGamePlayer.participantId` of a player on `side`, or null for the booker's own seat (409 `NOT_ON_SIDE` when they are not on it). They go to the other player's half, so neither half's room is asked. Left out: a move."
           }
         }
       }

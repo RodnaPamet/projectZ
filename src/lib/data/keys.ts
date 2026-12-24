@@ -400,6 +400,8 @@ export const V1 = {
     `${BASE}/me/bookings/${seg(bookingId)}/lineup/slots/${seg(slotId)}`,
   /** `POST { note? }`: ask to join an open game (#376). */
   askToJoinGame: (gameId: string) => `${BASE}/games/${seg(gameId)}/requests`,
+  /** `PUT { side, participantId? }`: switch one's half, or the booker moves a player (#796). */
+  gameSide: (gameId: string) => `${BASE}/games/${seg(gameId)}/side`,
   /** `DELETE`: withdraw one's request, or leave the game it put one in (#376). */
   withdrawGameRequest: (requestId: string) => `${BASE}/me/game-requests/${seg(requestId)}`,
   /** Report the public note on a game to the moderators (#526). */
@@ -559,6 +561,13 @@ function inboxBase(side: InboxSide): string {
 export function keysUnder(prefix: string): (key: unknown) => boolean {
   return (key) => typeof key === 'string' && key.startsWith(prefix);
 }
+
+/**
+ * Every read of one game (its card, its lineup, `KEYS.game`,
+ * `KEYS.gameLineup`), not the listing: what a change of who plays, or of the
+ * game, refreshes on a booking's page (#796: the game's halves).
+ */
+export const isGameRead = keysUnder(`${BASE}/games/`);
 
 /** Every plain key that reads one club's data. */
 export const clubKeys = (slug: string) => keysUnder(`${BASE}/t/${seg(slug)}/`);

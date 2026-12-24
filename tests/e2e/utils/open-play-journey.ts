@@ -17,11 +17,16 @@ import type { PlayedClub } from './seed-my-bookings';
  *      is a request the booker answers (owner decision 2026-10-13, rule 1).
  *   4. The second player is on the booking, and both are in the game's chat.
  *
+ * The game is a padel game for four, so it has two halves (#796): the asker
+ * picks one (the one with more room comes picked), the booker sees them on it
+ * once accepted, and the player switches to the other half from the booking.
+ *
  * Needs MODULE_OPEN_PLAY=1 on the server: without it a booking's page has no
  * open-play section at all. playwright.config.ts sets it, as production does.
  */
 
 const g = bg.games;
+const myGame = bg.myBookings.game;
 
 /** Screenshot paths, one per step, when a spec wants them. */
 export interface OpenPlayShots {
@@ -55,7 +60,7 @@ export async function openAskAcceptChat(
   },
 ) {
   const { bookingId, club, friend, shots = {} } = opts;
-  const note = 'Търсим още един за двойки.';
+  const note = 'Търсим още трима за двойки.';
   // A phone's page is taller than its screen and the tab bar is fixed, so a
   // full-page capture would draw the bar across the middle.
   const shot = (path: string) => ({ path, fullPage: opts.viewport.width >= 768 });
@@ -67,6 +72,11 @@ export async function openAskAcceptChat(
   await main.getByTestId('booking-game-open').click();
   const dialog = page.getByTestId('open-game-dialog');
   await expect(dialog).toBeVisible();
+  // Three more: a game of four, two a side (#796).
+  await dialog
+    .getByRole('radiogroup', { name: myGame.dialog.spots })
+    .getByRole('radio', { name: '3', exact: true })
+    .click();
   await dialog.getByTestId('open-game-note').fill(note);
   await page.getByTestId('open-game-submit').click();
   await expect(main.getByTestId('booking-game-state')).toBeVisible();
@@ -96,6 +106,9 @@ export async function openAskAcceptChat(
     await card.getByTestId('game-ask').click();
     const ask = other.getByTestId('ask-dialog');
     await expect(ask).toBeVisible();
+    // The halves (#796): the booker is on A, so B has more room and comes picked.
+    await expect(ask.getByTestId('ask-sides')).toBeVisible();
+    await expect(ask.locator('#ask-side-B')).toHaveAttribute('aria-checked', 'true');
     await ask.getByTestId('ask-note').fill('Играя от две години, ниво 3.');
     await other.getByTestId('ask-submit').click();
     await expect(card.getByTestId('game-request-status')).toHaveText(g.status.PENDING);
@@ -111,6 +124,10 @@ export async function openAskAcceptChat(
     await request.getByTestId('booking-game-accept').click();
     await expect(main.getByTestId('booking-players')).toContainText(friend.name);
     await expect(main.getByTestId('booking-game-chat')).toBeVisible();
+    // On the half they asked for (#796).
+    const half = (on: Page, side: 'A' | 'B') =>
+      on.getByRole('main').locator(`[data-testid="game-side"][data-side="${side}"]`);
+    await expect(half(page, 'B')).toContainText(friend.name.split(' ')[0]!);
     if (shots.accepted) await page.screenshot(shot(shots.accepted));
 
     // ── 4. The second player is in the game: «Моите заявки», then the booking ──
@@ -123,6 +140,12 @@ export async function openAskAcceptChat(
     await expect(other).toHaveURL(new RegExp(`/me/bookings/${bookingId}$`));
     await streamed(other);
     await expect(theirs.getByTestId('booking-game-joined')).toBeVisible();
+
+    // «Смени страната» (#796): B to A, where there is room beside the booker.
+    await expect(half(other, 'B').locator('[data-you]')).toBeVisible();
+    await theirs.getByTestId('game-side-switch').click();
+    await expect(half(other, 'A').locator('[data-you]')).toBeVisible();
+    await expect(half(other, 'B').locator('[data-you]')).toHaveCount(0);
 
     // The game's chat: the joiner writes, the booker reads it.
     await theirs.getByTestId('booking-game-chat').click();

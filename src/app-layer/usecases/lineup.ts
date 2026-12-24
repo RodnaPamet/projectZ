@@ -10,12 +10,13 @@ import {
   type LockedBooking,
 } from '@/app-layer/usecases/booking-players';
 import { sendMessage } from '@/app-layer/usecases/messaging';
+import { readSides, recordSides } from '@/app-layer/usecases/open-play-sides';
 import { blockedEitherWay } from '@/app-layer/usecases/messaging-directory';
 import { getTeam } from '@/app-layer/usecases/teams';
 import { runAsSuperuser, runInTenantContext } from '@/lib/db/rls-middleware';
 import { translateFor } from '@/lib/i18n/server-messages';
 import { avatarUrlOf } from '@/lib/media/avatar-url';
-import { reconcile, type OccupantKind } from '@/lib/open-play/reconcile';
+import type { OccupantKind } from '@/lib/open-play/reconcile';
 import {
   FOOTBALL_FORMATS,
   FORMATIONS,
@@ -51,6 +52,12 @@ import {
  *   3. what is left is «?»: a position still wanted. In Игри a player taps
  *      one and asks for it (`slotId` on the request); accepting puts them
  *      there when it is still free.
+ *
+ * In an open game with sides (#796) the pitch and the game's halves are one
+ * reading (`readSides`, `@/lib/open-play/sides`): a position the host gives
+ * somebody is that half's, and everybody else fills the free positions of
+ * their own half first. Every lineup write then writes the halves it shows
+ * (`recordSides`), so a team on the pitch is the team in the game.
  *
  * ═══ WHO SEES WHAT ═══
  *
@@ -234,8 +241,6 @@ async function buildView(
     select: {
       bookedByUserId: true,
       resource: { select: { capacity: true, sport: true } },
-      participants: { select: { userId: true, position: true }, orderBy: { position: 'asc' } },
-      gameInvitations: { where: { status: 'PENDING' }, select: { inviteeId: true } },
       lineup: {
         select: {
           format: true,
@@ -270,12 +275,8 @@ async function buildView(
   const l = b.lineup;
   const format = l.format as FootballFormat;
   const at = geometry(format, l.formationA, l.formationB);
-  const present = [
-    ...(b.bookedByUserId ? [b.bookedByUserId] : []),
-    ...b.participants.flatMap((p) => (p.userId ? [p.userId] : [])),
-  ];
-  const invited = b.gameInvitations.map((i) => i.inviteeId);
-  const who2 = reconcile(l.slots, present, invited);
+  // Who stands where: the same reading as the game's halves (#796).
+  const who2 = (await readSides(tx, tenantId, bookingId))?.lineup?.drawn ?? new Map();
 
   const ids = [...new Set([...who2.values()].flatMap((o) => (o.userId ? [o.userId] : [])))];
   // guardrail-allow: cross-tenant — the public name and picture of the people
@@ -380,7 +381,9 @@ export async function saveBookingLineup(input: {
         formationB: true,
         kitA: true,
         kitB: true,
-        slots: { select: { side: true, index: true, userId: true, number: true, captain: true } },
+        slots: {
+          select: { id: true, side: true, index: true, userId: true, number: true, captain: true },
+        },
       },
     });
     const fA = formationOf(input.format, input.formationA ?? prior?.formationA);
@@ -393,18 +396,11 @@ export async function saveBookingLineup(input: {
       ? geometry(prior.format as FootballFormat, prior.formationA, prior.formationB)
       : null;
     // What the old lineup SHOWED: an auto-placed booker stands in goal as
-    // surely as an assigned one, with the number and mark on that place.
-    const present = [
-      ...(b.bookedByUserId ? [b.bookedByUserId] : []),
-      ...b.participants.flatMap((p) => (p.userId ? [p.userId] : [])),
-    ];
-    const shown = reconcile(
-      (prior?.slots ?? []).map((s, i) => ({ ...s, id: `old${i}` })),
-      present,
-      b.held.map((h) => h.userId),
-    );
+    // surely as an assigned one, with the number and mark on that place. The
+    // same reading as the game's halves (#796), so nobody changes team.
+    const shown = prior ? ((await readSides(tx, tenantId, b.id))?.lineup?.drawn ?? null) : null;
     const kept = (prior?.slots ?? []).flatMap((s, i) => {
-      const userId = shown.get(`old${i}`)?.userId ?? null;
+      const userId = shown?.get(s.id)?.userId ?? null;
       if (!userId && s.number === null && !s.captain) return [];
       return [{ ...s, userId, code: oldAt?.(s.side, s.index)?.code ?? null, key: i }];
     });
@@ -468,6 +464,8 @@ export async function saveBookingLineup(input: {
     await tx.lineupSlot.createMany({
       data: rows.map((r) => ({ ...r, tenantId, lineupId: lineup.id })),
     });
+    // The halves the new lineup shows are the game's (#796).
+    await recordSides(tx, b);
   });
   const view = await readBookingLineup({ userId: input.userId, bookingId: input.bookingId });
   if (!view) throw new BookingNotFoundForPlayersError();
@@ -542,6 +540,8 @@ export async function setLineupSlot(input: {
       }
       await tx.lineupSlot.update({ where: { id: slot.id }, data: { captain: input.captain } });
     }
+    // Somebody put on the other half's position is on that team now (#796).
+    await recordSides(tx, b);
   });
   const view = await readBookingLineup({ userId: input.userId, bookingId: input.bookingId });
   if (!view) throw new BookingNotFoundForPlayersError();
@@ -639,6 +639,8 @@ export async function lineupFromTeam(input: {
         data: { userId: p.userId, number: p.number, captain: p.captain },
       });
     }
+    // The team's people are on side A of the game too (#796).
+    await recordSides(tx, b);
     return team.players
       .filter((p) => p.userId !== null && !here.has(p.userId))
       .map((p) => ({ userId: p.userId!, name: p.name }));

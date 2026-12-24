@@ -11,9 +11,11 @@ import { Label } from '@/components/ui/label';
 import { Modal } from '@/components/ui/modal';
 import { Caption } from '@/components/ui/typography';
 import { Textarea } from '@/components/ui/textarea';
+import { ToggleGroup } from '@/components/ui/toggle-group';
 import { V1 } from '@/lib/data/keys';
 import { useV1Mutation } from '@/lib/data/use-v1-mutation';
 import { OPEN_PLAY_NOTE_MAX } from '@/lib/open-play/limits';
+import { GAME_SIDES, type GameSide } from '@/lib/open-play/sides';
 
 import { openPlayErrorKey, type OpenPlayErrorKey } from './game-copy';
 
@@ -22,6 +24,11 @@ import { openPlayErrorKey, type OpenPlayErrorKey } from './game-copy';
  * decides, that payment is at the club, and an optional note to the booker.
  * Every join is a request (owner decision 2026-10-13), so there is no "join"
  * here, only "ask".
+ *
+ * On a game with sides (#796) the player picks a half, either one with room,
+ * the one with more room picked first; a full half cannot be picked. A
+ * football ask for a lineup position (#750) is for that position's half, so
+ * it asks nothing more.
  */
 export function AskDialog({
   game,
@@ -47,12 +54,18 @@ export function AskDialog({
   const [note, setNote] = useState('');
   const now = useNow({ updateInterval: 60_000 });
   const [error, setError] = useState<OpenPlayErrorKey | null>(null);
+  const tSides = useTranslations('games.sides');
+  const sides = slot ? null : game.sides;
+  const [side, setSide] = useState<GameSide | null>(() =>
+    sides ? (sides.B.open > sides.A.open ? 'B' : sides.A.open > 0 ? 'A' : null) : null,
+  );
 
   const ask = useV1Mutation<{ note: string }, OpenGameDto>({
     url: () => V1.askToJoinGame(game.id),
     body: ({ note: n }) => ({
       ...(n ? { note: n } : {}),
       ...(slot ? { slotId: slot.slotId } : {}),
+      ...(sides && side ? { side } : {}),
     }),
   });
 
@@ -91,6 +104,31 @@ export function AskDialog({
                 position: tLineup(`position.long.${slot.code}` as never),
               })}
             </InlineNotice>
+          ) : null}
+          {sides ? (
+            <div className="gap-tight grid" data-testid="ask-sides">
+              <Label id={`${ids}-side`}>{tSides('pick')}</Label>
+              <ToggleGroup
+                ariaLabel={tSides('pick')}
+                selected={side}
+                selectAction={(v) => setSide(v as GameSide)}
+                options={GAME_SIDES.map((s) => {
+                  const letter = tSides(s === 'A' ? 'letterA' : 'letterB');
+                  // What joining can take: the half's room, within the game's.
+                  const free = sides[s].open;
+                  return {
+                    value: s,
+                    id: `ask-side-${s}`,
+                    disabled: free <= 0,
+                    label:
+                      free > 0
+                        ? tSides('pickOption', { letter, count: free })
+                        : tSides('pickFull', { letter }),
+                  };
+                })}
+              />
+              <Caption>{tSides('pickHint')}</Caption>
+            </div>
           ) : null}
           <div className="gap-tight grid">
             <Label htmlFor={`${ids}-note`}>{t('noteLabel')}</Label>

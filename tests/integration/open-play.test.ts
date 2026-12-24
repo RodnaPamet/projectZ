@@ -226,7 +226,16 @@ describe('open play (#376)', () => {
       expect((await card(null)).players).toBeNull();
       expect((await card(other)).players).toBeNull();
       expect((await card(booker)).players).toEqual([
-        { firstName: 'Иван', avatarUrl: null, level: null, isBooker: true, isYou: true },
+        {
+          firstName: 'Иван',
+          avatarUrl: null,
+          level: null,
+          isBooker: true,
+          isYou: true,
+          // A game of three (#796): no sides.
+          side: null,
+          participantId: null,
+        },
       ]);
 
       // Asking shows who is on it; still only the booker.

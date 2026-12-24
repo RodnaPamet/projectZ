@@ -18,7 +18,7 @@ import { InlineNotice } from '@/components/ui/inline-notice';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Caption, Heading } from '@/components/ui/typography';
 import { useLevelLabel } from '@/components/profile/use-level-label';
-import { KEYS, keysUnder, V1 } from '@/lib/data/keys';
+import { isGameRead, KEYS, V1 } from '@/lib/data/keys';
 import { useV1Mutation } from '@/lib/data/use-v1-mutation';
 import { useV1SWR } from '@/lib/data/use-v1-swr';
 import { conversationPath } from '@/lib/messaging/paths';
@@ -52,16 +52,18 @@ export function BookingGame({ bookingId, seed }: { bookingId: string; seed: Book
   const key = KEYS.meBookingGame(bookingId);
   const { data, mutate } = useV1SWR<BookingGameDto>(key, { fallbackData: seed });
   const view = data ?? seed;
-  // Accepting or removing changes who plays: the players card re-reads too.
+  // Accepting or removing changes who plays: the players card re-reads too,
+  // and the game's own card, whose halves (#796, `BookingSides`) gain them.
   const related = bookingPlayerReads(bookingId);
-
   const answer = useV1Mutation<{ id: string; verb: 'accept' | 'decline' }, BookingGameDto>({
     url: ({ id, verb }) => V1.answerGameRequest(bookingId, id, verb),
-    related: { keys: keysUnder(KEYS.meBooking(bookingId)), infinite: related.infinite },
+    related,
   });
+  // Closing changes the game's card too (its spots, so its halves).
   const close = useV1Mutation<void, BookingGameDto>({
     url: () => V1.bookingGame(bookingId),
     method: 'DELETE',
+    related: { keys: isGameRead },
   });
 
   const when = (iso: string) =>

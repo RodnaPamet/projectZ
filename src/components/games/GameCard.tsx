@@ -15,12 +15,13 @@ import { PhoneRequiredNotice } from '@/components/phone/PhoneRequiredNotice';
 import { InlineNotice } from '@/components/ui/inline-notice';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Caption, Heading } from '@/components/ui/typography';
-import { V1 } from '@/lib/data/keys';
+import { KEYS, V1 } from '@/lib/data/keys';
 import { hasLineup } from '@/lib/open-play/formations';
 import { useV1Mutation } from '@/lib/data/use-v1-mutation';
 import type { ReportReason } from '@/lib/messaging/report';
 
 import { openPlayErrorKey, type OpenPlayErrorKey } from './game-copy';
+import { GameSides } from './GameSides';
 import { useLevelWish } from './use-level-wish';
 
 const AskDialog = dynamic(() => import('./AskDialog').then((m) => m.AskDialog));
@@ -54,7 +55,8 @@ const MAY_ASK_AGAIN: ReadonlySet<OpenGameRequestStatusDto> = new Set([
  * One open game (#376), as Игри, the venue page and «Моите заявки» show it:
  * sport, time at the venue, where, how many more players, the booker's level
  * wish and note, and the one thing the viewer can do — ask, withdraw, go to
- * their booking, or sign in to ask.
+ * their booking, or sign in to ask. A game with sides (#796) draws its two
+ * halves for the people who see its players (`GameSides`).
  */
 export function GameCard({
   game,
@@ -224,6 +226,13 @@ export function GameCard({
           {t('players', { count: game.playersCount, capacity: game.capacity })}
         </Caption>
       </div>
+
+      <GameSides
+        game={game}
+        onChanged={(updated) => onChanged?.(updated)}
+        // A football game's pitch shows the halves too (#750).
+        related={(k) => k === KEYS.gameLineup(game.id)}
+      />
 
       {error === 'PHONE_REQUIRED' ? (
         <PhoneRequiredNotice />

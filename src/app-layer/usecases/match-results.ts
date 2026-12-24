@@ -1,6 +1,7 @@
 import type { PrismaClient, ResultStatus, SportType } from '@prisma/client';
 
 import { bookingPlayerIds, locate } from '@/app-layer/usecases/booking-players';
+import { bookingSides } from '@/app-layer/usecases/open-play-sides';
 import { recordMatch } from '@/app-layer/usecases/ratings';
 import { matchPlayedFromBooking, tournamentMatchRules } from '@/app-layer/usecases/tournament-draw';
 import { runAsSuperuser, runInTenantContext } from '@/lib/db/rls-middleware';
@@ -146,6 +147,12 @@ export interface BookingResultState {
    * tournament match: the result keeps them, and the form does not ask.
    */
   fixedSides: ResultPlayer[][] | null;
+  /**
+   * The sides the players were on in the open game (#796), for the form to
+   * start its teams from: the reporter can still change them. Null for a
+   * booking with no game with sides, or a tournament match (`fixedSides`).
+   */
+  startSides: ResultPlayer[][] | null;
   /** An Americano or Mexicano match (#590, 56): the points it is played to. */
   pointsTotal: number | null;
 }
@@ -286,6 +293,10 @@ export async function readBookingResult(
   const rules = await runInTenantContext(at.tenantId, (db) =>
     tournamentMatchRules(db, at.tenantId, bookingId),
   );
+  // Only while there is a form to fill: a result already reported keeps its own.
+  const halves = canReport && !rules ? await bookingSides(at.tenantId, bookingId) : null;
+  // Everybody on a half is one of the booking's players, so `player` has them.
+  const startSides = halves ? halves.map((side) => side.map(player)) : null;
   return {
     result,
     canReport,
@@ -294,6 +305,7 @@ export async function readBookingResult(
     format: rules?.points ? 'TOTAL' : format,
     players: b.players.map(player),
     fixedSides: rules ? rules.sides.map((s) => s.map(player)) : null,
+    startSides,
     pointsTotal: rules?.points ?? null,
   };
 }
@@ -528,6 +540,13 @@ export interface ClubBookingResultState {
   players: ResultPlayer[];
   /** A tournament match's sides, set by the draw (#580). */
   fixedSides: ResultPlayer[][] | null;
+  /**
+   * The sides the players were on in the open game (#796), for the club's
+   * form to start its teams from, as the players' form does
+   * (`BookingResultState.startSides`). Null unless the club may enter it,
+   * and for a tournament match.
+   */
+  startSides: ResultPlayer[][] | null;
 }
 
 /**
@@ -554,15 +573,19 @@ export async function readClubBookingResult(
   const rules = await runInTenantContext(tenantId, (db) =>
     tournamentMatchRules(db, tenantId, bookingId),
   );
+  const canEnter =
+    !report &&
+    b.status === 'COMPLETED' &&
+    (format === 'PERIODS' || format === 'TOTAL' || (format === 'ORDER' && b.players.length >= 2));
+  // Everybody on a half is one of the booking's players, so `person` has them.
+  const halves = canEnter && !rules ? await bookingSides(tenantId, bookingId) : null;
   return {
     result,
-    canEnter:
-      !report &&
-      b.status === 'COMPLETED' &&
-      (format === 'PERIODS' || format === 'TOTAL' || (format === 'ORDER' && b.players.length >= 2)),
+    canEnter,
     format,
     players: b.players.map(person),
     fixedSides: rules ? rules.sides.map((side) => side.map(person)) : null,
+    startSides: halves ? halves.map((side) => side.map(person)) : null,
   };
 }
 

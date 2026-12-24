@@ -29,6 +29,7 @@ import { BOOKING_LIST_KEYS, STATUS_TONE } from '../MyBookingsList';
 import { BookingGame } from './BookingGame';
 import { BookingLineup } from './BookingLineup';
 import { BookingResult } from './BookingResult';
+import { BookingSides } from './BookingSides';
 import { BookingPlayers } from './BookingPlayers';
 import { directionsUrl } from './directions';
 
@@ -308,6 +309,8 @@ export function BookingDetail({
       <BookingPlayers booking={b} date={date} time={from} messaging={messaging} />
 
       {game ? <BookingGame bookingId={b.id} seed={game} /> : null}
+      {/* The game's two halves (#796): who plays on which, and moving between them. */}
+      {game ? <BookingSides bookingId={b.id} seed={game} /> : null}
       {/* A football booking's lineup (#750): the booker's, or read-only for the players. */}
       {game ? <BookingLineup bookingId={b.id} isBooker={game.viewerRole === 'BOOKER'} /> : null}
 
