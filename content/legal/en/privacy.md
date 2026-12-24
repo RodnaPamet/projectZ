@@ -58,9 +58,9 @@ If a club writes to us through the form on the home page, we keep the person's n
 
 ### Reporting illegal content
 
-Anyone, with or without an account, can send us a notice of illegal content through [the notice form](/report). We keep the content's address, its kind, your explanation, your name and email address, your confirmation that you are writing in good faith, and the form's language. The notice is not linked to an account, even if you are signed in. For child sexual abuse material, the name and email address are optional.
+Anyone, with or without an account, can send us a notice of illegal content through [the notice form](/report). We keep the content's address, its kind, your explanation, your name and email address, your confirmation that you are writing in good faith, and the form's language. The notice is not linked to an account, even if you are signed in. For content involving the sexual abuse or sexual exploitation of children, including grooming, the name and email address are optional.
 
-We do not keep the IP address. To stop notices that come too often, we use only a protected fingerprint of it. We do the same with the email address, so that we do not send too many emails to one address.
+We do not keep the IP address. To stop notices that come too often, we use only a protected fingerprint of it. In the same way, a protected fingerprint of the email address limits how many emails we send to one address.
 
 If you left an email address, we will send you a confirmation with the notice's reference, and later the decision. These emails repeat nothing you wrote.
 
@@ -90,6 +90,7 @@ If you left an email address, we will send you a confirmation with the notice's 
 
 - Your email address and name (from Google) are needed to have an account.
 - A confirmed phone number is needed only where we ask for it (for example to book online, when that step is on).
+- To send a notice of illegal content, your name and email address are required (Article 16(2) of the Digital Services Act), except for content involving the sexual abuse or sexual exploitation of children. Without an email address we cannot confirm the notice or tell you the decision.
 - Everything else is optional: picture, level, search visibility, Google Calendar (when available) and the assistant (when available).
 
 ## 5. What we use it for, and on what basis
@@ -114,7 +115,8 @@ We process your data under Regulation (EU) 2016/679 (the General Data Protection
 - proof of which texts you accepted;
 - the weekly fact about your sport, which you can switch off;
 - the assistant's memory, so that it helps you better (see section 9);
-- the data we keep after an account is deleted: to prove that we followed the rules, to defend legal claims, and for the club's own records.
+- the data we keep after an account is deleted: to prove that we followed the rules, to defend legal claims, and for the club's own records;
+- after a notice of illegal content is decided: keeping the sender's name and email address for 6 months, so that we can answer an objection to the decision, and the notice itself for 5 years, to prove that we handled it as the law requires and to defend legal claims.
 
 **Your consent** (Article 6(1)(a)):
 
@@ -124,7 +126,7 @@ We process your data under Regulation (EU) 2016/679 (the General Data Protection
 **Legal obligation** (Article 6(1)(c)):
 
 - notices of illegal content: the Digital Services Act requires us to accept them, to confirm that we received them, and to say what we decided (Article 16 of Regulation (EU) 2022/2065);
-- when a law requires us to keep data or hand it to an authority.
+- other cases where a law requires us to keep data or hand it to an authority.
 
 You can withdraw your consent at any time. This does not affect processing before the withdrawal.
 
@@ -158,7 +160,7 @@ If you disagree with such a decision, write to us. A person from our team will l
 - **A coach** you have a lesson with sees your name, your level and your rating (unless you have hidden it). They see your phone number only for an upcoming lesson.
 - **A review of a coach** is shown with a shortened name, for example "Ivan P.".
 - **A coach's certificate** is hidden. Neither clubs, nor players, nor the coach after uploading it can see it. Only the people at playerz.bg who approve coaches can open it, and every opening is recorded.
-- **Our team.** In-app access is granted personally to one person, for a limited time (up to 90 days), and every action is recorded. If someone reports a message, the moderator sees that message and the last 20 messages of the conversation. They do not see who filed the report. For a notice of illegal content, the moderator sees all of it, including the sender's name and email address. We do not tell the author of the content who sent the notice. The platform's operator also has direct access to the server and the database, to maintain them. They use it only when needed, but this access is not recorded in the app.
+- **Our team.** In-app access is granted personally to one person, for a limited time (up to 90 days), and every action is recorded. If someone reports a message, the moderator sees that message and the last 20 messages of the conversation. They do not see who filed the report. For a notice of illegal content, the moderator sees all of it, including the sender's name and email address. We do not tell the author of the content who sent the notice, unless a law or a court requires it. The platform's operator also has direct access to the server and the database, to maintain them. They use it only when needed, but this access is not recorded in the app.
 - **Public authorities**, when the law requires it.
 
 ## 7. Providers who process data on our behalf (processors)
@@ -245,7 +247,7 @@ We do not send your coordinates. Distances to clubs can, however, show roughly w
 ## 10. Notifications and emails
 
 - **Notifications on iPhone.** They are sent through Apple. A notification about a message shows only who is writing to you, not the text.
-- **Switches.** Most kinds of notifications and emails have their own switch in Profile. Account notices have no switch. These are the notices about a result dispute, about coach–club link requests and decisions, about the decision on your coach profile, and about a review of yours that was not published or was removed, with the reason.
+- **Switches.** Most kinds of notifications and emails have their own switch in Profile. Account notices have no switch. These are the notices about a result dispute, about coach–club link requests and decisions, about the decision on your coach profile, and about a review of yours that was not published or was removed, with the reason. The confirmation and the decision on a notice of illegal content have no switch either: they go to the address given on the notice.
 - **Fact of the week.** Every Monday from 10:00, players get a fun fact about their sport. You can stop it with its own switch.
 - **Emails.** They are sent through Resend. You get them for:
   - booking confirmations and reminders;
@@ -285,7 +287,7 @@ We do not send your coordinates. Distances to clubs can, however, show roughly w
 - **Credit movements at a club:** while you have a balance, we keep all of them. Once the balance is zero and the last movement is over 5 years old, we anonymise them: the amounts stay for the club's reports, but they are no longer linked to you.
 - **Team sign-in attempts with a second factor:** 1 year.
 - **Moderation records** (reports, cases and decisions): 5 years.
-- **Notices of illegal content:** the sender's name and email address are deleted 6 months after the decision. The notice itself is a moderation record. We keep it for 5 years after the decision, together with the confirmation and decision emails. The fingerprint of the IP address stays in the server's memory for 1 hour, and that of the email address for 1 day.
+- **Notices of illegal content sent through the form:** the sender's name and email address are deleted 6 months after the decision. The notice itself is a moderation record. We keep it for 5 years after the decision, together with the confirmation and decision emails. The fingerprint of the IP address stays in the server's memory for up to 1 hour after the last notice from that address, and that of the email address for up to 1 day after the last notice that gave it.
 - **No-shows after deletion:** up to 90 days from each no-show (see section 14).
 - **Accepted texts after an account is deleted:** 5 years.
 - **A coach's certificate:** while you are an active coach. It is deleted when we stop your coach profile or you delete your account. If a coach profile is a draft or was declined and has not changed for 30 days, the certificate is deleted.
@@ -326,7 +328,7 @@ You can delete your account yourself, at any time, under Profile → Deleting yo
 - **Match and tournament results** stay, without your name.
 - **Some notifications and emails** that name you and were already sent to other people (for example "New message from Ivan") stay in their accounts. But we do delete from other people's accounts the notices that you joined or left a booking, that you added or removed someone, and your requests to join games.
 - **Team sign-in attempts with a second factor** stay recorded, but without the IP address and the device.
-- **Moderation records** stay, but without your name as the person who filed a report in the app.
+- **Moderation records** stay, but without your name if you filed a report in the app.
 - **A notice of illegal content** sent through the form is not linked to your account. So the name and email address on it stay until 6 months after the decision, as for any sender (see section 13).
 - **Enquiries from the "For clubs" form** are deleted on request.
 
@@ -357,7 +359,7 @@ Download it under Profile → Privacy → "Download my data". You get one file, 
 - your sign-in credentials;
 - other people's contact details;
 - the content you reported, and who wrote it;
-- notices of illegal content sent through the form, because they are not linked to your account. For a copy of them, write to us with the notice's reference.
+- notices of illegal content sent through the form, because they are not linked to your account. If you want a copy of a notice, write to us with its reference.
 
 Each kind of record in the file holds 10,000 rows at most. If you have more, write to us.
 

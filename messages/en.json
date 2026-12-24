@@ -2740,7 +2740,7 @@
         "title": "Notice of illegal content",
         "category": "Kind: {category}",
         "categories": {
-          "csam": "Child sexual abuse material",
+          "csam": "Sexual abuse or exploitation of children, including grooming",
           "terrorism": "Terrorist content",
           "hate": "Hate speech",
           "violence": "Violence or threats",
@@ -5090,7 +5090,7 @@
       "contentUrlHint": "The exact address of the page on playerz.bg.",
       "category": "What the content is",
       "categories": {
-        "csam": "Child sexual abuse material",
+        "csam": "Sexual abuse or exploitation of children, including grooming",
         "terrorism": "Terrorist content",
         "hate": "Hate speech",
         "violence": "Violence or threats",
@@ -5104,7 +5104,7 @@
       "name": "Your name",
       "email": "Email",
       "contactWhy": "We need them to confirm we received your notice and to tell you the decision.",
-      "contactOptional": "For child sexual abuse material, your name and email are optional. Without an email we cannot write to you.",
+      "contactOptional": "For content involving the sexual abuse or sexual exploitation of children, including grooming, your name and email are optional. Without an email we cannot write to you.",
       "goodFaith": "I confirm that I am writing in good faith and that the information in this notice is accurate and complete.",
       "honeypot": "Do not fill in this field",
       "privacy": "We use your name and email for this notice only. We keep them for up to 6 months after the decision, then delete them. <link>Privacy policy</link>",
