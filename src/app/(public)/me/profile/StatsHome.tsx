@@ -9,6 +9,7 @@ import type { MyMatchDto, MyStatsDto, SkillSurveyDto } from '@/app/api/v1/_lib/s
 import { PROFILE_SETTINGS_HREF } from '@/components/layout/nav-items';
 import { CardListSkeleton } from '@/components/loading/shapes';
 import { SportBanner } from '@/components/sports/SportBanner';
+import { NationalPlace } from '@/components/stats/NationalPlace';
 import { SkillSurveySheet } from '@/components/stats/SkillSurveySheet';
 import { StatsMatches } from '@/components/stats/StatsMatches';
 import { StatsProgress } from '@/components/stats/StatsProgress';
@@ -53,6 +54,13 @@ import { STATS_TABS, statsTabFrom, type StatsTab } from './tabs';
  * `history.replaceState` (as /me/bookings does its tabs), so a reload or a
  * shared link opens the same view without a server round trip per tap.
  *
+ * ═══ THE NATIONAL RANKING (#795) ═══
+ *
+ * Under the banner, while the ranking module is on: the player's place in
+ * the sport's national ranking («12-и в България · тенис»), or why they are
+ * not in it, linking to /rankings/{sport}. From the same `GET /me/stats`
+ * answer as the figures, so it follows the sport picked.
+ *
  * ═══ OLD LINKS ═══
  *
  * The settings that were on this page live at /me/profile/settings. A link
@@ -64,6 +72,7 @@ export function StatsHome({
   name,
   avatarUrl,
   coachHref,
+  ranking,
   initialTab,
   initialSport,
   seed,
@@ -75,6 +84,8 @@ export function StatsHome({
   avatarUrl: string | null;
   /** A coach's own profile (#545), one tap away as on the settings; null for a player. */
   coachHref: string | null;
+  /** The ranking module (#378) is on: the national place shows (#795). */
+  ranking: boolean;
   initialTab: StatsTab;
   /** `?sport=` as the page was opened with; null for the server's choice. */
   initialSport: string | null;
@@ -233,6 +244,10 @@ export function StatsHome({
         />
       ) : null}
 
+      {tab === 'progress' && ranking && settled?.sport === shown && settled.national ? (
+        <NationalPlace national={settled.national} settingsHref={PROFILE_SETTINGS_HREF} />
+      ) : null}
+
       {tab === 'progress' && offersSurvey && survey ? (
         <Card
           elevation="flat"
@@ -316,6 +331,7 @@ function emptyStats(stats: MyStatsDto): MyStatsDto {
     partners: [],
     rivals: [],
     standing: null,
+    national: null,
     milestones: [],
   };
 }

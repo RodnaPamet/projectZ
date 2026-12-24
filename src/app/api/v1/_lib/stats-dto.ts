@@ -69,6 +69,7 @@ export function toMyStatsDto(s: MyStats, userId: string) {
       ...s.standing,
       rows: s.standing.rows.map((r) => ({ ...r, isYou: r.userId === userId })),
     },
+    national: s.national,
     milestones: s.milestones.map((m) => ({
       kind: m.kind,
       value: m.value,
