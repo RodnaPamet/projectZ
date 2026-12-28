@@ -1,7 +1,12 @@
 import { randomUUID } from 'node:crypto';
 
-import { checkRateLimit, clearAllRateLimits } from '@/lib/security/rate-limit';
-import { closeRedis } from '@/lib/redis';
+import {
+  checkRateLimit,
+  clearAllRateLimits,
+  type RateLimitConfig,
+  type RateLimitResult,
+} from '@/lib/security/rate-limit';
+import { closeRedis, redis } from '@/lib/redis';
 
 /**
  * The limiter counts ACROSS instances, and counts each attempt once.
@@ -82,6 +87,80 @@ describe('the rate limiter shares one store', () => {
       expect((await checkRateLimit(key, once)).allowed).toBe(false);
     } finally {
       process.env.REDIS_URL = saved;
+    }
+  });
+
+  it('decides the same with Redis down as with Redis up (#801)', async () => {
+    // The fallback is meant to be "the same limits, kept locally", not a
+    // second policy. So one script of attempts runs twice, once through the
+    // Lua and once through the Map, on the SAME clock, and every answer —
+    // allowed, remaining, retry hint — must agree. Both paths read
+    // `Date.now()` in Node (the Lua gets it as an argument), so faking only
+    // `Date` moves both; the socket's own timers stay real.
+    jest.useFakeTimers({
+      doNotFake: [
+        'hrtime',
+        'nextTick',
+        'performance',
+        'queueMicrotask',
+        'setImmediate',
+        'clearImmediate',
+        'setInterval',
+        'clearInterval',
+        'setTimeout',
+        'clearTimeout',
+      ],
+    });
+
+    // Each case: a limit, and a script of [ms to move the clock on, then one
+    // attempt]. With a lockout: the budget, the lockout, its end and a fresh
+    // budget, a second lockout, then the window emptied. Without: the budget
+    // branch, its retry hint from the oldest attempt, and the window sliding
+    // one attempt back in.
+    const cases = [
+      {
+        limit: { maxAttempts: 3, windowMs: 60_000, lockoutMs: 30_000 },
+        script: [0, 1_000, 1_000, 1_000, 20_000, 10_000, 1_000, 1_000, 5_000, 1_000, 60_000],
+        allowed: [true, true, true, false, false, true, true, true, false, false, true],
+      },
+      {
+        limit: { maxAttempts: 2, windowMs: 10_000 },
+        script: [0, 1_000, 1_000, 8_000, 500],
+        allowed: [true, true, false, true, false],
+      },
+    ];
+
+    const run = async (key: string, limit: RateLimitConfig, script: number[]) => {
+      jest.setSystemTime(new Date('2026-12-28T10:00:00Z'));
+      const answers: RateLimitResult[] = [];
+      for (const step of script) {
+        jest.setSystemTime(Date.now() + step);
+        answers.push(await checkRateLimit(key, limit));
+      }
+      return answers;
+    };
+
+    const saved = process.env.REDIS_URL;
+    try {
+      for (const { limit, script, allowed } of cases) {
+        process.env.REDIS_URL = saved;
+        const upKey = `parity-up:${randomUUID()}`;
+        const withRedis = await run(upKey, limit, script);
+        // The Redis run really went through Redis: a run that had quietly
+        // fallen back would agree with the Map by construction.
+        expect(await redis().exists(`ratelimit:${upKey}`)).toBe(1);
+
+        delete process.env.REDIS_URL;
+        const withoutRedis = await run(`parity-down:${randomUUID()}`, limit, script);
+
+        expect(withoutRedis).toEqual(withRedis);
+        // And the script did exercise refusals and fresh starts, so the
+        // agreement is not two runs of "allowed".
+        expect(withRedis.map((a) => a.allowed)).toEqual(allowed);
+      }
+    } finally {
+      process.env.REDIS_URL = saved;
+      jest.useRealTimers();
     }
   });
 

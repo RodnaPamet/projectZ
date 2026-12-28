@@ -49,36 +49,95 @@ import { logger } from '@/lib/observability/logger';
  *   fail closed — nobody can sign in, an outage caused by the limiter
  *
  * so degrading to "the limit we had yesterday" is the only option that is
- * never worse than the status quo. The client is configured with
+ * never worse than the status quo. The fallback keeps the same limits AND the
+ * same lifetimes: each key expires `windowMs + lockoutMs` after its last
+ * recorded attempt, as the Redis key does (#801). The client is configured with
  * `commandTimeout: 2_000`, so a dead Redis costs one 2-second wait and then a
  * short circuit-break rather than 2 seconds on every subsequent request.
  */
 
 interface RateLimitEntry {
   timestamps: number[];
+  /**
+   * When this entry stops mattering, as an epoch millisecond: the newest
+   * recorded attempt + `windowMs` + `lockoutMs`. The Redis path's `PEXPIRE`,
+   * kept per entry (#801).
+   *
+   * Set ONLY when an attempt is recorded, exactly where the Lua script calls
+   * `PEXPIRE` — a refused attempt records nothing and refreshes nothing, on
+   * either path. So a key lives exactly as long here as it does in Redis.
+   */
+  expiresAt: number;
 }
 
 const store = new Map<string, RateLimitEntry>();
 
-// Clean up stale entries every 5 minutes
-const CLEANUP_INTERVAL = 5 * 60 * 1000;
-let cleanupTimer: ReturnType<typeof setInterval> | null = null;
+/**
+ * How often the fallback sweeps the whole Map for expired entries.
+ *
+ * ═══ WHY EACH ENTRY CARRIES ITS OWN EXPIRY (#801) ═══
+ *
+ * The sweep used to filter every entry by the window of WHICHEVER LIMITER
+ * STARTED THE TIMER — the first caller after boot. One Map holds every
+ * limiter's keys, so a 24-hour key could be pruned after a minute, and a key
+ * that the timer had not reached yet outlived its window by up to the five
+ * minutes between sweeps. The privacy policy states how long these keys live
+ * (the IP fingerprint "2 hours at most"; the notice form's 1 hour and 1 day
+ * after the last notice), and those figures were only true while Redis was up.
+ *
+ * Now each entry knows when it expires, and expiry is checked in three places:
+ *
+ *   the key itself  — on every access, so an expired key is never counted
+ *   a whole sweep   — on any access, at most once per interval, so keys nobody
+ *                     asks about again are dropped while traffic flows
+ *   the timer       — the same sweep, on the same interval, for a quiet process
+ *
+ * The interval is a constant, not anyone's window: it bounds how long a DEAD
+ * entry can sit in memory (a minute at most), never how long a live one counts.
+ */
+const SWEEP_INTERVAL_MS = 60 * 1000;
+let sweepTimer: ReturnType<typeof setInterval> | null = null;
+let lastSweepAt = 0;
 
-function startCleanup(windowMs: number) {
-  if (cleanupTimer) return;
-  cleanupTimer = setInterval(() => {
-    const now = Date.now();
-    for (const [key, entry] of store) {
-      entry.timestamps = entry.timestamps.filter((t) => now - t < windowMs);
-      if (entry.timestamps.length === 0) {
-        store.delete(key);
-      }
-    }
-  }, CLEANUP_INTERVAL);
-  // Allow Node.js to exit even if timer is running
-  if (cleanupTimer && typeof cleanupTimer === 'object' && 'unref' in cleanupTimer) {
-    cleanupTimer.unref();
+function sweepExpired(now: number): void {
+  lastSweepAt = now;
+  for (const [key, entry] of store) {
+    if (entry.expiresAt <= now) store.delete(key);
   }
+}
+
+function startSweepTimer(): void {
+  if (sweepTimer) return;
+  sweepTimer = setInterval(() => sweepExpired(Date.now()), SWEEP_INTERVAL_MS);
+  // Allow Node.js to exit even if timer is running
+  if (typeof sweepTimer === 'object' && 'unref' in sweepTimer) {
+    sweepTimer.unref();
+  }
+}
+
+/**
+ * The entry for `key`, or a fresh one — never an expired one.
+ *
+ * An expired entry is deleted here rather than handed back: its timestamps
+ * would all fall outside the window anyway, but the key itself is the
+ * fingerprint the policy limits, so it goes from memory, not just from the
+ * count. A fresh entry is NOT stored; only recording an attempt stores one.
+ */
+function readEntry(key: string, now: number): RateLimitEntry {
+  startSweepTimer();
+  if (now - lastSweepAt >= SWEEP_INTERVAL_MS) sweepExpired(now);
+
+  const entry = store.get(key);
+  if (entry && entry.expiresAt > now) return entry;
+  if (entry) store.delete(key);
+  return { timestamps: [], expiresAt: 0 };
+}
+
+/** Record an attempt and set the expiry, as the Lua's `ZADD` + `PEXPIRE`. */
+function recordAttempt(key: string, entry: RateLimitEntry, now: number, ttlMs: number): void {
+  entry.timestamps.push(now);
+  entry.expiresAt = now + ttlMs;
+  store.set(key, entry);
 }
 
 export interface RateLimitConfig {
@@ -104,17 +163,19 @@ export interface RateLimitResult {
  * @returns Whether the request is allowed and how many attempts remain
  */
 /**
- * The previous implementation, kept verbatim as the FALLBACK.
+ * The previous implementation, kept as the FALLBACK.
  *
- * Unchanged on purpose: when Redis is unavailable this is the behaviour the
- * product had yesterday, so the degraded mode is a known quantity rather than
- * a second implementation to reason about.
+ * The decision is unchanged on purpose: when Redis is unavailable this is the
+ * behaviour the product had yesterday, so the degraded mode is a known
+ * quantity rather than a second implementation to reason about. What changed
+ * (#801) is how long a key stays in memory: each entry expires exactly when
+ * its Redis key would (`windowMs + lockoutMs` after the last recorded
+ * attempt), instead of whenever a sweep keyed to some other limiter's window
+ * got to it.
  */
 export function checkRateLimitInMemory(key: string, config: RateLimitConfig): RateLimitResult {
-  startCleanup(config.windowMs);
-
   const now = Date.now();
-  const entry = store.get(key) || { timestamps: [] };
+  const entry = readEntry(key, now);
 
   // Remove timestamps outside the window
   const windowStart = now - config.windowMs;
@@ -135,8 +196,9 @@ export function checkRateLimitInMemory(key: string, config: RateLimitConfig): Ra
     entry.timestamps = [];
   }
 
+  // Refused: nothing recorded and the expiry left alone, as the Lua returns
+  // before its `ZADD` and `PEXPIRE`. The entry is already the stored object.
   if (entry.timestamps.length >= config.maxAttempts) {
-    store.set(key, entry);
     const oldestInWindow = entry.timestamps[0];
     return {
       allowed: false,
@@ -146,8 +208,7 @@ export function checkRateLimitInMemory(key: string, config: RateLimitConfig): Ra
   }
 
   // Record this attempt
-  entry.timestamps.push(now);
-  store.set(key, entry);
+  recordAttempt(key, entry, now, config.windowMs + (config.lockoutMs ?? 0));
 
   return {
     allowed: true,
@@ -176,10 +237,11 @@ export async function resetRateLimit(key: string): Promise<void> {
  */
 export async function clearAllRateLimits(): Promise<void> {
   store.clear();
-  if (cleanupTimer) {
-    clearInterval(cleanupTimer);
-    cleanupTimer = null;
+  if (sweepTimer) {
+    clearInterval(sweepTimer);
+    sweepTimer = null;
   }
+  lastSweepAt = 0;
 
   redisDownUntil = 0;
 
@@ -193,6 +255,16 @@ export async function clearAllRateLimits(): Promise<void> {
       noteRedisFailure(err);
     }
   }
+}
+
+/**
+ * For testing: how many keys the in-memory fallback holds right now.
+ *
+ * The privacy policy's lifetimes are about the key being GONE, not just no
+ * longer counted, so the tests look at the Map itself.
+ */
+export function inMemoryRateLimitKeyCount(): number {
+  return store.size;
 }
 
 // ─── The shared store ───────────────────────────────────────────────
@@ -667,23 +739,22 @@ function pickDelayMs(count: number, tiers: readonly ProgressiveRateLimitTier[]):
  * to delay (and whether to short-circuit with a lockout response).
  *
  * Reuses the same sliding-window store the other rate-limit functions
- * in this file already use — one process-wide Map, cleanup timer
- * already running.
+ * in this file already use — one process-wide Map, with the same
+ * per-entry expiry: `windowMs + lockoutMs` after the last failure.
  */
 export function evaluateProgressiveRateLimit(
   key: string,
   policy: ProgressiveRateLimitPolicy,
 ): ProgressiveRateLimitDecision {
-  startCleanup(policy.windowMs);
-
   const now = Date.now();
-  const entry = store.get(key) || { timestamps: [] };
+  const entry = readEntry(key, now);
 
-  // Expire stale failures out of the count but keep the entry
-  // stored; caller may be about to write a new failure.
+  // Expire stale failures out of the count. An entry left with none
+  // is dropped rather than kept for a failure that may never come:
+  // `recordProgressiveFailure` stores it again when one does.
   const windowStart = now - policy.windowMs;
   entry.timestamps = entry.timestamps.filter((t) => t > windowStart);
-  store.set(key, entry);
+  if (entry.timestamps.length === 0) store.delete(key);
 
   const failureCount = entry.timestamps.length;
 
@@ -701,8 +772,7 @@ export function evaluateProgressiveRateLimit(
     // Lockout expired — counter resets. The attempt proceeds
     // with zero delay; a legitimate user who came back after
     // the lockout should not immediately eat another 30s.
-    entry.timestamps = [];
-    store.set(key, entry);
+    store.delete(key);
     return {
       allowed: true,
       delayMs: 0,
@@ -728,15 +798,13 @@ export function recordProgressiveFailure(
   key: string,
   policy: ProgressiveRateLimitPolicy,
 ): ProgressiveRateLimitDecision {
-  startCleanup(policy.windowMs);
   const now = Date.now();
-  const entry = store.get(key) || { timestamps: [] };
+  const entry = readEntry(key, now);
   // Trim the window before writing so the count we return is
   // current.
   const windowStart = now - policy.windowMs;
   entry.timestamps = entry.timestamps.filter((t) => t > windowStart);
-  entry.timestamps.push(now);
-  store.set(key, entry);
+  recordAttempt(key, entry, now, policy.windowMs + policy.lockoutMs);
 
   return evaluateProgressiveRateLimit(key, policy);
 }
