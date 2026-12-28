@@ -99,6 +99,13 @@ const ESM_PACKAGES = [
   // pair as inflect jest.config.js ESM_TRANSFORM_ALLOW_LIST.
   '@tanstack/react-table',
   '@tanstack/table-core',
+  // jose is ESM-only from v6 (its `exports` map has only `default`, pointing
+  // at dist/webapi). Without it, every suite that reaches
+  // src/lib/auth/native-grants.ts dies with "Must use import to load ES
+  // Module". Reproduction: tests/unit/auth/native-grants.test.ts. next-auth's
+  // own jose 4 sits nested under next-auth/node_modules, ships CJS, and is
+  // not matched here.
+  'jose',
 ].join('|');
 
 // The components use the automatic JSX runtime (no `import React`), so swc
