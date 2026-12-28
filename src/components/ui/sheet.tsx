@@ -34,7 +34,12 @@ import { useMediaQuery } from '@inflect/ui/components/ui/hooks/use-media-query';
 import { OverlayDepthProvider } from './overlay-depth';
 import { ProgressiveBlur } from './progressive-blur';
 import { Tooltip } from './tooltip';
-import { keyboardAvoidanceStyle, useKeyboardInset } from '@/lib/hooks/use-keyboard-inset';
+import {
+  KeepFieldInView,
+  keyboardAvoidanceSideStyle,
+  keyboardAvoidanceStyle,
+  useKeyboardInset,
+} from '@/lib/hooks/use-keyboard-inset';
 
 // ─── Size variants (desktop width) ──────────────────────────────────
 
@@ -125,6 +130,8 @@ function SheetRoot({
   const rootProps = {
     direction: effectiveDirection,
     handleOnly: true,
+    // The keyboard is ours alone: see keyboardAvoidanceStyle.
+    repositionInputs: false,
     ...rest,
   } as DialogProps;
 
@@ -191,7 +198,10 @@ function SheetRoot({
               // takes the last one and silently drops the first —
               // the bug would have been that the sheet's own
               // transform vanished).
-              ...keyboardAvoidanceStyle(keyboard),
+              // 8px is the sheet's own `--sheet-margin`.
+              ...(isSide
+                ? keyboardAvoidanceSideStyle(keyboard, 8)
+                : keyboardAvoidanceStyle(keyboard, 8)),
               ...contentProps?.style,
             } as React.CSSProperties
           }
@@ -209,6 +219,7 @@ function SheetRoot({
             {!isSide ? <DrawerHandle /> : null}
             {/* A Sheet IS a drawer. Anything inside it is nested. */}
             <OverlayDepthProvider>{children}</OverlayDepthProvider>
+            <KeepFieldInView keyboard={keyboard} />
           </div>
         </Drawer.Content>
       </Drawer.Portal>

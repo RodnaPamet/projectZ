@@ -147,7 +147,8 @@
       "route": {
         "courts": "Routes"
       },
-      "profileSettings": "Settings"
+      "profileSettings": "Settings",
+      "skipToContent": "Skip to content"
     },
     "footer": {
       "label": "Footer",
@@ -184,7 +185,8 @@
       "uploading": "Uploading…",
       "uploaded": "Uploaded",
       "cancelled": "Cancelled",
-      "failed": "Failed"
+      "failed": "Failed",
+      "handedOver": "Sending in the background"
     },
     "fileKinds": {
       "link": "Link",

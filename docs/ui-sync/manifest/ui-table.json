@@ -76,10 +76,10 @@
     {
       "path": "src/components/ui/table/virtual-table-body.tsx",
       "inflectPath": "src/components/ui/table/virtual-table-body.tsx",
-      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
-      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "baseSha": "78117b3b9b71f5277075396b8d76c69fa771f736",
+      "sha": "78117b3b9b71f5277075396b8d76c69fa771f736",
       "status": "vendored",
-      "sha256": "bbf121e7213d12980ed9940611859aa8c757edb8952a8bca50c3670d848a4b26"
+      "sha256": "069c8357557bda33f41ff22dd0a1ff1b32fc41e75f0b1f2f53bcf6ba5ebecd0b"
     }
   ]
 }

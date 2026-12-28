@@ -84,8 +84,17 @@ export interface AppShellFrameProps {
   fullBleed?: boolean;
   /** Defaults to `uiStorageKey('sidebar-collapsed')`. */
   collapseStorageKey?: string;
+  /**
+   * The words of the link that jumps past the navigation to `<main>`, the
+   * first thing Tab (or a screen reader's swipe) reaches (WCAG 2.4.1).
+   * Without them there is no link: the frame holds no text of its own.
+   */
+  skipToContentLabel?: string;
   children: ReactNode;
 }
+
+/** The `<main>` landmark's id, which the skip link names. */
+export const MAIN_CONTENT_ID = 'main-content';
 
 export function AppShellFrame({
   sidebar,
@@ -94,8 +103,10 @@ export function AppShellFrame({
   mainProvider,
   fullBleed = false,
   collapseStorageKey,
+  skipToContentLabel,
   children,
 }: AppShellFrameProps) {
+  const mainRef = useRef<HTMLElement>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   // Persisted so the choice survives navigation + reloads. The mobile
   // drawer is never collapsed.
@@ -168,8 +179,13 @@ export function AppShellFrame({
                 honest one, because `<main>` means the page's main content,
                 which is exactly what this container holds. */}
       <main
+        ref={mainRef}
+        id={MAIN_CONTENT_ID}
+        // Focus goes here from the skip link and from nothing else; the
+        // region is not a control, so it draws no ring of its own.
+        tabIndex={-1}
         className={cn(
-          'p-4 md:flex md:min-h-0 md:w-full md:flex-1 md:flex-col md:overflow-y-auto md:p-6',
+          'p-4 outline-none md:flex md:min-h-0 md:w-full md:flex-1 md:flex-col md:overflow-y-auto md:p-6 print:overflow-visible',
           fullBleed ? null : '3xl:max-w-none mx-auto max-w-7xl 2xl:max-w-screen-2xl',
         )}
       >
@@ -210,8 +226,28 @@ export function AppShellFrame({
   // `md:h-full` relies on the html/body height lock in globals.css.
   // `min-h-screen` is the mobile fallback: below md the body scrolls
   // naturally and this keeps the shell filling the visible viewport.
+  //
+  // `print:overflow-visible` on all three: a box that clips is as tall as its
+  // content laid out in one piece, and on paper the content is taller by every
+  // page break, so the end of a long print view was cut off.
   return (
-    <div className="flex min-h-screen md:h-full md:overflow-hidden">
+    <div className="flex min-h-screen md:h-full md:overflow-hidden print:overflow-visible">
+      {/* First in the document, a 1px box until it has focus. The click
+                moves focus itself: following `#main-content` would leave the
+                fragment in the address, where a page's own `#…` belongs. */}
+      {skipToContentLabel && (
+        <a
+          href={`#${MAIN_CONTENT_ID}`}
+          onClick={(e) => {
+            e.preventDefault();
+            mainRef.current?.focus();
+          }}
+          className="no-print focus:border-border-emphasis focus:bg-bg-default focus:text-content-emphasis sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-md focus:border focus:px-4 focus:text-sm focus:font-medium focus:ring-2 focus:ring-[var(--ring)] focus:outline-none"
+          data-testid="skip-to-content"
+        >
+          {skipToContentLabel}
+        </a>
+      )}
       {/* `no-print`: the print rule hides only elements carrying
                 that class, and no shell chrome carried it — so a print
                 view living under this shell put the nav rail on every
@@ -238,7 +274,7 @@ export function AppShellFrame({
                 the `<main>` landmark; see the comment at the content
                 container. `mainProvider` still wraps both, which is what its
                 contract promises. */}
-      <div className="min-w-0 flex-1 overflow-x-clip md:flex md:min-h-0 md:flex-col md:overflow-hidden">
+      <div className="min-w-0 flex-1 overflow-x-clip md:flex md:min-h-0 md:flex-col md:overflow-hidden print:overflow-visible">
         {mainProvider ? mainProvider(main) : main}
       </div>
     </div>

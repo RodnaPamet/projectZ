@@ -572,7 +572,9 @@ function VirtualTableHeader<T extends TableRowData>({
     >
       {table.getHeaderGroups().map((headerGroup) =>
         headerGroup.headers.map((header) => {
-          const isSortable = sortableColumns.includes(header.column.id);
+          // As in `table.tsx`: a cell that only fills the place
+          // above a name offers no sorting.
+          const isSortable = !header.isPlaceholder && sortableColumns.includes(header.column.id);
           const isSelect = header.column.id === 'select';
           const hasSelectBefore = columnsAfterSelect.has(header.column.id);
           const headerTooltip = (
