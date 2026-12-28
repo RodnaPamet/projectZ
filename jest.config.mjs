@@ -57,6 +57,13 @@ const ESM_PACKAGES = [
   'tournament-organizer',
   'tournament-pairings',
   '@mswjs/[^/]+',
+  // MSW 3 splits its URL matching into @msw/url, ESM-only (.mjs). Reproduction:
+  // tests/unit/helpers/msw.test.ts dies with "Must use import to load ES
+  // Module" on @msw/url/build/index.mjs without it.
+  '@msw/[^/]+',
+  // cookie 2 (MSW 3's, hoisted to the root; next-auth keeps its CJS 0.7 nested)
+  // is ESM-only too. Same reproduction.
+  'cookie',
   '@bundled-es-modules/[^/]+',
   'until-async',
   'strict-event-emitter',

@@ -58,4 +58,22 @@ describe('MSW Stripe handlers', () => {
     const req = findRequest('/v1/refunds');
     expect((req!.body as Record<string, string>).amount).toBe('1200');
   });
+
+  // The strict mode is the helper's whole safety promise, and MSW 3 renamed
+  // its option (`onUnhandledRequest` -> `onUnhandledFrame`). An option name
+  // MSW no longer reads is silently dropped and the default is only a warning,
+  // so this pins that an unhandled request is still refused BY MSW: the host
+  // is `.invalid`, so nothing could leave the machine even if it were let
+  // through, and the MSW error on the console is what tells the two apart.
+  it('refuses a request no handler answers, rather than letting it through', async () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await expect(fetch('https://unhandled.example.invalid/ping')).rejects.toThrow();
+      const printed = error.mock.calls.flat().map(String).join('\n');
+      expect(printed).toMatch(/\[MSW\] Error: intercepted a request without a matching/);
+      expect(printed).toContain('unhandled.example.invalid');
+    } finally {
+      error.mockRestore();
+    }
+  });
 });
