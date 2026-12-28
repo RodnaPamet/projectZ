@@ -110,8 +110,8 @@ const ESM_PACKAGES = [
   // at dist/webapi). Without it, every suite that reaches
   // src/lib/auth/native-grants.ts dies with "Must use import to load ES
   // Module". Reproduction: tests/unit/auth/native-grants.test.ts. next-auth's
-  // own jose 4 sits nested under next-auth/node_modules, ships CJS, and is
-  // not matched here.
+  // and openid-client's own jose 4 copies sit nested under their
+  // node_modules, ship CJS, and are not matched here.
   'jose',
 ].join('|');
 
