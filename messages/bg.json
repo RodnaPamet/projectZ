@@ -147,7 +147,8 @@
       "route": {
         "courts": "Трасета"
       },
-      "profileSettings": "Настройки"
+      "profileSettings": "Настройки",
+      "skipToContent": "Към съдържанието"
     },
     "footer": {
       "label": "Долен колонтитул",
@@ -184,7 +185,8 @@
       "uploading": "Качва се…",
       "uploaded": "Качен",
       "cancelled": "Отказан",
-      "failed": "Неуспешно"
+      "failed": "Неуспешно",
+      "handedOver": "Изпраща се на заден план"
     },
     "fileKinds": {
       "link": "Връзка",

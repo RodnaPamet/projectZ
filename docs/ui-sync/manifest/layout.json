@@ -4,10 +4,10 @@
     {
       "path": "src/components/layout/AppShellFrame.tsx",
       "inflectPath": "src/components/layout/AppShellFrame.tsx",
-      "baseSha": "7ac55896328462f7dee15e40fc7d4c9d4ee0c1e3",
-      "sha": "7ac55896328462f7dee15e40fc7d4c9d4ee0c1e3",
+      "baseSha": "78117b3b9b71f5277075396b8d76c69fa771f736",
+      "sha": "78117b3b9b71f5277075396b8d76c69fa771f736",
       "status": "vendored",
-      "sha256": "5c1f678b1c99d0654a9c54059a5ec947a69f7f067c52a560aaad4460fc43adf5"
+      "sha256": "cfd2dd6d8b65789bc02ab34a334fa2c2b7b14666ebcdd660499253a57f1fa201"
     },
     {
       "path": "src/components/layout/LocaleSwitcher.tsx",
@@ -28,18 +28,18 @@
     {
       "path": "src/components/layout/PageBreadcrumbs.tsx",
       "inflectPath": "src/components/layout/PageBreadcrumbs.tsx",
-      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
-      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "baseSha": "78117b3b9b71f5277075396b8d76c69fa771f736",
+      "sha": "78117b3b9b71f5277075396b8d76c69fa771f736",
       "status": "vendored",
-      "sha256": "08d2f8818cc69ae50473f21e63458f4c31517379088cb6c788e847ce9c59137b"
+      "sha256": "000106b90660bf10eed8ecff5261a26183778151262f4f7a1ccfe7a79a07f70d"
     },
     {
       "path": "src/components/layout/breadcrumbs-store.tsx",
       "inflectPath": "src/components/layout/breadcrumbs-store.tsx",
-      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
-      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "baseSha": "78117b3b9b71f5277075396b8d76c69fa771f736",
+      "sha": "78117b3b9b71f5277075396b8d76c69fa771f736",
       "status": "vendored",
-      "sha256": "11ac71d39315d5d590a94c40721624195c2214e8fd2cc74f81783d5eee05dfdc"
+      "sha256": "2c937875c78bbc55ebd9203bf963d1108d9bda635d0469f538975c776b0084c4"
     },
     {
       "path": "src/components/layout/nav-bar.tsx",

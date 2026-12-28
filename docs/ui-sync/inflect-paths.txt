@@ -1,4 +1,4 @@
-# inflect 725bc1577ea4232fcefbe4f0cfcde007a70ccdca (2026-12-22)
+# inflect 78117b3b9b71f5277075396b8d76c69fa771f736 (2026-12-28)
 #
 # Every inflect path under src/components/{ui,layout,theme,nav,filters} at that
 # commit, plus the src/lib modules playerz vendors, and the same under
@@ -230,6 +230,7 @@ packages/ui/src/components/ui/skeleton.tsx
 packages/ui/src/components/ui/tooltip.tsx
 packages/ui/src/components/ui/typography.tsx
 packages/ui/src/lib/cn.ts
+packages/ui/src/lib/date-locale-scope.ts
 packages/ui/src/lib/format-date.ts
 src/components/filters/FilterBar.tsx
 src/components/filters/FilterToolbar.tsx
@@ -362,6 +363,7 @@ src/components/ui/file-picker.tsx
 src/components/ui/file-type-icon.tsx
 src/components/ui/filter/GUIDE.md
 src/components/ui/filter/edit-filters-button.tsx
+src/components/ui/filter/filter-chip.tsx
 src/components/ui/filter/filter-context.tsx
 src/components/ui/filter/filter-definitions.ts
 src/components/ui/filter/filter-examples.ts

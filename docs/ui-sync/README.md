@@ -144,12 +144,29 @@ inflect's newer table cannot be copied yet: it has a comment that check-portable
 the stopgap in the commit that takes the table again.
 
 Eight TAKE rows wait on inflect for the same reason, and only for it:
-[inflect-compliance #6707](https://github.com/RodnaPamet/inflect-compliance/issues/6707) lists
-the 31 comments by file and line (at 725bc1577). Six files have findings of their own: nav-bar,
-combobox/index, date-picker/calendar, table/data-table-cards, table/selection-toolbar and
-table/table. Two are clean but import a file that is not: nav-item needs
-`lib/hooks/use-dropped-link-click-guard`, and table/data-table needs data-table-cards (which needs
-`table-title-cell`), selection-toolbar and table. Take them when #6707 is closed.
+[inflect-compliance #6707](https://github.com/RodnaPamet/inflect-compliance/issues/6707). It
+lists 31 comments at 725bc1577: 8 in six files of their own, 23 in two files they import. At
+78117b3b9 none of them is reworded yet and there is one more, table.tsx:1472, so 32. The six
+files' own 9:
+
+```text
+src/components/layout/nav-bar.tsx:499               controls
+src/components/ui/combobox/index.tsx:390            Audit
+src/components/ui/date-picker/calendar.tsx:120      controls
+src/components/ui/table/data-table-cards.tsx:132    RESIDUAL
+src/components/ui/table/data-table-cards.tsx:284    controls
+src/components/ui/table/selection-toolbar.tsx:241   controls
+src/components/ui/table/selection-toolbar.tsx:297   controls
+src/components/ui/table/table.tsx:1448              Evidence
+src/components/ui/table/table.tsx:1472              evidence   (new since 725bc1577)
+```
+
+Two are clean but import a file that is not: nav-item needs
+`lib/hooks/use-dropped-link-click-guard` (line 7, `evidence`), and table/data-table needs
+data-table-cards (which needs `table-title-cell`, 22 findings: its doc comment names inflect's
+pages), selection-toolbar and table. Take them when #6707 is closed. To list them again at a
+newer commit, `git show <rev>:<path>` each file into an empty folder and run
+`check-portable.mjs --root <folder> <paths…>`.
 
 `toggle-group` is held at 63ae2cbd7 on purpose, not by a finding. From 725bc1577 on, a group of
 4 or more options turns into a Combobox below `sm`, which changes the phone's 14-day picker and

@@ -116,6 +116,9 @@ export function ClubAdminShell({
     <BreadcrumbsProvider>
       <div data-scroll-root data-app-shell className="bg-bg-page text-content-default md:h-full">
         <AppShellFrame
+          // The first Tab stop: a link past the rail to `<main>` (WCAG 2.4.1).
+          // The frame draws it only when given its words.
+          skipToContentLabel={tNav('skipToContent')}
           fullBleed={fullBleedSegment !== undefined && segment === fullBleedSegment}
           sidebar={({ collapsed, onToggleCollapse }) => (
             <SidebarCollapseProvider collapsed={collapsed}>

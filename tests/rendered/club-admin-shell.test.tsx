@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { SWRConfig } from 'swr';
 
 import { ClubAdminShell } from '@/components/layout/club-admin-shell';
@@ -403,6 +404,28 @@ describe('The sidebar’s foot (owner, 2026-10-08: upstream’s user block)', ()
     const icons = within(foot).getByTestId('nav-logout').parentElement!;
     expect(icons).toHaveClass('flex-col', 'items-center');
     expect(within(icons).getByTestId('nav-admin-icon')).toBeInTheDocument();
+  });
+});
+
+describe('the skip link (#393)', () => {
+  // The link is the vendored frame's (inflect tests it in its own
+  // app-shell-frame-landmarks test, not vendored); the words are playerz's,
+  // so a shell that stops passing them, or a wording that drifts, fails here.
+  it('the first Tab stop is «Към съдържанието», and it takes focus to <main>', async () => {
+    const user = userEvent.setup();
+    renderClub('OWNER');
+
+    await user.tab();
+    const skip = screen.getByRole('link', { name: n.skipToContent });
+    expect(skip).toHaveFocus();
+    expect(skip).toHaveAttribute('href', '#main-content');
+
+    await user.click(skip);
+    const main = screen.getByRole('main');
+    expect(main).toHaveAttribute('id', 'main-content');
+    expect(main).toHaveFocus();
+    // Focus moved by hand: no `#main-content` left in the address.
+    expect(window.location.hash).toBe('');
   });
 });
 

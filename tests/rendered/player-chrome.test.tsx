@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { SWRConfig } from 'swr';
 
 import type { LandingDecision } from '@/lib/auth/landing';
@@ -349,6 +350,25 @@ describe('PLAYER: the AppShell with the player’s sidebar', () => {
     expect(within(foot).getByTestId('sidebar-identity')).toHaveTextContent('Ivo');
     fireEvent.click(within(foot).getByRole('button', { name: bg.common.signOut }));
     expect(signOut).toHaveBeenCalledWith({ callbackUrl: '/' });
+  });
+
+  it('the first Tab stop is «Към съдържанието», and it takes focus to <main> (#393)', async () => {
+    // The link is the vendored frame's; the words are playerz's, so a shell
+    // that stops passing them, or a wording that drifts, fails here.
+    const user = userEvent.setup();
+    await renderChrome();
+
+    await user.tab();
+    const skip = screen.getByRole('link', { name: n.skipToContent });
+    expect(skip).toHaveFocus();
+    expect(skip).toHaveAttribute('href', '#main-content');
+
+    await user.keyboard('{Enter}');
+    const main = screen.getByRole('main');
+    expect(main).toHaveAttribute('id', 'main-content');
+    expect(main).toHaveFocus();
+    // Focus moved by hand: no `#main-content` left in the address.
+    expect(window.location.hash).toBe('');
   });
 
   it('marks the current page in the rail', async () => {

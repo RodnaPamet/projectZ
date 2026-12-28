@@ -22,8 +22,8 @@
  *
  * What this is NOT:
  *   - A folder uploader (no `webkitdirectory` — out of scope for Epic 43.1).
- *   - A resumable / chunked uploader (browser fetch streaming is still
- *     flag-gated; XHR + retry is the realistic compromise today).
+ *   - A resumable uploader. A handler whose upload goes on elsewhere, out of
+ *     this list, says so with `ctx.handOver()`.
  *   - A previewer (the consumer renders previews via the children API
  *     if it cares — most upload flows want a list, not a thumbnail).
  */
@@ -50,7 +50,14 @@ import { ShadedRow } from '@/components/ui/shaded-row';
 
 // ─── Types ──────────────────────────────────────────────────────────
 
-export type FileUploadStatus = 'queued' | 'uploading' | 'success' | 'error' | 'aborted';
+export type FileUploadStatus =
+  | 'queued'
+  | 'uploading'
+  | 'success'
+  /** Accepted, and going on elsewhere (`ctx.handOver`). */
+  | 'handed-over'
+  | 'error'
+  | 'aborted';
 
 export interface FileUploadEntry {
   /** Stable id for the row (random per-mount). */
@@ -68,6 +75,8 @@ export interface FileUploadEntry {
 export interface FileUploadHandlerCtx {
   onProgress: (percent: number | null) => void;
   signal: AbortSignal;
+  /** The file was accepted and its upload goes on elsewhere, so this row is done with it. */
+  handOver: () => void;
 }
 
 export type FileUploadHandler = (file: File, ctx: FileUploadHandlerCtx) => Promise<unknown>;
@@ -75,15 +84,15 @@ export type FileUploadHandler = (file: File, ctx: FileUploadHandlerCtx) => Promi
 export interface FileDropzoneProps {
   /** Standard <input accept> string. e.g. ".pdf,.png,image/*". */
   accept?: string;
-  /** Hard cap per file (MB). Files over this size are rejected before upload. */
-  maxFileSizeMB?: number;
+  /** Hard cap per file (MB). Files over this size are rejected before upload. Default 25; `null` for none. */
+  maxFileSizeMB?: number | null;
   /** Allow more than one file at a time. Default: true. */
   multiple?: boolean;
   /** Disable interaction (also stops drop). */
   disabled?: boolean;
   /** Upload one file. Receives a progress + signal context. */
   onUpload: FileUploadHandler;
-  /** Fired once per file once it reaches a terminal state (success/error/aborted). */
+  /** Fired once per file once it reaches a terminal state (success/handed-over/error/aborted). */
   onFileSettled?: (entry: FileUploadEntry) => void;
   /** Fired once after every queued upload reaches a terminal state. */
   onAllSettled?: (entries: FileUploadEntry[]) => void;
@@ -267,14 +276,18 @@ function FileDropzoneInner(
       abortersRef.current.set(entry.id, ac);
       patch(entry.id, { status: 'uploading', percent: 0 });
       let settled: FileUploadEntry;
+      let handedOver = false;
       try {
         const response = await onUpload(entry.file, {
           onProgress: (percent) => patch(entry.id, { percent }),
           signal: ac.signal,
+          handOver: () => {
+            handedOver = true;
+          },
         });
         settled = {
           ...entry,
-          status: 'success',
+          status: handedOver ? 'handed-over' : 'success',
           percent: 100,
           response,
         };
@@ -300,7 +313,7 @@ function FileDropzoneInner(
 
   // ── Validate + queue a list of files ─────────────────────────────
   const accept_ = accept;
-  const maxBytes = maxFileSizeMB * 1024 * 1024;
+  const maxBytes = maxFileSizeMB === null ? Infinity : maxFileSizeMB * 1024 * 1024;
   const queueFiles = useCallback(
     (files: FileList | File[]) => {
       setHintMessage(null);
@@ -316,7 +329,7 @@ function FileDropzoneInner(
           rejections.push(t('typeRejected', { name: file.name }));
           continue;
         }
-        if (file.size > maxBytes) {
+        if (maxFileSizeMB !== null && file.size > maxBytes) {
           rejections.push(t('tooLarge', { name: file.name, mb: maxFileSizeMB }));
           continue;
         }
@@ -566,7 +579,7 @@ function FileDropzoneInner(
                   </span>
                 </div>
                 <div className="gap-tight mt-1 flex items-center">
-                  <ProgressBar entry={entry} />
+                  {entry.status === 'handed-over' ? null : <ProgressBar entry={entry} />}
                   <StatusLabel entry={entry} />
                 </div>
               </div>
@@ -588,7 +601,9 @@ function FileDropzoneInner(
                   aria-label={t('uploaded')}
                 />
               )}
-              {(entry.status === 'error' || entry.status === 'aborted') && (
+              {(entry.status === 'error' ||
+                entry.status === 'handed-over' ||
+                entry.status === 'aborted') && (
                 <button
                   type="button"
                   aria-label={t('remove', { name: entry.file.name })}
@@ -668,12 +683,15 @@ function StatusLabel({ entry }: { entry: FileUploadEntry }) {
     case 'success':
       text = t('uploaded');
       break;
+    case 'handed-over':
+      text = t('handedOver');
+      break;
     case 'aborted':
       text = t('cancelled');
       break;
     case 'error':
     default:
-      text = entry.error ?? t('failed');
+      text = entry.error || t('failed');
       break;
   }
   return (

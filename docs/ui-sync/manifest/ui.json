@@ -4,10 +4,10 @@
     {
       "path": "src/components/ui/FileDropzone.tsx",
       "inflectPath": "src/components/ui/FileDropzone.tsx",
-      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
-      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "baseSha": "78117b3b9b71f5277075396b8d76c69fa771f736",
+      "sha": "78117b3b9b71f5277075396b8d76c69fa771f736",
       "status": "local-diff",
-      "sha256": "841ae29791583f19242a879fe1ceec31acbb4826af239ea05ea8ac4108631e8e",
+      "sha256": "3b5ce5d92a29cb659dd1486cdbd5d40de7b689038529522af5efc08e7f5999fd",
       "reason": "WCAG 2.5.3 (playerz #727): no aria-label on the drop area, so its name is the title and hint it shows; a label of the title alone failed axe 4.14's label-content-name-mismatch",
       "upstream": "https://github.com/RodnaPamet/inflect-compliance/issues/6690"
     },
@@ -118,10 +118,10 @@
     {
       "path": "src/components/ui/date-picker/date-picker.tsx",
       "inflectPath": "src/components/ui/date-picker/date-picker.tsx",
-      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
-      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "baseSha": "78117b3b9b71f5277075396b8d76c69fa771f736",
+      "sha": "78117b3b9b71f5277075396b8d76c69fa771f736",
       "status": "vendored",
-      "sha256": "5b03b0c45e9a277595a15fee699c2aae2198f41ec10f3d717d434eb77e7fd941"
+      "sha256": "5742039e2ff52c61a3c418345cc9f52e658dfe869c06f38c230539b1031ba0b8"
     },
     {
       "path": "src/components/ui/date-picker/date-utils.ts",
@@ -142,10 +142,10 @@
     {
       "path": "src/components/ui/date-picker/trigger.tsx",
       "inflectPath": "src/components/ui/date-picker/trigger.tsx",
-      "baseSha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
-      "sha": "1d6cf97a388b7e9e27aa2914157b5417cab71fc6",
+      "baseSha": "78117b3b9b71f5277075396b8d76c69fa771f736",
+      "sha": "78117b3b9b71f5277075396b8d76c69fa771f736",
       "status": "vendored",
-      "sha256": "bfed1e3e824452233517791c17f1089d1ca9b0e1d9813641b7a5ce9f5d076faf"
+      "sha256": "3b1ae478c586fde27510241e0a6a914a5e044bcb2bfd417d498e3b880c969455"
     },
     {
       "path": "src/components/ui/date-picker/types.ts",
@@ -270,10 +270,10 @@
     {
       "path": "src/components/ui/modal.tsx",
       "inflectPath": "src/components/ui/modal.tsx",
-      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
-      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "baseSha": "78117b3b9b71f5277075396b8d76c69fa771f736",
+      "sha": "78117b3b9b71f5277075396b8d76c69fa771f736",
       "status": "vendored",
-      "sha256": "ec46b9cfd7292fabe745478cb958475f4dc3d065cfd4cc0bef0860f9571db3ae"
+      "sha256": "9f82d248be61b566df022ec805d61732392136a507bae3f7d874e69dcac8a6dd"
     },
     {
       "path": "src/components/ui/overlay-depth.tsx",
@@ -286,10 +286,10 @@
     {
       "path": "src/components/ui/popover.tsx",
       "inflectPath": "src/components/ui/popover.tsx",
-      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
-      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "baseSha": "78117b3b9b71f5277075396b8d76c69fa771f736",
+      "sha": "78117b3b9b71f5277075396b8d76c69fa771f736",
       "status": "vendored",
-      "sha256": "b6a6216972e0851e22aa14c3461c1fb58bd719b933b4ed57b3adfd688a084b2c"
+      "sha256": "e67f5eff7f1a04333b856cec342538a88411621fb1f882cf2df1f51b69e7307f"
     },
     {
       "path": "src/components/ui/progressive-blur.tsx",
@@ -334,10 +334,10 @@
     {
       "path": "src/components/ui/sheet.tsx",
       "inflectPath": "src/components/ui/sheet.tsx",
-      "baseSha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
-      "sha": "725bc1577ea4232fcefbe4f0cfcde007a70ccdca",
+      "baseSha": "78117b3b9b71f5277075396b8d76c69fa771f736",
+      "sha": "78117b3b9b71f5277075396b8d76c69fa771f736",
       "status": "vendored",
-      "sha256": "5d1639c7a34d6c8d1fd6883834f9c9e07e4885b2a140f161ffcfbeed7f3122df"
+      "sha256": "346ecc6c7ed334b42117ad94fa69292d6b7149a991b974dc516995d2b7ed847e"
     },
     {
       "path": "src/components/ui/skeleton.tsx",
