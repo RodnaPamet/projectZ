@@ -3,7 +3,7 @@ import { readFileSync, globSync } from 'node:fs';
 /**
  * AN OVERRIDE IS A CLAIM ABOUT THE CODE, AND CLAIMS ROT.
  *
- * `package.json` pins `nodemailer: "$nodemailer"` so the root's 10.x wins over
+ * `package.json` pins `nodemailer: "$nodemailer"` so the root's 11.x wins over
  * the `peerOptional nodemailer@^7.0.7` that `next-auth@4.24.15` declares —
  * 4.24.15 being the last of v4, with no newer release that widens the range.
  *
@@ -17,7 +17,7 @@ import { readFileSync, globSync } from 'node:fs';
  * runs) Credentials. Overriding a peer nobody exercises costs nothing.
  *
  * Add an Email provider and that stops being true the moment it is imported:
- * next-auth's code would run against a nodemailer three majors ahead of what it
+ * next-auth's code would run against a nodemailer four majors ahead of what it
  * was written for, and the failure would be at send time — the worst place, in
  * the least-tested path, in production, for a magic link somebody is waiting on.
  *
