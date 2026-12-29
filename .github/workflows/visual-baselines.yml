@@ -121,9 +121,14 @@ jobs:
         # An attempt gets 8 minutes; a normal install takes about one.
         timeout-minutes: 26
         run: |
+          # A stalled attempt's apt-get (started under sudo) outlives `timeout`, which
+          # only stops npx, and holds the dpkg lock, so every retry failed on it
+          # (#822, 2026-12-29). Let apt wait for the lock, and stop leftovers first.
+          echo 'DPkg::Lock::Timeout "120";' | sudo tee /etc/apt/apt.conf.d/99-lock-timeout >/dev/null
           for attempt in 1 2 3; do
             if timeout 480 npx playwright install --with-deps chromium; then exit 0; fi
             echo "::warning::playwright install failed or stalled (attempt ${attempt}/3) — retrying"
+            sudo pkill -x apt-get || true; sudo pkill -x dpkg || true; sleep 5
             sudo dpkg --configure -a >/dev/null 2>&1 || true
             sleep $((attempt * 10))
           done
