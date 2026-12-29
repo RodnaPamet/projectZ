@@ -116,14 +116,31 @@ async function expectAxeClean(page: Page) {
  *
  * Below md the Combobox is a bottom sheet, and it opens into its search box as
  * the desktop popover does (#323), so it is the keyboard from end to end.
+ *
+ * A sheet just picked from stays in the DOM for its 0.5 s slide-out. Radix
+ * Dialog 1.3.6 kept the rest of the page aria-hidden until that slide ended;
+ * from 1.3.7 the page is back the moment the sheet closes, so the next trigger
+ * can be opened while the last sheet is still leaving. When that sheet then
+ * unmounts, its close handler focuses its own trigger, the new sheet's focus
+ * trap pulls focus back and SELECTS the search text, and whatever is typed
+ * next replaces it. A thumb cannot get there (a tap during the slide-out lands
+ * on the leaving overlay), so the helper waits for the last sheet to be gone,
+ * as a person does, and then looks for the search box in the sheet THIS
+ * trigger opened (its `aria-controls`).
  */
 async function chooseByKeyboard(page: Page, field: string, search: string, expected: string) {
+  await expect(page.locator('[data-popover-drawer]')).toHaveCount(0);
   const trigger = page.getByRole('combobox', { name: new RegExp(`^${field},`) });
   await expectTarget(trigger);
+  // By id from here on: the open sheet aria-hides the page, trigger included.
+  // Read before focus(), so nothing runs between focus and Enter.
+  const opener = page.locator(`[id="${await trigger.getAttribute('id')}"]`);
   await trigger.focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('option').first()).toBeVisible();
-  await expect(page.locator('[cmdk-input]')).toBeFocused();
+  await expect(opener).toHaveAttribute('aria-expanded', 'true');
+  const sheet = page.locator(`[id="${await opener.getAttribute('aria-controls')}"]`);
+  await expect(sheet.getByRole('option').first()).toBeVisible();
+  await expect(sheet.locator('[cmdk-input]')).toBeFocused();
   await page.keyboard.type(search);
   await page.keyboard.press('Enter');
   await expect(page.getByRole('combobox', { name: `${field}, ${expected}` })).toBeVisible();
