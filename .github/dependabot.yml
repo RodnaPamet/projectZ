@@ -6,6 +6,16 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 10
+    ignore:
+      # Prisma 8 is a new ORM, not a CLI bump: a new client package, new
+      # migration commands and a one-off `prisma db sign` on every database
+      # (#811). A CLI-only major cannot land beside @prisma/client 7, so it
+      # would come back every week (#802). Patches and minors on 7.x still
+      # come through. Remove this when #811 is done.
+      - dependency-name: 'prisma'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@prisma/*'
+        update-types: ['version-update:semver-major']
     groups:
       # Batch the noisy ecosystems so Dependabot doesn't open 30 PRs
       # that each have to clear the full CI gate.

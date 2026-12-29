@@ -304,8 +304,10 @@ export function useMswServer() {
   beforeAll(() => {
     // `error` — an unhandled outbound request is a bug, not a warning. A
     // test that silently reaches the real Stripe would be far worse than
-    // one that fails loudly here.
-    mswServer.listen({ onUnhandledRequest: 'error' });
+    // one that fails loudly here. (MSW 3 renamed the option from
+    // `onUnhandledRequest` to `onUnhandledFrame`, since it now covers
+    // WebSocket frames too; `error` still rejects the request.)
+    mswServer.listen({ onUnhandledFrame: 'error' });
   });
 
   afterEach(() => {

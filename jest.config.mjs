@@ -57,6 +57,13 @@ const ESM_PACKAGES = [
   'tournament-organizer',
   'tournament-pairings',
   '@mswjs/[^/]+',
+  // MSW 3 splits its URL matching into @msw/url, ESM-only (.mjs). Reproduction:
+  // tests/unit/helpers/msw.test.ts dies with "Must use import to load ES
+  // Module" on @msw/url/build/index.mjs without it.
+  '@msw/[^/]+',
+  // cookie 2 (MSW 3's, hoisted to the root; next-auth keeps its CJS 0.7 nested)
+  // is ESM-only too. Same reproduction.
+  'cookie',
   '@bundled-es-modules/[^/]+',
   'until-async',
   'strict-event-emitter',
@@ -99,6 +106,13 @@ const ESM_PACKAGES = [
   // pair as inflect jest.config.js ESM_TRANSFORM_ALLOW_LIST.
   '@tanstack/react-table',
   '@tanstack/table-core',
+  // jose is ESM-only from v6 (its `exports` map has only `default`, pointing
+  // at dist/webapi). Without it, every suite that reaches
+  // src/lib/auth/native-grants.ts dies with "Must use import to load ES
+  // Module". Reproduction: tests/unit/auth/native-grants.test.ts. next-auth's
+  // and openid-client's own jose 4 copies sit nested under their
+  // node_modules, ship CJS, and are not matched here.
+  'jose',
 ].join('|');
 
 // The components use the automatic JSX runtime (no `import React`), so swc
